@@ -2390,16 +2390,17 @@ index 9e0167a58735abc58f53f57fb408f907098a9351..bc7a552640a5f9f4878e97274f0c2fe8
  
    it("never returns a raw code", () => {
 diff --git a/ui/src/api/errors.ts b/ui/src/api/errors.ts
-index a7df3a0612367af8044dcd33b2ff42f6ae71534d..77151bafbdebb9f34de8aaff8217c35f2a95ad6a 100644
+index a7df3a0612367af8044dcd33b2ff42f6ae71534d..99f4fa585a9dfcf8cf04ed55a369745348520e11 100644
 --- a/ui/src/api/errors.ts
 +++ b/ui/src/api/errors.ts
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
 +import { t } from "@/i18n";
++import { claudeCodeVersionFailureDisplay } from "../lib/nov09-presentation";
 +
  /**
   * Shared error classification and user-facing copy.
   *
-@@ -40,6 +42,193 @@ export interface DescribeErrorOptions {
+@@ -40,6 +43,193 @@ export interface DescribeErrorOptions {
    action?: string;
  }
  
@@ -2593,7 +2594,7 @@ index a7df3a0612367af8044dcd33b2ff42f6ae71534d..77151bafbdebb9f34de8aaff8217c35f
  /** HTTP statuses that mean "the server or a proxy will likely recover". */
  const TRANSIENT_STATUSES = new Set([408, 425, 429, 502, 503, 504]);
  
-@@ -70,67 +259,67 @@ const UNAVAILABLE_BODY = "Paperclip is temporarily unavailable. Please try again
+@@ -70,67 +260,67 @@ const UNAVAILABLE_BODY = "Paperclip is temporarily unavailable. Please try again
  
  const CODE_COPY: Record<string, { title: string; body: string }> = {
    tenant_app_unavailable: {
@@ -2693,8 +2694,12 @@ index a7df3a0612367af8044dcd33b2ff42f6ae71534d..77151bafbdebb9f34de8aaff8217c35f
  };
  
  /** Copy for a specific code or kind, for callers that build their own messages. */
-@@ -337,7 +526,7 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
-   else body = readableServerMessage(err) ?? fallback.body;
+@@ -334,10 +524,10 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
+   let body: string;
+   if (coded) body = coded.body;
+   else if (kind === "transient" || kind === "aborted") body = fallback.body;
+-  else body = readableServerMessage(err) ?? fallback.body;
++  else body = claudeCodeVersionFailureDisplay(readableServerMessage(err) ?? fallback.body);
  
    const title = options.action && kind !== "transient"
 -    ? `Couldn't ${options.action}`
@@ -21729,7 +21734,7 @@ index 0000000000000000000000000000000000000000..b3ea8978f2df5e5b600880c49c419ff6
 +
 +});
 diff --git a/ui/src/components/ExecutionBlockerNotice.tsx b/ui/src/components/ExecutionBlockerNotice.tsx
-index 765a645d747ae8ff944b556d2a2dbf828c6acbc4..f40687f93abe6724c67154bd56f196b71dced63f 100644
+index 765a645d747ae8ff944b556d2a2dbf828c6acbc4..5e49b03f03d42c4de505901975e7c208dad102eb 100644
 --- a/ui/src/components/ExecutionBlockerNotice.tsx
 +++ b/ui/src/components/ExecutionBlockerNotice.tsx
 @@ -1,5 +1,11 @@
@@ -21798,7 +21803,7 @@ index 765a645d747ae8ff944b556d2a2dbf828c6acbc4..f40687f93abe6724c67154bd56f196b7
      canRetry={canRetry && presentation.canRetry} onRetry={onRetry} error={error} className={className} />;
 -  if (error && !optimistic && !takingLonger) return <div role="alert" className={cn("flex items-center justify-between gap-2 text-sm text-destructive", className)}><span>{describeError(error).body}</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry} data-testid="task-execution-retry">Retry</Button>}</div>;
 -  if (takingLonger) return <div role="status" className={cn("flex items-center justify-between gap-2 text-sm text-muted-foreground", className)}><span>Taking longer than usual…</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry} data-testid="task-execution-retry">Retry</Button>}</div>;
-+  if (error && !optimistic && !takingLonger) return <div role="alert" className={cn("flex items-center justify-between gap-2 text-sm text-destructive", className)}><span>{describeError(error).body}</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry} data-testid="task-execution-retry">{tNov16("stable916Shell.retry")}</Button>}</div>;
++  if (error && !optimistic && !takingLonger) return <div role="alert" className={cn("flex items-center justify-between gap-2 text-sm text-destructive", className)}><span>{nov09NoticeDisplay(describeError(error).body)}</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry} data-testid="task-execution-retry">{tNov16("stable916Shell.retry")}</Button>}</div>;
 +  if (takingLonger) return <div role="status" className={cn("flex items-center justify-between gap-2 text-sm text-muted-foreground", className)}><span>{tNov16("oct26Onboarding.blocker.takingLonger")}</span>{canRetry && <Button variant="outline" size="sm" onClick={onRetry} data-testid="task-execution-retry">{tNov16("stable916Shell.retry")}</Button>}</div>;
    const step = !optimistic && presentation?.responsibility === "system" && presentation.recoveryStep
      && ["working", "retry_scheduled"].includes(presentation.state) ? recoveryStepText[presentation.recoveryStep] : null;
@@ -32062,7 +32067,7 @@ index fbb2780777561b916af0f803c776dfcad6bd24ba..5b2cf42c06babae00f02348e10a7f886
            </div>
          )}
 diff --git a/ui/src/components/IssueMonitorBanner.tsx b/ui/src/components/IssueMonitorBanner.tsx
-index 7e2d279abde894b92eb54ce25e385034274557c7..7afa9193a926535e6e81192190c30010d4e90276 100644
+index 331d914e36ee0d82d07bcf7b879604de19405351..337d78291ded954958b085a44a3b25a7f7651bd5 100644
 --- a/ui/src/components/IssueMonitorBanner.tsx
 +++ b/ui/src/components/IssueMonitorBanner.tsx
 @@ -1,3 +1,5 @@
@@ -32288,7 +32293,7 @@ index 7e2d279abde894b92eb54ce25e385034274557c7..7afa9193a926535e6e81192190c30010
    const reviews = getIssuePullRequests(workProducts).filter(pullRequestNeedsReview);
    const copy = useMonitorSurfaceCopy(issue, reviews.length, hasActiveRun);
    if (!copy) return null;
-@@ -336,6 +411,7 @@ export function IssueMonitorComposerStrip({
+@@ -337,6 +412,7 @@ export function IssueMonitorComposerStrip({
    checkError,
    className,
  }: IssueMonitorSurfaceProps & { className?: string }) {
@@ -45137,7 +45142,7 @@ index 0000000000000000000000000000000000000000..9dc1af7a055d8b33a274bec517665382
 +  });
 +});
 diff --git a/ui/src/components/OnboardingWizard.tsx b/ui/src/components/OnboardingWizard.tsx
-index 221d1d505edbd24d935d1b76276dfa04bf2fcfc0..e2dadc16c77a9cbb4e60eb7a5bd04875f2778ba1 100644
+index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876d742afbd 100644
 --- a/ui/src/components/OnboardingWizard.tsx
 +++ b/ui/src/components/OnboardingWizard.tsx
 @@ -1,3 +1,10 @@
@@ -103644,7 +103649,7 @@ index 0000000000000000000000000000000000000000..7cf3e83958093ee29e5cf69b475ac10a
 +  });
 +});
 diff --git a/ui/src/context/LiveUpdatesProvider.tsx b/ui/src/context/LiveUpdatesProvider.tsx
-index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0499185e4 100644
+index a6d5b3574b4bbe7e702bf9af6ee05935a7e82dc6..ebc70702534a05b198236c4b484bd91712ee4d8b 100644
 --- a/ui/src/context/LiveUpdatesProvider.tsx
 +++ b/ui/src/context/LiveUpdatesProvider.tsx
 @@ -1,3 +1,4 @@
@@ -103652,7 +103657,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
  import { LiveTranscriptInterests, DISCONNECTED_TRANSCRIPT_STREAM } from "../lib/live-transcript-interests";
  import { RUN_STARTUP_STAGES, resolveAgentAppearance, TASK_IDENTITY_CHANGED_FIELD, issueActivityChangesTaskIdentity, type RunStartupStage } from "@paperclipai/shared";
  import { getPageVisibility, usePageVisibility } from "../lib/page-visibility";
-@@ -90,6 +91,7 @@ import { useLocation } from "../lib/router";
+@@ -91,6 +92,7 @@ import { useLocation } from "../lib/router";
  import { agentRouteRef } from "../lib/utils";
  import { markdownToPlainText } from "../lib/markdown-plain-text";
  import { buildSameOriginWebSocketUrl } from "../lib/websocket-url";
@@ -103660,7 +103665,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
  import { tryCreateWebSocket } from "../lib/websocket";
  
  const TOAST_COOLDOWN_WINDOW_MS = 10_000;
-@@ -288,17 +290,14 @@ function resolveActorLabel(
+@@ -289,17 +291,14 @@ function resolveActorLabel(
    actorId: string | null,
  ): string {
    if (actorType === "agent" && actorId) {
@@ -103682,7 +103687,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
  }
  
  interface IssueToastContext {
-@@ -1201,28 +1200,34 @@ const CASE_DOCUMENT_ANNOTATION_ACTIVITY_ACTIONS = new Set([
+@@ -1202,28 +1201,34 @@ const CASE_DOCUMENT_ANNOTATION_ACTIVITY_ACTIONS = new Set([
  const AGENT_TOAST_STATUSES = new Set(["error"]);
  const RUN_TOAST_STATUSES = new Set(["failed", "timed_out", "cancelled"]);
  
@@ -103728,7 +103733,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
    return changes.length > 0 ? changes.join(", ") : null;
  }
  
-@@ -1259,7 +1264,7 @@ function buildActivityToast(
+@@ -1260,7 +1265,7 @@ function buildActivityToast(
        identifier: readString(payload.issueIdentifier) ?? readString(activityDetails?.identifier),
      },
    );
@@ -103737,7 +103742,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
    const cachedAgent = actorType === "agent" && actorId
      ? queryClient.getQueryData<Agent[]>(queryKeys.agents.list(companyId))?.find((a) => a.id === actorId)
        ?? queryClient.getQueryData<Agent>(queryKeys.agents.detail(actorId))
-@@ -1269,7 +1274,7 @@ function buildActivityToast(
+@@ -1270,7 +1275,7 @@ function buildActivityToast(
        ?.users.find((u) => u.principalId === actorId)?.user
      : undefined;
    const toastActor: ToastActor | undefined = actorId && (actorType === "user" || actorType === "agent")
@@ -103746,7 +103751,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
        image: payload.actorImage !== undefined ? readString(payload.actorImage) : cachedUser?.image,
        appearance: actorType === "agent"
          ? resolveAgentAppearance(payload.actorAppearance !== undefined ? payload.actorAppearance : cachedAgent?.appearance, actorId) : undefined }
-@@ -1283,26 +1288,26 @@ function buildActivityToast(
+@@ -1284,26 +1289,26 @@ function buildActivityToast(
        actorId === currentActor.agentId);
    if (isSelfActivity) return null;
  
@@ -103781,7 +103786,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
        tone: "info",
        action: actionLink,
        dedupeKey: `activity:${action}:${entityId}`,
-@@ -1311,13 +1316,15 @@ function buildActivityToast(
+@@ -1312,13 +1317,15 @@ function buildActivityToast(
  
    const commentId = readString(details?.commentId);
    const snippet = markdownToPlainText(readString(details?.bodySnippet) ?? "");
@@ -103802,7 +103807,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
      tone: "info",
      action: actionLink,
      dedupeKey: `activity:${action}:${entityId}:${commentId ?? "na"}`,
-@@ -1337,13 +1344,11 @@ function buildJoinRequestToast(
+@@ -1338,13 +1345,11 @@ function buildJoinRequestToast(
      return null;
  
    const requestType = readString(details?.requestType);
@@ -103819,7 +103824,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
      dedupeKey: `join-request:${entityId}`,
    };
  }
-@@ -1359,8 +1364,11 @@ function buildAgentStatusToast(
+@@ -1360,8 +1365,11 @@ function buildAgentStatusToast(
    if (!agentId || !status || !AGENT_TOAST_STATUSES.has(status)) return null;
  
    const tone = status === "error" ? "error" : "info";
@@ -103833,7 +103838,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
  
    const agents = queryClient.getQueryData<Agent[]>(
      queryKeys.agents.list(companyId),
-@@ -1372,7 +1380,7 @@ function buildAgentStatusToast(
+@@ -1373,7 +1381,7 @@ function buildAgentStatusToast(
      title,
      body,
      tone,
@@ -103842,7 +103847,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
      dedupeKey: `agent-status:${agentId}:${status}`,
    };
  }
-@@ -1397,42 +1405,35 @@ function buildRunStatusToast(
+@@ -1398,42 +1406,35 @@ function buildRunStatusToast(
    if (errorCode === "workspace_busy" || errorCode === "agent_directory_busy") return null;
    const contextSource = readString(payload.contextSource);
    const triggerDetail = readString(payload.triggerDetail);
@@ -103898,7 +103903,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
    }
  
    return {
-@@ -1440,7 +1441,7 @@ function buildRunStatusToast(
+@@ -1441,7 +1442,7 @@ function buildRunStatusToast(
      body,
      tone,
      ttlMs: status === "succeeded" ? 5000 : 7000,
@@ -103907,7 +103912,7 @@ index 3b2fd3464fd66deac803c3866f318d34b0725d11..6a0af48ca5ae84202838e5e0ef2538a0
      dedupeKey: `run-status:${runId}:${status}`,
    };
  }
-@@ -2585,6 +2586,7 @@ export const __liveUpdatesTestUtils = {
+@@ -2595,6 +2596,7 @@ export const __liveUpdatesTestUtils = {
    MENTION_POOL_REFRESH_WINDOW_MS,
    TASK_INDEX_REFRESH_WINDOW_MS,
    buildActivityToast,
@@ -109195,15 +109200,16 @@ index 141be623728b78d11512afb8ec4d9b2af816d3a0..e723d1ff6b4a8ebba36068e88347e3ba
    const now = useProviderLimitClock(resetAt, undefined, active);
    return formatProviderLimitMessage(message, now);
 diff --git a/ui/src/hooks/useRetryNowMutation.ts b/ui/src/hooks/useRetryNowMutation.ts
-index dfecbc189939ca3be777924889514fc3c9e4b813..403e4512c00dc8a6d07945eda885c406db22d744 100644
+index dfecbc189939ca3be777924889514fc3c9e4b813..aec1bc93c0d8bcd410d69654e9f5e42ca76880cd 100644
 --- a/ui/src/hooks/useRetryNowMutation.ts
 +++ b/ui/src/hooks/useRetryNowMutation.ts
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +import { t, useTranslation } from "@/i18n";
++import { nov09NoticeDisplay } from "../lib/nov09-presentation";
  import { useCallback } from "react";
  import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
  import type { IssueRetryNowOutcome, IssueRetryNowResponse } from "@paperclipai/shared";
-@@ -29,11 +30,20 @@ export const RETRY_NOW_OUTCOME_HEADLINE: Record<IssueRetryNowOutcome, string> =
+@@ -29,11 +31,20 @@ export const RETRY_NOW_OUTCOME_HEADLINE: Record<IssueRetryNowOutcome, string> =
    gate_suppressed: "Couldn't retry now",
  };
  
@@ -109212,7 +109218,7 @@ index dfecbc189939ca3be777924889514fc3c9e4b813..403e4512c00dc8a6d07945eda885c406
 +  if (message === "The request failed. Try again in a moment.") return t("localizationIssuePanels.retryRequestFailedGeneric");
 +  if (message === "Missing issue id") return t("localizationIssuePanels.retryMissingIssue");
 +  const failed = /^Request failed \((\d+)\)$/.exec(message);
-+  return failed ? t("localizationIssuePanels.retryRequestFailed", { status: failed[1] }) : message;
++  return failed ? t("localizationIssuePanels.retryRequestFailed", { status: failed[1] }) : nov09NoticeDisplay(message);
 +}
 +
  export function useRetryNowMutation(
@@ -109224,16 +109230,17 @@ index dfecbc189939ca3be777924889514fc3c9e4b813..403e4512c00dc8a6d07945eda885c406
    const queryClient = useQueryClient();
    const { pushToast } = useToastActions();
  
-@@ -51,7 +61,7 @@ export function useRetryNowMutation(
+@@ -51,16 +62,16 @@ export function useRetryNowMutation(
          queryClient.invalidateQueries({ queryKey: queryKeys.issues.activeRun(issueId) });
        }
        pushToast({
 -        title: RETRY_NOW_OUTCOME_HEADLINE[response.outcome],
+-        body: response.message,
 +        title: t(`localizationIssuePanels.retryOutcome_${response.outcome}`, { defaultValue: RETRY_NOW_OUTCOME_HEADLINE[response.outcome] }),
-         body: response.message,
++        get body() { return nov09NoticeDisplay(response.message); },
          tone: response.outcome === "promoted" || response.outcome === "already_promoted" ? "success"
            : response.outcome === "gate_suppressed" ? "error" : "info",
-@@ -59,8 +69,8 @@ export function useRetryNowMutation(
+       });
      },
      onError: (error) => {
        pushToast({
@@ -109244,7 +109251,7 @@ index dfecbc189939ca3be777924889514fc3c9e4b813..403e4512c00dc8a6d07945eda885c406
          tone: "error",
        });
      },
-@@ -91,7 +101,7 @@ export function useRetryNowMutation(
+@@ -91,7 +102,7 @@ export function useRetryNowMutation(
    return {
      ...mutation,
      reset: wrappedReset,
@@ -110548,10 +110555,10 @@ index 188ee2b117de953fa9177193d3b243db268f1751..324a905a2ff7d1a22754cf2fd72df08a
 -
 -export type SupportedLocale = keyof typeof localeMessages;
 diff --git a/ui/src/i18n/locales/en.json b/ui/src/i18n/locales/en.json
-index de0aba03a22585522d8a09e60bf575c50c7a41c6..2328da4db1c8e9eac3be9d9680e45bb8c83101fe 100644
+index de0aba03a22585522d8a09e60bf575c50c7a41c6..be00eb4dfbe29cad9a8de4d418abc8cc68e4a0b6 100644
 --- a/ui/src/i18n/locales/en.json
 +++ b/ui/src/i18n/locales/en.json
-@@ -1,9 +1,28330 @@
+@@ -1,9 +1,28368 @@
  {
 +  "oct6Beta": {
 +    "sharedAccount": "Shared",
@@ -138843,6 +138850,44 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..2328da4db1c8e9eac3be9d9680e45bb8
 +  "dec07UiRegression": {
 +    "usedOnlyBy": "Used only by"
 +  },
++  "dec07Recovery": {
++    "agentGone": "Scheduled retry suppressed because the agent no longer exists",
++    "agentUnavailable": "Scheduled retry suppressed because the agent is not invokable",
++    "wakesDisabled": "Scheduled retry suppressed because on-demand agent wakes are disabled",
++    "taskGone": "Scheduled retry suppressed because the target issue no longer exists",
++    "dispositionSuperseded": "Scheduled disposition repair suppressed because the source state changed or gained a durable path",
++    "reassigned": "Scheduled retry suppressed because issue ownership changed",
++    "blockedAfterRecovery": "Scheduled replacement suppressed because the task was blocked after recovery",
++    "otherRunOwnsTask": "Scheduled replacement suppressed because another run owns task execution or checkout",
++    "differentRunLock": "Scheduled retry suppressed because the issue execution lock belongs to a different run",
++    "otherReviewer": "Scheduled retry suppressed because the issue is waiting on another review participant",
++    "branchPaused": "Scheduled retry suppressed because the issue is held by an active subtree pause hold",
++    "dependenciesBlocked": "Scheduled retry suppressed because issue dependencies are still blocked",
++    "pendingResponse": "Conversation retry is waiting for a response to a pending question or approval",
++    "projectPaused": "Project is paused and cannot start new work.",
++    "policyRequired": "Budget pause requires a policy or an explicit operator resume.",
++    "companyUnknownPrice": "Company cannot start work because recorded usage has no reliable price.",
++    "agentUnknownPrice": "Agent cannot start work because recorded usage has no reliable price.",
++    "projectUnknownPrice": "Project cannot start work because recorded usage has no reliable price.",
++    "terminal": "Scheduled retry suppressed because issue reached terminal status ({{status}})",
++    "turnContinuation": "Scheduled max-turn continuation suppressed because issue is no longer in_progress (current status: {{status}})",
++    "unableToRetry": "Unable to start the retry right now",
++    "retryFailed": "Couldn’t start the retry",
++    "alreadyPromoted": "Scheduled retry was already promoted",
++    "noRetry": "No live scheduled retry exists for this issue",
++    "cleanup": "Waiting for execution cleanup. Paperclip will retry automatically once cleanup finishes.",
++    "scheduled": "The retry remains scheduled. Paperclip will check again at the scheduled time.",
++    "promoted": "Scheduled retry was promoted to the queued run pool",
++    "title": "Claude Code version is incompatible",
++    "bundledVersion": "The ACP engine uses bundled Claude Code {{version}}.",
++    "bundled": "The ACP engine uses bundled Claude Code.",
++    "installedVersion": "The installed Claude Code version is {{version}}.",
++    "notInstalled": "Paperclip could not find a compatible Claude Code executable.",
++    "minimum": "This model requires Claude Code {{version}} or later.",
++    "newer": "This model requires a newer version.",
++    "setExecutable": "Set CLAUDE_CODE_EXECUTABLE in the agent environment to the path of a compatible Claude Code executable, or use engine: cli with a compatible installation.",
++    "update": "Upgrade Claude Code or select a compatible model in the agent settings."
++  },
 +  "dec07Display": {
 +    "connectModel": "Connect a model",
 +    "nameCollision": "${{name}} already exists — click to choose a new name or confirm replacement",
@@ -138883,10 +138928,10 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..2328da4db1c8e9eac3be9d9680e45bb8
    }
  }
 diff --git a/ui/src/i18n/locales/ru.json b/ui/src/i18n/locales/ru.json
-index f9c6e1f0793e12b8c350d3db1757e53787e96290..23309d1ccbe688d0c85f5e75a0738eb301157bb8 100644
+index f9c6e1f0793e12b8c350d3db1757e53787e96290..98cb783edda66c3f46d2487badaabf04ffa058f6 100644
 --- a/ui/src/i18n/locales/ru.json
 +++ b/ui/src/i18n/locales/ru.json
-@@ -1,9 +1,28944 @@
+@@ -1,9 +1,28982 @@
  {
 +  "oct6Beta": {
 +    "sharedAccount": "Общий",
@@ -167793,6 +167838,44 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..23309d1ccbe688d0c85f5e75a0738eb3
 +  "dec07UiRegression": {
 +    "usedOnlyBy": "Использует только"
 +  },
++  "dec07Recovery": {
++    "agentGone": "Повторная попытка пропущена: агента больше нет.",
++    "agentUnavailable": "Повторная попытка пропущена: сейчас агента нельзя запустить.",
++    "wakesDisabled": "Повторная попытка пропущена: запуск агента по запросу отключён.",
++    "taskGone": "Повторная попытка пропущена: задачи больше нет.",
++    "dispositionSuperseded": "Восстановление состояния задачи пропущено: исходное состояние изменилось или для задачи уже определено, как продолжить работу.",
++    "reassigned": "Повторная попытка пропущена: у задачи сменился исполнитель.",
++    "blockedAfterRecovery": "Новый запуск взамен прежнего пропущен: после восстановления задача оказалась заблокирована.",
++    "otherRunOwnsTask": "Новый запуск взамен прежнего пропущен: задача уже закреплена за другим запуском.",
++    "differentRunLock": "Повторная попытка пропущена: право на выполнение задачи закреплено за другим запуском.",
++    "otherReviewer": "Повторная попытка пропущена: задача ждёт ответа другого участника проверки.",
++    "branchPaused": "Повторная попытка пропущена: эту ветку задач приостановили.",
++    "dependenciesBlocked": "Повторная попытка пропущена: зависимости задачи по-прежнему заблокированы.",
++    "pendingResponse": "Чтобы повторить попытку в чате, нужно ответить на вопрос или принять решение по запросу на согласование.",
++    "projectPaused": "Работа проекта приостановлена. Начать новую работу пока нельзя.",
++    "policyRequired": "Чтобы снять бюджетную паузу, нужна политика бюджета или оператор должен вручную возобновить работу.",
++    "companyUnknownPrice": "Компания не может начать работу: стоимость зарегистрированного использования пока не определена достоверно.",
++    "agentUnknownPrice": "Агент не может начать работу: стоимость зарегистрированного использования пока не определена достоверно.",
++    "projectUnknownPrice": "Работа над проектом не может начаться: стоимость зарегистрированного использования пока не определена достоверно.",
++    "terminal": "Повторная попытка пропущена: задача перешла в конечный статус «{{status}}».",
++    "turnContinuation": "После достижения лимита ходов работа не продолжится: текущий статус задачи — «{{status}}». Для продолжения нужен статус «В работе».",
++    "unableToRetry": "Сейчас не удаётся запустить повторную попытку",
++    "retryFailed": "Не удалось запустить повторную попытку",
++    "alreadyPromoted": "Повторную попытку уже поставили в очередь запуска",
++    "noRetry": "Для этой задачи нет запланированной повторной попытки",
++    "cleanup": "Paperclip ждёт завершения очистки после запуска и автоматически повторит попытку.",
++    "scheduled": "Повторная попытка остаётся в расписании. В назначенное время Paperclip снова проверит, можно ли её запустить.",
++    "promoted": "Запланированная повторная попытка добавлена в очередь запуска",
++    "title": "Несовместимая версия Claude Code",
++    "bundledVersion": "Движок ACP использует встроенную версию Claude Code {{version}}.",
++    "bundled": "Движок ACP использует встроенную версию Claude Code.",
++    "installedVersion": "Установлена версия Claude Code {{version}}.",
++    "notInstalled": "Paperclip не нашёл совместимый исполняемый файл Claude Code.",
++    "minimum": "Для этой модели нужен Claude Code версии {{version}} или новее.",
++    "newer": "Для этой модели нужна более новая версия Claude Code.",
++    "setExecutable": "Для ACP укажите путь к совместимому исполняемому файлу Claude Code в переменной среды агента CLAUDE_CODE_EXECUTABLE. Если у вас установлена совместимая версия Claude Code, можно выбрать engine: cli.",
++    "update": "Обновите Claude Code или выберите совместимую модель в настройках агента."
++  },
 +  "dec07Display": {
 +    "connectModel": "Подключить модель",
 +    "nameCollision": "${{name}} уже существует. Выберите другое имя или подтвердите замену",
@@ -175181,17 +175264,69 @@ index 0000000000000000000000000000000000000000..d770f80c6b28c70acd97fae619301b66
 +});
 diff --git a/ui/src/lib/nov09-presentation.test.ts b/ui/src/lib/nov09-presentation.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..3a573a4a4dc2f9bcd6a886619f4d23d162740a37
+index 0000000000000000000000000000000000000000..8e731999b336db8171e944a2f8ce77fc5660e881
 --- /dev/null
 +++ b/ui/src/lib/nov09-presentation.test.ts
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,89 @@
 +import { afterEach, describe, expect, it } from "vitest";
 +import { i18n, t } from "@/i18n";
 +import { nov09NoticeDisplay } from "./nov09-presentation";
++import { systemNoticeBodyDisplay, systemNoticeMetadataValueDisplay, systemNoticeTitleDisplay } from "./system-notice-comment";
 +
 +afterEach(async () => { await i18n.changeLanguage("en"); });
 +
 +describe("November recovery presentation", () => {
++  it("preserves raw statuses and custom reasons while formatting known retry gates", async () => {
++    const terminal = "Scheduled retry suppressed because issue reached terminal status (done)";
++    const continued = "Scheduled max-turn continuation suppressed because issue is no longer in_progress (current status: in_review)";
++    const missing = "Scheduled retry suppressed because the agent no longer exists";
++    const unknown = [terminal.replace("done", "custom"), continued.replace("in_review", "private_status"), missing + " · private note"];
++    for (const language of ["en", "ru", "en"]) {
++      await i18n.changeLanguage(language);
++      expect(nov09NoticeDisplay(terminal)).toBe(language === "en" ? terminal : "Повторная попытка пропущена: задача перешла в конечный статус «Готово».");
++      expect(nov09NoticeDisplay(continued)).toContain(language === "en" ? "(current status: in_review)" : "«На проверке»");
++      expect(nov09NoticeDisplay(missing)).toBe(language === "en" ? missing : "Повторная попытка пропущена: агента больше нет.");
++      expect(unknown.map(nov09NoticeDisplay)).toEqual(unknown);
++    }
++  });
++  it("localizes only complete version notices across wait messages and system comments", async () => {
++    const bundledRemedy = "Set CLAUDE_CODE_EXECUTABLE in the agent environment to the path of a compatible Claude Code executable, or use engine: cli with a compatible installation.";
++    const cliRemedy = "Upgrade Claude Code or select a compatible model in the agent settings.";
++    const title = "Claude Code version is incompatible";
++    for (const locale of ["en", "ru", "en"]) {
++      await i18n.changeLanguage(locale);
++      expect(systemNoticeTitleDisplay(title)).toBe(locale === "en" ? title : "Несовместимая версия Claude Code");
++      for (const [current, remedy] of [
++        ["The ACP engine uses bundled Claude Code 2.1.35.", bundledRemedy],
++        ["The ACP engine uses bundled Claude Code.", bundledRemedy],
++        ["The installed Claude Code version is 2.1.35.", cliRemedy],
++        ["Paperclip could not find a compatible Claude Code executable.", cliRemedy],
++      ]) {
++        for (const minimum of ["This model requires Claude Code 2.1.284 or later.", "This model requires a newer version."]) {
++          const body = [current, minimum, remedy].join(" ");
++          const row = { type: "key_value" as const, label: "Next action", value: body };
++          const comment = {
++            body, authorType: "system",
++            presentation: { kind: "system_notice" as const, title, tone: "danger" as const, detailsDefaultOpen: false },
++            metadata: { version: 1 as const, sourceRunId: "test-run", sections: [{ title: "Recovery", rows: [row] }] },
++          };
++          const display = nov09NoticeDisplay(body);
++          if (locale === "en") expect(display).toBe(body);
++          else {
++            expect(display).toMatch(/Для этой модели/);
++            expect(display.includes("2.1.35")).toBe(current.includes("2.1.35"));
++            expect(display.includes("2.1.284")).toBe(minimum.includes("2.1.284"));
++            expect(display.includes("CLAUDE_CODE_EXECUTABLE")).toBe(remedy === bundledRemedy);
++            expect(display.includes("engine: cli")).toBe(remedy === bundledRemedy);
++          }
++          expect(systemNoticeBodyDisplay(comment)).toBe(display);
++          expect(systemNoticeBodyDisplay({ ...comment, authorType: "agent" })).toBe(body);
++          expect(systemNoticeMetadataValueDisplay({ kind: "text", label: "Next action", value: body })).toBe(display);
++          expect(nov09NoticeDisplay(body + " Provider note.")).toBe(body + " Provider note.");
++        }
++      }
++    }
++  });
 +  it("projects exact system notices and preserves unknown/provider text across language changes", async () => {
 +    const message = "Retry is waiting for the current run to finish. Your message is saved.";
 +    const unknown = message + " Provider trace: X-42.";
@@ -175224,15 +175359,42 @@ index 0000000000000000000000000000000000000000..3a573a4a4dc2f9bcd6a886619f4d23d1
 +});
 diff --git a/ui/src/lib/nov09-presentation.ts b/ui/src/lib/nov09-presentation.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..8e11a21f83e39bd9e373fca5d93f2b23e7e05074
+index 0000000000000000000000000000000000000000..76742a7507bec056525ea13aaef2ca7941a8d659
 --- /dev/null
 +++ b/ui/src/lib/nov09-presentation.ts
-@@ -0,0 +1,77 @@
-+import { t } from "@/i18n";
+@@ -0,0 +1,126 @@
++import { i18n, t } from "@/i18n";
 +
 +// Only exact Paperclip-owned copy is localized. Provider details and user text
 +// remain intact, including unknown future messages.
 +const NOTICE_KEYS: Readonly<Record<string, string>> = {
++  "Scheduled retry suppressed because the agent no longer exists": "dec07Recovery.agentGone",
++  "Scheduled retry suppressed because the agent is not invokable": "dec07Recovery.agentUnavailable",
++  "Scheduled retry suppressed because on-demand agent wakes are disabled": "dec07Recovery.wakesDisabled",
++  "Scheduled retry suppressed because the target issue no longer exists": "dec07Recovery.taskGone",
++  "Scheduled disposition repair suppressed because the source state changed or gained a durable path": "dec07Recovery.dispositionSuperseded",
++  "Scheduled retry suppressed because issue ownership changed": "dec07Recovery.reassigned",
++  "Scheduled replacement suppressed because the task was blocked after recovery": "dec07Recovery.blockedAfterRecovery",
++  "Scheduled replacement suppressed because another run owns task execution or checkout": "dec07Recovery.otherRunOwnsTask",
++  "Scheduled retry suppressed because the issue execution lock belongs to a different run": "dec07Recovery.differentRunLock",
++  "Scheduled retry suppressed because the issue is waiting on another review participant": "dec07Recovery.otherReviewer",
++  "Scheduled retry suppressed because the issue is held by an active subtree pause hold": "dec07Recovery.branchPaused",
++  "Scheduled retry suppressed because issue dependencies are still blocked": "dec07Recovery.dependenciesBlocked",
++  "Conversation retry is waiting for a response to a pending question or approval": "dec07Recovery.pendingResponse",
++  "Company is paused and cannot start new work.": "sep13QueueMetadata.companyPaused",
++  "Project is paused and cannot start new work.": "dec07Recovery.projectPaused",
++  "Budget pause requires a policy or an explicit operator resume.": "dec07Recovery.policyRequired",
++  "Company cannot start work because recorded usage has no reliable price.": "dec07Recovery.companyUnknownPrice",
++  "Agent cannot start work because recorded usage has no reliable price.": "dec07Recovery.agentUnknownPrice",
++  "Project cannot start work because recorded usage has no reliable price.": "dec07Recovery.projectUnknownPrice",
++  "Company is paused because its budget hard-stop was reached.": "sep13QueueMetadata.companyBudgetPaused",
++  "Agent is paused because its budget hard-stop was reached.": "sep13QueueMetadata.agentBudgetPaused",
++  "Project cannot start work because its budget hard-stop is still exceeded.": "sep13QueueMetadata.projectBudgetExceeded",
++  "Scheduled retry was already promoted": "dec07Recovery.alreadyPromoted",
++  "No live scheduled retry exists for this issue": "dec07Recovery.noRetry",
++  "Waiting for execution cleanup. Paperclip will retry automatically once cleanup finishes.": "dec07Recovery.cleanup",
++  "The retry remains scheduled. Paperclip will check again at the scheduled time.": "dec07Recovery.scheduled",
++  "Scheduled retry was promoted to the queued run pool": "dec07Recovery.promoted",
 +  "Retry is waiting for Paperclip to recover the saved files. Your message is saved.": "nov09Core.noticecfd9412f76",
 +  "Retry is waiting for the previous environment to stop. Your message is saved.": "nov09Core.notice9e1ce8464e",
 +  "Retry is waiting for the previous execution to finish cleanup. Your message is saved.": "nov09Core.notice638aa55053",
@@ -175297,13 +175459,35 @@ index 0000000000000000000000000000000000000000..8e11a21f83e39bd9e373fca5d93f2b23
 +  "No recovery request is confirmed yet. Trying again will reuse the saved request.": "nov09Core.notice0475773ab5",
 +};
 +
++// Match the complete server-owned diagnostic and only the bounded version fields
++// accepted by describeClaudeCodeVersionFailure. Keep other provider text verbatim.
++export function claudeCodeVersionFailureDisplay(message: string): string {
++  const bundled = /^The ACP engine uses bundled Claude Code(?: (\d{1,9}\.\d{1,9}\.\d{1,9}))?\. This model requires (?:Claude Code (\d{1,9}\.\d{1,9}\.\d{1,9}) or later|a newer version)\. Set CLAUDE_CODE_EXECUTABLE in the agent environment to the path of a compatible Claude Code executable, or use engine: cli with a compatible installation\.$/.exec(message);
++  const installed = bundled ? null : /^(?:The installed Claude Code version is (\d{1,9}\.\d{1,9}\.\d{1,9})|Paperclip could not find a compatible Claude Code executable)\. This model requires (?:Claude Code (\d{1,9}\.\d{1,9}\.\d{1,9}) or later|a newer version)\. Upgrade Claude Code or select a compatible model in the agent settings\.$/.exec(message);
++  const match = bundled ?? installed;
++  if (!match || match[0] !== message) return message;
++  const [, detected, required] = match;
++  const current = bundled
++    ? detected ? t("dec07Recovery.bundledVersion", { version: detected }) : t("dec07Recovery.bundled")
++    : detected ? t("dec07Recovery.installedVersion", { version: detected }) : t("dec07Recovery.notInstalled");
++  const minimum = required ? t("dec07Recovery.minimum", { version: required }) : t("dec07Recovery.newer");
++  return [current, minimum, t(bundled ? "dec07Recovery.setExecutable" : "dec07Recovery.update")].join(" ");
++}
++
 +export function nov09NoticeDisplay(message: string): string {
 +  if (Object.hasOwn(NOTICE_KEYS, message)) return t(NOTICE_KEYS[message]);
++  const terminal = /^Scheduled retry suppressed because issue reached terminal status \((done|cancelled)\)$/.exec(message);
++  const continuation = /^Scheduled max-turn continuation suppressed because issue is no longer in_progress \(current status: (backlog|todo|in_review|blocked)\)$/.exec(message);
++  const gate = terminal ?? continuation;
++  if (gate?.[0] === message) {
++    const status = i18n.resolvedLanguage?.startsWith("en") ? gate[1] : t(`status.${gate[1]}`);
++    return t(terminal ? "dec07Recovery.terminal" : "dec07Recovery.turnContinuation", { status });
++  }
 +  const source = /^Paperclip can’t verify the saved files’ recorded source \(([^()]+)\)\.$/.exec(message);
 +  if (source) return t("nov09Core.unverifiedSource", { code: source[1] });
 +  const prefix = "Recovery request was not confirmed: ";
 +  if (message.startsWith(prefix)) return t("nov09Core.recoveryUnconfirmed", { error: nov09NoticeDisplay(message.slice(prefix.length)) });
-+  return message;
++  return claudeCodeVersionFailureDisplay(message);
 +}
 diff --git a/ui/src/lib/nov24-display.localization.test.ts b/ui/src/lib/nov24-display.localization.test.ts
 new file mode 100644
@@ -179300,15 +179484,16 @@ index afc07489c2a93b2bfeddf9ac1c2bbccc444d6126..203777eb37397f7aec053e3cb6036956
      const sections = mapCommentMetadataToSystemNoticeSections(
        {
 diff --git a/ui/src/lib/system-notice-comment.ts b/ui/src/lib/system-notice-comment.ts
-index 6d3bd46336210c111673a603855eb3d67fccb49d..9c61c05e3d0377790428f76c33f27d191ff63d1e 100644
+index 6d3bd46336210c111673a603855eb3d67fccb49d..309acf97ded9744a6c04355ea5996f8ff5417c5e 100644
 --- a/ui/src/lib/system-notice-comment.ts
 +++ b/ui/src/lib/system-notice-comment.ts
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +import { t, i18n } from "@/i18n";
++import { claudeCodeVersionFailureDisplay } from "./nov09-presentation";
  import type {
    IssueCommentMetadata,
    IssueCommentMetadataRow,
-@@ -10,6 +11,136 @@ import type {
+@@ -10,6 +12,145 @@ import type {
    SystemNoticeTone,
  } from "../components/SystemNotice";
  
@@ -179317,6 +179502,7 @@ index 6d3bd46336210c111673a603855eb3d67fccb49d..9c61c05e3d0377790428f76c33f27d19
 +// Display projection only. Recognition, deduplication keys, and stored metadata
 +// retain the original strings produced by the server.
 +const NOTICE_DISPLAY_KEYS: Record<string, string> = {
++  "Claude Code version is incompatible": "dec07Recovery.title",
 +  "iMessage Photon sender": "communityPhoton.senderMetadata",
 +  "Reply to message": "communityPhoton.replyToMessage",
 +  "Reply part": "communityPhoton.replyPart",
@@ -179398,6 +179584,10 @@ index 6d3bd46336210c111673a603855eb3d67fccb49d..9c61c05e3d0377790428f76c33f27d19
 +    || input.metadata?.version !== 1 || !input.metadata.sourceRunId) return input.body;
 +  const rows = input.metadata.sections.flatMap((section) => section.rows);
 +  const failure = rows.find((row) => row.type === "key_value" && row.label === "Failure code");
++  if (input.presentation.title === "Claude Code version is incompatible"
++    && rows.some((row) => row.type === "key_value" && row.label === "Next action" && row.value === input.body)) {
++    return claudeCodeVersionFailureDisplay(input.body);
++  }
 +  if (failure?.type !== "key_value" || !Object.hasOwn(WORKSPACE_SCAN_NOTICES, failure.value)) return input.body;
 +  const notice = WORKSPACE_SCAN_NOTICES[failure.value];
 +  if (input.presentation.title !== notice.title
@@ -179421,6 +179611,10 @@ index 6d3bd46336210c111673a603855eb3d67fccb49d..9c61c05e3d0377790428f76c33f27d19
 +
 +export function systemNoticeMetadataValueDisplay(row: SystemNoticeMetadataRow): string {
 +  if (row.kind !== "text") return "";
++  if (row.label === "Next action") {
++    const versionNotice = claudeCodeVersionFailureDisplay(row.value);
++    if (versionNotice !== row.value) return versionNotice;
++  }
 +  if (row.label === "Authority" && row.value === "Linked Paperclip user") return t("communityPhoton.linkedUser");
 +  if (row.label === "Authority" && row.value === "Sponsored external guest (restricted)") return t("communityPhoton.sponsoredGuest");
 +  if (row.label === "Previous status") return systemNoticeRunStatusDisplay(row.value);
@@ -206715,16 +206909,18 @@ index e2f4e62b33fc2300aab11ef64c7f5b5621ba1738..293cbccdc131785e26afcb4229518f38
                  )}
                </div>
 diff --git a/ui/src/pages/IssueDetail.tsx b/ui/src/pages/IssueDetail.tsx
-index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb73cc5dee1 100644
+index 734d096629305125e6ab56cdc1e635f562050016..64f9afadeeb16d6f7f3333b728679f664f2783ae 100644
 --- a/ui/src/pages/IssueDetail.tsx
 +++ b/ui/src/pages/IssueDetail.tsx
-@@ -1,3 +1,5 @@
+@@ -1,4 +1,7 @@
 +import { t as translateUi } from "@/i18n";
 +import { t as tNov23, useTranslation as useNov23Translation } from "@/i18n";
  import { createUuid } from "@/lib/uuid";
++import { nov09NoticeDisplay } from "@/lib/nov09-presentation";
  import { invalidateInteractionRecordViews } from "@/lib/attention-record-views";
  import { companyProjectsQuery } from "@/lib/company-projects-query";
-@@ -43,6 +45,9 @@ import { IssueCreatedFromNote } from "@/components/task-detail/IssueCreatedFromN
+ import { NativeControllerContainmentRecovery } from "../components/IssueRecoveryActionCard";
+@@ -43,6 +46,9 @@ import { IssueCreatedFromNote } from "@/components/task-detail/IssueCreatedFromN
  import { EmailThreadProvider } from "../components/EmailMessageCard";
  import { TaskTranscriptAgents } from "../components/task-chat/TaskChatBubble";
  import { EmailTaskActivity } from "../components/EmailTaskActivity";
@@ -206734,7 +206930,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
  import { TaskChatScrollNavigation, taskChatScrollEntry } from "@/components/task-chat/scroll-navigation";
  import { CloudTrialBlockedBanner } from "@/components/CloudTrialBlockedBanner";
  import { useCloudTrialStatus } from "@/hooks/useCloudTrialStatus";
-@@ -127,7 +132,8 @@ import { useToastActions } from "../context/ToastContext";
+@@ -128,7 +134,8 @@ import { useToastActions } from "../context/ToastContext";
  import { useBreadcrumbs } from "../context/BreadcrumbContext";
  import {
    assigneeValueFromSelection,
@@ -206744,7 +206940,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    formatUserLabel,
    suggestedCommentAssigneeValue,
  } from "../lib/assignees";
-@@ -135,6 +141,8 @@ import {
+@@ -136,6 +143,8 @@ import {
    buildCompanyUserInlineOptions,
    buildCompanyUserLabelMap,
    buildCompanyUserProfileMap,
@@ -206753,7 +206949,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    buildMarkdownMentionOptions,
    isAgentTaskTarget,
  } from "../lib/company-members";
-@@ -156,7 +164,8 @@ import {
+@@ -157,7 +166,8 @@ import {
    hasLegacyIssueDetailQuery,
    createIssueDetailPath,
    readIssueDetailLocationState,
@@ -206763,7 +206959,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    readIssueDetailHeaderSeed,
    withIssueDetailHeaderSeed,
    rememberIssueDetailLocationState,
-@@ -453,8 +462,8 @@ function createRunCancelledStatusUpdateError(
+@@ -454,8 +464,8 @@ function createRunCancelledStatusUpdateError(
  ): StopAndFinalizeRunError {
    const message =
      err instanceof Error
@@ -206774,7 +206970,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const error = new Error(message) as StopAndFinalizeRunError;
    error.runCancelledBeforeStatusUpdateFailed = true;
    return error;
-@@ -517,13 +526,13 @@ const JUMP_TO_LATEST_MAX_COMMENT_PAGES = 10;
+@@ -518,13 +528,13 @@ const JUMP_TO_LATEST_MAX_COMMENT_PAGES = 10;
  function treeControlPreviewErrorCopy(error: unknown): string {
    if (error instanceof ApiError) {
      if (error.status === 403)
@@ -206792,7 +206988,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
  }
  
  // `canBoardManageRuntime` and `readRecoveryReconcileWorkspaceId` moved to `@/lib/recovery-reconcile`
-@@ -737,23 +746,24 @@ function ActorIdentity({
+@@ -738,23 +748,24 @@ function ActorIdentity({
      import("../lib/company-members").CompanyUserProfile
    >;
  }) {
@@ -206820,7 +207016,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
  }
  
  export type AttributionActor = {
-@@ -780,9 +790,11 @@ function AttributionAvatar({
+@@ -781,9 +792,11 @@ function AttributionAvatar({
    actor: AttributionActor;
    via?: string | null;
  }) {
@@ -206834,7 +207030,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const testIdLabel = label.toLowerCase();
  
    return (
-@@ -810,14 +822,14 @@ function AttributionAvatar({
+@@ -811,14 +824,14 @@ function AttributionAvatar({
            )}
            <div className="min-w-0">
              <div className="text-(length:--text-nano) font-medium uppercase leading-none text-background/70">
@@ -206851,7 +207047,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                </div>
              ) : null}
            </div>
-@@ -841,6 +853,8 @@ function IssueAttributionByline({
+@@ -842,6 +855,8 @@ function IssueAttributionByline({
    >;
    userLabelMap: ReadonlyMap<string, string>;
  }) {
@@ -206860,7 +207056,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const assignee: AttributionActor | null = issue.assigneeAgentId
      ? {
          kind: "agent",
-@@ -856,8 +870,9 @@ function IssueAttributionByline({
+@@ -857,8 +872,9 @@ function IssueAttributionByline({
            id: issue.assigneeUserId,
            name:
              formatUserLabel(issue.assigneeUserId, userLabelMap) ??
@@ -206872,7 +207068,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            avatarUrl: userProfileMap.get(issue.assigneeUserId)?.image ?? null,
          }
        : null;
-@@ -877,8 +892,9 @@ function IssueAttributionByline({
+@@ -878,8 +894,9 @@ function IssueAttributionByline({
            id: originatingActor.id,
            name:
              formatUserLabel(originatingActor.id, userLabelMap) ??
@@ -206884,7 +207080,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            avatarUrl: userProfileMap.get(originatingActor.id)?.image ?? null,
          }
      : null;
-@@ -893,7 +909,7 @@ function IssueAttributionByline({
+@@ -894,7 +911,7 @@ function IssueAttributionByline({
      <TooltipProvider>
        <AvatarGroup
          className="-space-x-1.5"
@@ -206893,7 +207089,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          data-testid="issue-attribution-avatar-stack"
        >
          {assignee ? (
-@@ -918,6 +934,8 @@ function IssueSectionSkeleton({
+@@ -919,6 +936,8 @@ function IssueSectionSkeleton({
    titleWidth?: string;
    rows?: number;
  }) {
@@ -206902,7 +207098,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    return (
      <div className="space-y-3 rounded-lg border border-border p-3">
        <Skeleton className={cn("h-4", titleWidth)} />
-@@ -943,6 +961,8 @@ function ChatBubbleSkeleton({
+@@ -944,6 +963,8 @@ function ChatBubbleSkeleton({
    side: "agent" | "human";
    className?: string;
  }) {
@@ -206911,7 +207107,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const isHuman = side === "human";
    return (
      <div
-@@ -974,6 +994,8 @@ function ChatBubbleSkeleton({
+@@ -975,6 +996,8 @@ function ChatBubbleSkeleton({
   * rather than the pre-chat bordered card it replaced.
   */
  function IssueChatSkeleton() {
@@ -206920,7 +207116,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    return (
      <div className="flex flex-col gap-3" data-testid="issue-chat-skeleton">
        <ChatBubbleSkeleton side="agent" className="h-16 w-3/4" />
-@@ -1013,6 +1035,7 @@ export function IssueDetailLoadingState({
+@@ -1014,6 +1037,7 @@ export function IssueDetailLoadingState({
    headerSeed: ReturnType<typeof readIssueDetailHeaderSeed>;
    titleEditor?: React.ReactNode;
  }) {
@@ -206928,7 +207124,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const identifier =
      headerSeed?.identifier ?? headerSeed?.id.slice(0, 8) ?? null;
    const { taskChatShellEnabled, streamlinedUiEnabled, coordinatorWorkspaceEnabled, loaded } = useTaskDetailInterfaceMode();
-@@ -1020,13 +1043,13 @@ export function IssueDetailLoadingState({
+@@ -1021,13 +1045,13 @@ export function IssueDetailLoadingState({
    if (titleEditor) {
      return <div className="max-w-3xl space-y-6">
        <div data-testid="issue-detail-header">{titleEditor}</div>
@@ -206944,7 +207140,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        <Skeleton aria-hidden="true" className="h-4 w-24" />
      </div>;
    }
-@@ -1061,10 +1084,10 @@ export function IssueDetailLoadingState({
+@@ -1062,10 +1086,10 @@ export function IssueDetailLoadingState({
                  <Badge
                    variant="outline"
                    className="border-violet-500/30 bg-violet-500/10 text-(length:--text-nano) text-violet-600 dark:text-violet-400"
@@ -206957,7 +207153,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  </Badge>
                ) : null}
                {/* Seeded header — same anatomy as the resolved one below, so the
-@@ -1079,7 +1102,7 @@ export function IssueDetailLoadingState({
+@@ -1080,7 +1104,7 @@ export function IssueDetailLoadingState({
                ) : (
                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
                    <ProjectTile size="xs" />
@@ -206966,7 +207162,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  </span>
                )}
              </>
-@@ -1149,6 +1172,7 @@ function InboxMobileToolbar({
+@@ -1150,6 +1174,7 @@ function InboxMobileToolbar({
    onProperties,
    onHide,
  }: InboxMobileToolbarProps) {
@@ -206974,7 +207170,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const navigate = useNavigate();
    const [menuOpen, setMenuOpen] = useState(false);
  
-@@ -1167,7 +1191,7 @@ function InboxMobileToolbar({
+@@ -1168,7 +1193,7 @@ function InboxMobileToolbar({
              navigate(backHref);
            }
          }}
@@ -206983,7 +207179,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        >
          <ArrowLeft className="h-5 w-5" />
        </Button>
-@@ -1179,7 +1203,7 @@ function InboxMobileToolbar({
+@@ -1180,7 +1205,7 @@ function InboxMobileToolbar({
              size="icon-sm"
              onClick={onArchive}
              disabled={archivePending}
@@ -206992,7 +207188,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            >
              <Archive className="h-5 w-5" />
            </Button>
-@@ -1187,7 +1211,7 @@ function InboxMobileToolbar({
+@@ -1188,7 +1213,7 @@ function InboxMobileToolbar({
  
          <Popover open={menuOpen} onOpenChange={setMenuOpen}>
            <PopoverTrigger asChild>
@@ -207001,7 +207197,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                <MoreVertical className="h-5 w-5" />
              </Button>
            </PopoverTrigger>
-@@ -1200,7 +1224,7 @@ function InboxMobileToolbar({
+@@ -1201,7 +1226,7 @@ function InboxMobileToolbar({
                }}
              >
                <Copy className="h-3 w-3" />
@@ -207010,7 +207206,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              </button>
              <button
                className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
-@@ -1209,9 +1233,7 @@ function InboxMobileToolbar({
+@@ -1210,9 +1235,7 @@ function InboxMobileToolbar({
                  setMenuOpen(false);
                }}
              >
@@ -207021,7 +207217,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              {issueIdProp && (
                <button
                  className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 text-destructive"
-@@ -1221,7 +1243,7 @@ function InboxMobileToolbar({
+@@ -1222,7 +1245,7 @@ function InboxMobileToolbar({
                  }}
                >
                  <EyeOff className="h-3 w-3" />
@@ -207030,7 +207226,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                </button>
              )}
            </PopoverContent>
-@@ -1535,6 +1557,9 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1536,6 +1559,9 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
        || (!animateWelcome && !firstUserComment)), [interactions, animateWelcome, firstUserComment]);
    // Preserve master's Classic Task Interface seam: Streamlined UI changes the
    // TaskChatThread presentation but never swaps it for IssueChatThread.
@@ -207040,7 +207236,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const { classicTaskInterfaceEnabled, streamlinedTaskDetailEnabled } =
      useTaskDetailInterfaceMode(!!conversationMode);
    const ThreadComponent = classicTaskInterfaceEnabled
-@@ -1664,7 +1689,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1665,7 +1691,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
      >
    >(() => new Map());
    const [classicQueuedDeliveryError, setClassicQueuedDeliveryError] =
@@ -207049,7 +207245,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    useEffect(() => {
      setConsumedQueuedCommentIds(new Set());
      setDiscardedQueuedCommentIds(new Set());
-@@ -1720,7 +1745,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1721,7 +1747,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
    const retryFailedRun = useMutation({
      mutationFn: async (runId: string) => {
        const failedRun = resolvedLinkedRuns.find((run) => run.runId === runId);
@@ -207058,7 +207254,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        return agentsApi.retryFailedRun(
          failedRun.agentId,
          failedRun.runId,
-@@ -1730,8 +1755,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1731,8 +1757,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
      onSuccess: (result) => {
        if (!result.runId) {
          pushToast({
@@ -207069,7 +207265,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            tone: "success",
          });
        }
-@@ -1750,8 +1775,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1751,8 +1777,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
      onError: (error, runId) => {
        const failedRun = resolvedLinkedRuns.find((run) => run.runId === runId);
        pushToast(modelStillUnavailableToast(error, failedRun ? agentMap.get(failedRun.agentId) : undefined) ?? {
@@ -207080,7 +207276,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -1759,7 +1784,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1760,7 +1786,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
  
    const interruptibleIssueRun = useMemo(
      () => resolveInterruptibleIssueRun(resolvedActiveRun, resolvedLiveRuns),
@@ -207089,7 +207285,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const currentRunAgent = interruptibleIssueRun ? agentMap.get(interruptibleIssueRun.agentId) : null;
    const grokWork = currentRunAgent?.adapterType === "paperclip_runner" && currentRunAgent.adapterConfig.provider === "grok_bot";
-@@ -1776,7 +1801,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1777,7 +1803,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
      for (const run of resolvedLiveRuns) ids.add(run.id);
      if (resolvedActiveRun) ids.add(resolvedActiveRun.id);
      return ids;
@@ -207098,7 +207294,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const timelineRuns = useMemo(() => {
      const historicalRuns =
        liveRunIds.size === 0
-@@ -1787,7 +1812,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -1788,7 +1814,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
        adapterType: run.adapterType,
        hasStoredOutput: (run.logBytes ?? 0) > 0,
      }));
@@ -207107,7 +207303,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const commentsWithRunMeta = useMemo<IssueDetailComment[]>(() => {
      const activeRunStartedAt =
        interruptibleIssueRun?.startedAt ??
-@@ -2312,6 +2337,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2313,6 +2339,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
        fallbackProtocol,
      });
    }, [
@@ -207115,7 +207311,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
      authoritativeQueuedCommentQueue,
      commentsWithRunMeta,
      consumedQueuedCommentIds,
-@@ -2355,6 +2381,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2356,6 +2383,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
          ];
        }),
      [
@@ -207123,7 +207319,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        commentsWithRunMeta,
        consumedQueuedCommentIds,
        discardedQueuedCommentIds,
-@@ -2390,7 +2417,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2391,7 +2419,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
        const queueId = effectiveQueuedCommentQueue?.queueId;
        if (!queueId)
          throw new Error(
@@ -207132,7 +207328,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          );
        try {
          storeQueuedCommentQueue(
-@@ -2421,7 +2448,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2422,7 +2450,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
        const queueId = effectiveQueuedCommentQueue?.queueId;
        if (!queueId)
          throw new Error(
@@ -207141,7 +207337,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          );
        try {
          // The server orders its whole queue. Messages this view hides (inputs
-@@ -2462,7 +2489,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2463,7 +2491,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
        const targetRunId = effectiveQueuedCommentQueue?.targetRunId;
        if (!queueId || !targetRunId)
          throw new Error(
@@ -207150,7 +207346,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          );
        const anchorAt = new Date().toISOString();
        setLocalSteeringPlacements((current) => {
-@@ -2551,7 +2578,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2553,7 +2581,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
            setConsumedQueuedCommentIds(current => new Set([...current].filter(id => !remaining.has(id))));
            setLocalInterruptPlacements(current => new Map([...current].filter(([id]) => !remaining.has(id))));
            storeQueuedCommentQueue(updatedQueue);
@@ -207159,7 +207355,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          }
          return updatedQueue;
        } catch (error) {
-@@ -2566,7 +2593,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2568,7 +2596,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
            return next;
          });
          if (classicTaskInterfaceEnabled) {
@@ -207168,7 +207364,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            return;
          }
          await refreshQueueAfterConflict(error);
-@@ -2586,6 +2613,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2588,6 +2616,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
    const discardQueuedComment = useCallback(
      async (commentId: string, revision: string) => {
        const queueId = effectiveQueuedCommentQueue?.queueId;
@@ -207176,7 +207372,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        try {
          if (queueId) {
            storeQueuedCommentQueue(
-@@ -2632,8 +2660,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2634,8 +2663,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
                : null;
          if (code === "queued_comment_already_dispatching") {
            pushToast({
@@ -207187,7 +207383,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              tone: "error",
              ttlMs: 15_000,
              dedupeKey: `queued-comment-already-dispatching:${issueId}:${commentId}`,
-@@ -2655,11 +2683,11 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2657,11 +2686,11 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
  
    const timelineEvents = useMemo(
      () => extractIssueTimelineEvents(resolvedActivity),
@@ -207201,7 +207397,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
  
    const scrollingHistory = conversationMode ? {
-@@ -2678,8 +2706,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2680,8 +2709,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
          onClick={onLoadOlderComments}
        >
          {commentsLoadingOlder
@@ -207212,7 +207408,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        </Button>
      </div>
    ) : null;
-@@ -2718,7 +2746,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2720,7 +2749,7 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
                scrollingHistory,
                historyControl: conversationMode ? null : !historyExpanded && (hasEarlierMessages || hasEarlierRuns) ? (
                  <Button type="button" variant="ghost" size="sm" onClick={onExpandHistory}>
@@ -207221,7 +207417,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  </Button>
                ) : null,
              } : {})}
-@@ -2872,8 +2900,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2874,8 +2903,8 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
                    }
                  : undefined
              }
@@ -207232,7 +207428,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              stopRunVariant={grokWork ? "stop" : "pause"}
              runFinalizationActions={runFinalizationActions}
              onAcceptInteraction={onAcceptInteraction}
-@@ -2905,9 +2933,9 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
+@@ -2907,9 +2936,9 @@ const IssueDetailChatTab = memo(function IssueDetailChatTab({
                tryAgainNoLiveExecutionPathPending
              }
              footer={grokWork || stopGrokWork.error || classicQueuedDeliveryError ? <>
@@ -207244,7 +207440,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                {footer}
              </> : footer}
              externalReferences={externalReferences}
-@@ -2973,6 +3001,7 @@ function IssueDetailActivityTab({
+@@ -2975,6 +3004,7 @@ function IssueDetailActivityTab({
    handoffFocusSignal = 0,
    externalReferences,
  }: IssueDetailActivityTabProps) {
@@ -207252,7 +207448,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const { data: activity, isLoading: activityLoading } = useQuery({
      queryKey: queryKeys.issues.activity(issueId),
      queryFn: () => activityApi.forIssue(issueId),
-@@ -3082,7 +3111,7 @@ function IssueDetailActivityTab({
+@@ -3084,7 +3114,7 @@ function IssueDetailActivityTab({
        runCount,
        hasRuntime: runtimeMs > 0,
      };
@@ -207261,7 +207457,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const issueTreeCostTokens =
      (issueTreeCostSummary?.inputTokens ?? 0) +
      (issueTreeCostSummary?.cachedInputTokens ?? 0) +
-@@ -3106,18 +3135,18 @@ function IssueDetailActivityTab({
+@@ -3108,18 +3138,18 @@ function IssueDetailActivityTab({
        {shouldShowCostSummary && (
          <div className="mb-3 px-3 py-2 rounded-lg border border-border">
            <div className="text-sm font-medium text-muted-foreground mb-1">
@@ -207283,7 +207479,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  {issueCostSummary.hasCost ? (
                    <span className="font-medium text-foreground">
                      ${issueCostSummary.cost.toFixed(4)}
-@@ -3125,30 +3154,29 @@ function IssueDetailActivityTab({
+@@ -3127,30 +3157,29 @@ function IssueDetailActivityTab({
                  ) : null}
                  {issueCostSummary.hasTokens ? (
                    <span>
@@ -207321,7 +207517,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                        {
                          style: "currency",
                          currency: "USD",
-@@ -3158,20 +3186,18 @@ function IssueDetailActivityTab({
+@@ -3160,20 +3189,18 @@ function IssueDetailActivityTab({
                      )}
                    </span>
                    <span>
@@ -207347,7 +207543,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                    </span>
                  </div>
                ) : null}
-@@ -3189,7 +3215,7 @@ function IssueDetailActivityTab({
+@@ -3191,7 +3218,7 @@ function IssueDetailActivityTab({
            hasLiveRuns={hasLiveRuns}
            activityEvents={activity ?? []}
            resolveUserLabel={(userId) =>
@@ -207356,7 +207552,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            }
            renderActivityEvent={(evt) => {
              const tone = successfulRunHandoffActivityTone(evt.action);
-@@ -3233,7 +3259,7 @@ function IssueDetailActivityTab({
+@@ -3235,7 +3262,7 @@ function IssueDetailActivityTab({
                      agentMap.get(agentId)?.name ?? null
                    }
                    resolveUserLabel={(userId) =>
@@ -207365,7 +207561,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                    }
                  />
                  {/* A refused write explains itself here, not just in the API error. */}
-@@ -3246,7 +3272,7 @@ function IssueDetailActivityTab({
+@@ -3248,7 +3275,7 @@ function IssueDetailActivityTab({
                          ? (agentMap.get(evt.agentId)?.name ?? null)
                          : null,
                        responsibleUserName: evt.responsibleUserId
@@ -207374,7 +207570,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                            null)
                          : null,
                      },
-@@ -3301,13 +3327,16 @@ function IssueDetailActivityTab({
+@@ -3303,13 +3330,16 @@ function IssueDetailActivityTab({
    );
  }
  
@@ -207392,7 +207588,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const { issueId: routeIssueId, companyPrefix } = useParams<{ issueId: string; companyPrefix: string }>();
    const issueId = conversation ? conversation.issue?.id : routeIssueId;
    const isAgentChatRoute = Boolean(conversation);
-@@ -3391,7 +3420,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -3393,7 +3423,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    const [galleryIndex, setGalleryIndex] = useState(0);
    const [treeControlOpen, setTreeControlOpen] = useState(false);
    const [treeControlWakeWarning, setTreeControlWakeWarning] = useState<
@@ -207401,7 +207597,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    >(null);
    const [treeControlMode, setTreeControlMode] =
      useState<Exclude<IssueTreeControlMode, "pause">>("resume");
-@@ -3422,7 +3451,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -3424,7 +3454,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    const resolvedIssueDetailState = useMemo(
      () =>
        readIssueDetailLocationState(issueId, location.state, location.search),
@@ -207410,7 +207606,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const relationIssueLinkState = useMemo(() => {
      const sourceState = resolvedIssueDetailState ?? location.state;
-@@ -3436,18 +3465,18 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -3438,18 +3468,18 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        // but do not let that one-row archive affordance leak to the relation.
        issueDetailInboxQuickArchiveArmed: false,
      };
@@ -207432,7 +207628,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
  
    // A cold open sends one bootstrap request for everything the chat's first
-@@ -3562,7 +3591,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -3564,7 +3594,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          issue?.currentExecutionWorkspace &&
          isClosedIsolatedExecutionWorkspace(issue.currentExecutionWorkspace),
        ),
@@ -207441,7 +207637,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
  
    const {
-@@ -3674,6 +3703,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -3676,6 +3706,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          autoLoadLimit: ISSUE_COMMENT_AUTOLOAD_LIMIT,
        }),
      [
@@ -207449,7 +207645,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        comments.length,
        commentsLoading,
        commentsLoadingOlder,
-@@ -3772,10 +3802,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -3774,10 +3805,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    const sourceBreadcrumb = useMemo(
      () =>
        readIssueDetailBreadcrumb(issueId, location.state, location.search) ?? {
@@ -207462,7 +207658,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
  
    const {
-@@ -3989,7 +4019,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -3991,7 +4022,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          label: slot.displayName,
          slot,
        })),
@@ -207471,7 +207667,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const activePluginTab =
      issuePluginTabItems.find((item) => item.value === detailTab) ?? null;
-@@ -4049,14 +4079,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4051,14 +4082,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      const map = new Map<string, Agent>();
      for (const a of agents ?? []) map.set(a.id, a);
      return map;
@@ -207489,7 +207685,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const canManagePrivacy = canManageIssuePrivacy(issue, currentUserId, boardAccess);
    // Role-based principals for the share sheet's implicit rows (no revoke).
-@@ -4085,11 +4115,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4087,11 +4118,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          roleLabel,
        });
      };
@@ -207505,7 +207701,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const mentionOptions = useMemo<MentionOption[]>(() => {
      return buildMarkdownMentionOptions({
        agents,
-@@ -4097,7 +4127,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4099,7 +4130,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        members: companyMembers?.users,
        issues: mentionIssues,
      });
@@ -207514,7 +207710,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
  
    const resolvedProject = useMemo(
      () =>
-@@ -4106,7 +4136,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4108,7 +4139,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
            issue.project ??
            null)
          : null,
@@ -207523,7 +207719,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const childIssues = useMemo(() => {
      const descendants = issue?.id
-@@ -4174,14 +4204,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4176,14 +4207,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          companyLiveRuns,
          issue ? [issue, ...childIssues] : childIssues,
        ),
@@ -207542,7 +207738,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    // Planning tasks start as chat-only until a plan exists, then reveal the
    // sidebar already on the Plan tab. The onboarding first task keeps the same
    // behavior even if its work mode changes. We gate the panel *mount* (withhold
-@@ -4346,6 +4376,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4348,6 +4379,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          ? buildIssueSiblingNavigation(issue, rawSiblingIssues, childIssues)
          : null,
      [
@@ -207550,7 +207746,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        childIssues,
        childIssuesLoading,
        issue,
-@@ -4374,14 +4405,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4376,14 +4408,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        options.push({ id: `agent:${agent.id}`, label: agent.name });
      }
      if (currentUserId) {
@@ -207568,7 +207764,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
  
    const { data: assignmentActivity } = useQuery({
-@@ -4399,7 +4430,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4401,7 +4433,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          undefined,
          assignmentActivity,
        ),
@@ -207577,7 +207773,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
  
    const threadComments = useMemo(
-@@ -4412,7 +4443,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4414,7 +4446,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          const clientId = commentRenderKeys.current.get(comment.id);
          return clientId ? { ...comment, clientId } : comment;
        }),
@@ -207586,7 +207782,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const breadcrumbTitle = issue?.title ?? issueHeaderSeed?.title ?? "";
    const breadcrumbIdentifier =
-@@ -4439,7 +4470,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4441,7 +4473,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        ) : <span aria-hidden="true" className="size-3 shrink-0" />,
      // `breadcrumbStatusKey` is a complete signature of the inputs below.
      // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207595,7 +207791,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const issueCacheRefs = useMemo(() => {
      const refs = new Set<string>();
-@@ -4447,7 +4478,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4449,7 +4481,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      if (issue?.id) refs.add(issue.id);
      if (issue?.identifier) refs.add(issue.identifier);
      return [...refs];
@@ -207604,7 +207800,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
  
    const invalidateIssueDetail = useCallback(() => {
      for (const ref of issueCacheRefs) {
-@@ -4742,11 +4773,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4744,11 +4776,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      },
      onError: (err) => {
        pushToast({
@@ -207618,7 +207814,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -4773,7 +4804,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4775,7 +4807,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          result.issue.status !== "todo" ||
          result.issue.assigneeAgentId !== result.recoveryAction.returnOwnerAgentId
        ) {
@@ -207627,7 +207823,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        }
        return result;
      },
-@@ -4812,7 +4843,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4814,7 +4846,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          const pauseHoldId = treeControlState?.activePauseHold?.holdId;
          if (!pauseHoldId) {
            throw new Error(
@@ -207636,7 +207832,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            );
          }
          const releasedHold = await issuesApi.releaseTreeHold(
-@@ -4860,9 +4891,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4862,9 +4894,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      },
      onSuccess: (result) => {
        if (result.kind === "release" && result.hold.wakeFailures?.length) {
@@ -207650,7 +207846,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        }
        setTreeControlOpen(false);
        setTreeControlWakeAgentsOnResume(false);
-@@ -4969,8 +5001,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4971,8 +5004,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        pushToast({
          title:
            status === "done"
@@ -207661,7 +207857,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "success",
        });
      },
-@@ -4978,20 +5010,20 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -4980,20 +5013,20 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        if (err instanceof TaskCancellationDismissedError) return;
        if (err instanceof SubtaskCancellationError) {
          invalidateIssueRunState();
@@ -207687,7 +207883,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -5055,7 +5087,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5057,7 +5090,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
              issue,
              currentUserId,
            )}
@@ -207696,7 +207892,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            showChecklist
            showProgressSummary
            parentIssueIdForCostSummary={issue.id}
-@@ -5063,6 +5095,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5065,6 +5098,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          />
        ) : null,
      [
@@ -207704,28 +207900,39 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        taskChatShellEnabled,
        streamlinedTaskDetailEnabled,
        issue,
-@@ -5109,17 +5142,17 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5113,22 +5147,25 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        invalidateIssueRunState();
        invalidateIssueCollections();
        pushToast({
--        title: "Monitor check queued",
-+        get title() { return t("localizationIssueDetail.ui_Monitor_check_queued"); },
-         tone: "success",
+-        title: "outcome" in result ? result.message : "Monitor check queued",
++        get title() { return "outcome" in result ? nov09NoticeDisplay(result.message) : t("localizationIssueDetail.ui_Monitor_check_queued"); },
+         tone: "outcome" in result && result.outcome !== "promoted" && result.outcome !== "already_promoted" ? "info" : "success",
        });
      },
-     onError: (err) => {
+     onError: (err, source) => {
        pushToast({
--        title: "Monitor check failed",
-+        get title() { return t("localizationIssueDetail.ui_Monitor_check_failed"); },
-         body:
-           err instanceof Error
-             ? err.message
+-        title: source === "scheduled-retry" ? "Couldn’t start the retry" : "Monitor check failed",
+-        body:
+-          err instanceof Error
+-            ? err.message
 -            : "Unable to trigger the monitor right now",
-+            : t("localizationIssueDetail.ui_Unable_to_trigger_the_monitor_right_now"),
++        get title() { return t(source === "scheduled-retry" ? "dec07Recovery.retryFailed" : "localizationIssueDetail.ui_Monitor_check_failed"); },
++        get body() {
++          return err instanceof Error ? nov09NoticeDisplay(err.message) : t(source === "scheduled-retry" ? "dec07Recovery.unableToRetry" : "localizationIssueDetail.ui_Unable_to_trigger_the_monitor_right_now");
++        },
          tone: "error",
        });
      },
-@@ -5160,8 +5193,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+   });
+ 
++  const monitorCheckError = checkIssueMonitorNow.error
++    ? nov09NoticeDisplay(describeError(checkIssueMonitorNow.error).body)
++    : null;
++
+   const approvalDecision = useMutation({
+     mutationFn: async ({
+       approvalId,
+@@ -5164,8 +5201,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        pushToast({
          title:
            variables.action === "approve"
@@ -207736,7 +207943,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "success",
        });
      },
-@@ -5169,9 +5202,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5173,9 +5210,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        pushToast({
          title:
            variables.action === "approve"
@@ -207749,7 +207956,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -5279,11 +5312,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5283,11 +5320,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
            return;
          } catch (err) {
            pushToast({
@@ -207763,7 +207970,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              tone: "error",
            });
          }
-@@ -5355,7 +5388,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5359,7 +5396,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        // A comment that is not known to be saved stays in the composer and
        // resends with the same request ID; its notice replaces this toast.
        if (classifySendFailure(err) === "pending") return;
@@ -207772,7 +207979,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        pushToast({ title, body, tone: "error" });
      },
      onFinished: (_variables, context) => {
-@@ -5432,19 +5465,19 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5436,19 +5473,19 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        pushToast({
          title:
            interaction.kind === "request_confirmation"
@@ -207797,7 +208004,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          body: interactionResolutionErrorMessage(err),
          tone: "error",
        });
-@@ -5471,14 +5504,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5475,14 +5512,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          title:
            interaction.kind === "request_confirmation"
              ? buildIssueThreadInteractionSummary(interaction)
@@ -207814,7 +208021,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          body: interactionResolutionErrorMessage(err),
          tone: "error",
        });
-@@ -5509,13 +5542,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5513,13 +5550,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        invalidateIssueDetail();
        invalidateIssueCollections();
        pushToast({
@@ -207830,7 +208037,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          body: interactionResolutionErrorMessage(err),
          tone: "error",
        });
-@@ -5550,16 +5583,16 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5554,16 +5591,16 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
            : false;
        pushToast({
          title: complete
@@ -207851,7 +208058,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -5580,15 +5613,15 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5584,15 +5621,15 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        invalidateIssueDetail();
        invalidateIssueCollections();
        pushToast({
@@ -207870,7 +208077,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -5613,9 +5646,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5617,9 +5654,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      },
      onError: (err) => {
        pushToast({
@@ -207882,7 +208089,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -5742,11 +5775,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5746,11 +5783,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
            return;
          } catch (err) {
            pushToast({
@@ -207896,7 +208103,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              tone: "error",
            });
          }
-@@ -5811,7 +5844,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5815,7 +5852,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        // A comment that is not known to be saved stays in the composer and
        // resends with the same request ID; its notice replaces this toast.
        if (classifySendFailure(err) === "pending") return;
@@ -207905,7 +208112,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        pushToast({ title, body, tone: "error" });
      },
      onSettled: (_result, _error, variables) => {
-@@ -5859,18 +5892,18 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5863,18 +5900,18 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        invalidateIssueThreadLazily();
        invalidateIssueCollections();
        pushToast({
@@ -207928,7 +208135,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -5887,16 +5920,16 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5891,16 +5928,16 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        invalidateIssueCollections();
        invalidateIssueDocumentAnnotationState();
        pushToast({
@@ -207949,7 +208156,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -5915,8 +5948,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5919,8 +5956,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          if (cancelledCommentBody) {
            restoreQueuedCommentDraft(cancelledCommentBody);
            pushToast({
@@ -207960,7 +208167,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              tone: "success",
            });
          }
-@@ -5979,11 +6012,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5983,11 +6020,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          title:
            variables.sharingPreferenceAtSubmit === "prompt"
              ? variables.allowSharing
@@ -207976,7 +208183,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "success",
        });
      },
-@@ -5995,8 +6028,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -5999,8 +6036,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          );
        }
        pushToast({
@@ -207987,7 +208194,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -6010,7 +6043,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6014,7 +6051,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          return issuesApi.uploadAttachment(conversation.agent.companyId, await resolveWritableIssueId(), file, null, { issueLevel });
        }
        if (!loadedIssue)
@@ -207996,7 +208203,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        return issuesApi.uploadAttachment(
          loadedIssue.companyId,
          loadedIssue.id,
-@@ -6028,7 +6061,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6032,7 +6069,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        if (!issueId) void queryClient.invalidateQueries({ queryKey: queryKeys.issues.detail(result.issueId) });
      },
      onError: (err) => {
@@ -208005,7 +208212,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
      },
    });
  
-@@ -6058,7 +6091,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6062,7 +6099,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      },
      onError: (err) => {
        setAttachmentError(
@@ -208014,7 +208221,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        );
      },
    });
-@@ -6074,7 +6107,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6078,7 +6115,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        invalidateIssueDetail();
      },
      onError: (err) => {
@@ -208023,7 +208230,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
      },
    });
  
-@@ -6120,11 +6153,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6124,11 +6161,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          restoreIssueToInboxCaches(queryClient, context.previousData, id);
        }
        pushToast({
@@ -208037,7 +208244,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -6166,13 +6199,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6170,13 +6207,13 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    }, [breadcrumbParentRef, resolvedIssueDetailState, location.state, location.search]);
    useEffect(() => {
      if (isAgentChatRoute) {
@@ -208053,7 +208260,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          href: isLockedIssueStub(breadcrumbParent)
            ? undefined
            : createIssueDetailPath(breadcrumbParent.identifier ?? breadcrumbParent.id),
-@@ -6193,6 +6226,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6197,6 +6234,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      ]);
    }, [
      isAgentChatRoute,
@@ -208061,7 +208268,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
      coordinatorWorkspaceEnabled,
      breadcrumbTitle,
      breadcrumbIdentifier,
-@@ -6388,7 +6422,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6392,7 +6430,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      }
  
      return items;
@@ -208070,7 +208277,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
  
    const openIssueGallery = useCallback(
      (src: string) => {
-@@ -6933,14 +6967,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6937,14 +6975,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
  
    const promotedOutputAttachmentIds = useMemo(
      () => getPromotedOutputAttachmentIds(workProducts),
@@ -208087,7 +208294,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const copyIssueToClipboard = async () => {
      if (!issue) return;
-@@ -6955,15 +6989,15 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -6959,15 +6997,15 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      try {
        await copyTextToClipboard(md);
        setCopied(true);
@@ -208106,7 +208313,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      }
-@@ -7168,8 +7202,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7172,8 +7210,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      () => [
        {
          id: "cancel",
@@ -208117,7 +208324,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          isPending:
            stopAndFinalizeRun.isPending &&
            stopAndFinalizeRun.variables?.status === "cancelled",
-@@ -7182,8 +7216,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7186,8 +7224,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        },
        {
          id: "done",
@@ -208128,7 +208335,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          isPending:
            stopAndFinalizeRun.isPending &&
            stopAndFinalizeRun.variables?.status === "done",
-@@ -7196,6 +7230,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7200,6 +7238,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        },
      ],
      [
@@ -208136,7 +208343,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        stopAndFinalizeRun.isPending,
        stopAndFinalizeRun.mutateAsync,
        stopAndFinalizeRun.variables?.status,
-@@ -7272,7 +7307,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7276,7 +7315,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    const issueIdForResume = issue?.id ?? null;
    const resumeAssigneeAgent = useMutation({
      mutationFn: async () => {
@@ -208145,7 +208352,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        await agentsApi.resume(
          issueAssigneeAgentIdForResume,
          issueCompanyIdForResume ?? undefined,
-@@ -7373,7 +7408,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7377,7 +7416,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      mutationFn: async (
        request: import("../components/IssueRecoveryActionCard").RecoveryReissueRequest,
      ) => {
@@ -208154,7 +208361,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
        const sourceLabel = issue.identifier ?? "the stalled task";
        const descriptionLines = [
          `Re-issued from ${sourceLabel} on an isolated git worktree after a workspace branch divergence.`,
-@@ -7409,10 +7444,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7413,10 +7452,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        recordLocalTaskActivity(created);
        invalidateIssueCollections();
        pushToast({
@@ -208168,7 +208375,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "success",
        });
        if (created.identifier) {
-@@ -7421,11 +7456,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7425,11 +7464,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      },
      onError: (err) => {
        pushToast({
@@ -208182,7 +208389,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -7465,24 +7500,24 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7469,24 +7508,24 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        pushToast(
          variables.mode === "quarantine_restore"
            ? {
@@ -208213,7 +208420,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
      },
-@@ -7500,8 +7535,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7504,8 +7543,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    const handleReconcileForwardRecoveryAction = useCallback(() => {
      if (!reconcileExecutionWorkspaceId) {
        pushToast({
@@ -208224,7 +208431,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
        return;
-@@ -7519,8 +7554,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7523,8 +7562,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
      (reason: string) => {
        if (!reconcileExecutionWorkspaceId) {
          pushToast({
@@ -208235,7 +208442,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            tone: "error",
          });
          return;
-@@ -7542,8 +7577,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7546,8 +7585,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    const handleQuarantineRestoreRecoveryAction = useCallback(() => {
      if (!reconcileExecutionWorkspaceId) {
        pushToast({
@@ -208246,7 +208453,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          tone: "error",
        });
        return;
-@@ -7563,12 +7598,12 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7567,12 +7606,12 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        (treeControlPreview?.issues ?? []).filter(
          (candidate) => !candidate.skipped,
        ),
@@ -208261,7 +208468,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    );
    const heldIssueIds = useMemo(() => {
      const ids = new Set<string>();
-@@ -7579,22 +7614,22 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7583,22 +7622,22 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        }
      }
      return ids;
@@ -208288,7 +208495,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
    const activePauseHoldRoot = useMemo(() => {
      if (!activePauseHold) return null;
      if (activePauseHold.rootIssueId === issue?.id) return issue ?? null;
-@@ -7603,7 +7638,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7607,7 +7646,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          (ancestor) => ancestor.id === activePauseHold.rootIssueId,
        ) ?? null
      );
@@ -208297,7 +208504,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
  
    // The loaded task stays on screen while a refetch fails (the connection
    // banner explains the outage); the skeleton covers an outage before the
-@@ -7620,7 +7655,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7624,7 +7663,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          <QueryErrorState
            size="page"
            error={pageError}
@@ -208306,7 +208513,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            onRetry={coreIssueQuery.error ? coreIssueView.retry : issueView.retry}
            retrying={issueView.isFetching || coreIssueView.isFetching}
          />
-@@ -7734,7 +7769,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7738,7 +7777,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
    const previewAffectedAgentCount =
      treeControlPreview?.totals.affectedAgents ?? 0;
    const reopenComposerHint = closedIsolatedWorkspaceReopenPending
@@ -208315,7 +208522,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
      : null;
    const composerHint = activePauseHold ? null : reopenComposerHint;
    const queuedCommentReason: "hold" | "active_run" | "other" = activePauseHold
-@@ -7767,11 +7802,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7771,11 +7810,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
        >
          <Paperclip className="h-3.5 w-3.5 mr-1.5" />
          {uploadAttachment.isPending || importMarkdownDocument.isPending ? (
@@ -208330,7 +208537,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            </>
          )}
        </Button>
-@@ -7932,7 +7967,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7936,7 +7975,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500" />
              </span>
@@ -208339,7 +208546,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            </Badge>
          )}
  
-@@ -7940,10 +7975,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7944,10 +7983,10 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
            <Link
              to={`/routines/${issue.originId}`}
              className="inline-flex items-center gap-1 rounded-full bg-violet-500/10 border border-violet-500/30 px-2 py-0.5 text-(length:--text-nano) font-medium text-violet-600 dark:text-violet-400 shrink-0 hover:bg-violet-500/20 transition-colors"
@@ -208352,7 +208559,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            </Link>
          )}
  
-@@ -7951,11 +7986,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7955,11 +7994,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
            <Badge
              variant="outline"
              className="border-sky-500/40 bg-sky-500/10 text-(length:--text-nano) text-sky-700 dark:text-sky-300"
@@ -208366,7 +208573,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          ) : null}
  
          {/* Task Chat Redesign: no mode chip in the header — mode is a
-@@ -7974,7 +8007,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7978,7 +8015,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                      "text-(length:--text-nano)",
                      workModeMeta.classes.badge,
                    )}
@@ -208375,7 +208582,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  >
                    <WorkModeIcon className="h-3 w-3" aria-hidden />
                    {workModeMeta.label}
-@@ -7988,11 +8021,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -7992,11 +8029,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
              variant="outline"
              data-testid="issue-detail-parked-blocker"
              className="border-amber-500/60 bg-amber-500/15 text-(length:--text-nano) text-amber-700 dark:text-amber-300"
@@ -208389,7 +208596,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
          ) : null}
  
          {/* Project reads as a tile plus a name, matching the project rows in
-@@ -8020,7 +8051,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8024,7 +8059,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          ) : (
            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-50 px-1 -mx-1 py-0.5">
              <ProjectTile size="xs" />
@@ -208398,7 +208605,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            </span>
          )}
  
-@@ -8061,7 +8092,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8065,7 +8100,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                variant="ghost"
                size="icon-xs"
                onClick={copyIssueToClipboard}
@@ -208407,7 +208614,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              >
                {copied ? (
                  <Check className="h-4 w-4 text-green-500" />
-@@ -8073,7 +8104,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8077,7 +8112,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                variant="ghost"
                size="icon-xs"
                onClick={() => setMobilePropsOpen(true)}
@@ -208416,7 +208623,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              >
                <SlidersHorizontal className="h-4 w-4" />
              </Button>
-@@ -8090,8 +8121,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8094,8 +8129,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                    archiveFromInbox.mutate(issue.id);
                }}
                disabled={archivePending}
@@ -208427,7 +208634,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              >
                <Archive className="h-4 w-4" />
              </Button>
-@@ -8101,8 +8132,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8105,8 +8140,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                variant="ghost"
                size="icon-xs"
                onClick={() => setFileViewerPromptOpen(true)}
@@ -208438,7 +208645,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              >
                <FileCode2 className="h-4 w-4" />
              </Button>
-@@ -8112,7 +8143,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8116,7 +8151,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                variant="ghost"
                size="icon-xs"
                onClick={copyIssueToClipboard}
@@ -208447,7 +208654,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              >
                {copied ? (
                  <Check className="h-4 w-4 text-green-500" />
-@@ -8151,8 +8182,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8155,8 +8190,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                size="icon-xs"
                className="md:hidden shrink-0"
                onClick={() => setMobilePropsOpen(true)}
@@ -208458,7 +208665,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              >
                <SlidersHorizontal className="h-4 w-4" />
              </Button>
-@@ -8171,8 +8202,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8175,8 +8210,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                    variant="ghost"
                    size="icon-xs"
                    className="shrink-0"
@@ -208469,7 +208676,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                    onKeyDown={(event) => {
                      if (event.key === "Enter" || event.key === " ") {
                        event.preventDefault();
-@@ -8193,7 +8224,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8197,7 +8232,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                      }}
                    >
                      <ActivityIcon className="h-3 w-3" />
@@ -208478,7 +208685,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                    </button>
                  ) : null}
                  {streamlinedTaskDetailEnabled ? (
-@@ -8206,7 +8237,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8210,7 +8245,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                        }}
                      >
                        <Plus className="h-3 w-3" />
@@ -208487,7 +208694,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                      </button>
                      <button
                        className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-accent/50"
-@@ -8220,7 +8251,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8224,7 +8259,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                        ) : (
                          <Copy className="h-3 w-3" />
                        )}
@@ -208496,7 +208703,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                      </button>
                      {canArchiveFromInbox ? (
                        <button
-@@ -8233,7 +8264,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8237,7 +8272,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                          }}
                        >
                          <Archive className="h-3 w-3" />
@@ -208505,7 +208712,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                        </button>
                      ) : null}
                    </>
-@@ -8292,7 +8323,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8296,7 +8331,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                    }}
                  >
                    <EyeOff className="h-3 w-3" />
@@ -208514,16 +208721,16 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  </button>
                </PopoverContent>
              </Popover>
-@@ -8326,7 +8357,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8330,7 +8365,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          onCancelMonitor={() => cancelIssueMonitor.mutateAsync()}
          issue={issue}
          workProducts={workProducts}
 -        checkError={checkIssueMonitorNow.error ? describeError(checkIssueMonitorNow.error, { action: "check the monitor" }).body : null}
-+        checkError={checkIssueMonitorNow.error ? describeError(checkIssueMonitorNow.error, { action: t("nov2Pages.action.checkMonitor", { defaultValue: "check the monitor" }) }).body : null}
-         onCheckNow={() => checkIssueMonitorNow.mutate()}
++        checkError={monitorCheckError}
+         onCheckNow={(source) => checkIssueMonitorNow.mutate(source)}
          checkingNow={checkIssueMonitorNow.isPending}
        />
-@@ -8340,7 +8371,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8344,7 +8379,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
              readCurrentValue={async () => (await issuesApi.getCore(issue.id, { cache: "no-store", fresh: true })).description ?? ""}
              as="p"
              className="text-sm leading-7 text-foreground"
@@ -208532,7 +208739,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              multiline
              foldable
              replayContent="work"
-@@ -8442,8 +8473,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8446,8 +8481,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
          >
            {error && coreIssueQuery.data && !isTransientError(error) ? (
              <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -208543,7 +208750,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              </div>
            ) : null}
            {/* Parent chain breadcrumb (redesign: rendered inside the thread viewport) */}
-@@ -8479,7 +8510,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8483,7 +8518,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
            )}
  
            {issue.status === "in_review" && issue.externalConversationState === "waiting" && (
@@ -208552,7 +208759,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
            )}
  
            {issue.hiddenAt && (
-@@ -8491,15 +8522,15 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8495,15 +8530,15 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                )}
              >
                <EyeOff className="h-4 w-4 shrink-0" />
@@ -208571,7 +208778,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              </p>
            ) : null}
            {executeTreeControl.error &&
-@@ -8522,8 +8553,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8526,8 +8561,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
              <div className="space-y-3">
                <div className="flex items-center justify-between gap-2">
                  <h3 className="text-sm font-medium text-muted-foreground">
@@ -208582,7 +208789,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                </div>
                <IssuesList
                  issues={childIssues}
-@@ -8545,7 +8576,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8549,7 +8584,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                    issue,
                    currentUserId,
                  )}
@@ -208591,7 +208798,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  showChecklist
                  showProgressSummary
                  parentIssueIdForCostSummary={issue.id}
-@@ -8561,8 +8592,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8565,8 +8600,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                  className="shrink-0 shadow-none"
                >
                  <Plus className="mr-1.5 h-3.5 w-3.5" />
@@ -208602,7 +208809,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
              </div>
            )}
  
-@@ -8682,9 +8713,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8686,9 +8721,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                return (
                  <div className="space-y-3">
                    <div className="flex items-center justify-between gap-2">
@@ -208613,7 +208820,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                    </div>
                    <div className="flex flex-wrap gap-2">
                      {workProductsWithFileRefs.map(({ product, fileRef }) => (
-@@ -8721,16 +8750,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8725,16 +8758,14 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                >
                  <TabsTrigger value="chat" className="gap-1.5">
                    <MessageSquare className="h-3.5 w-3.5" />
@@ -208635,7 +208842,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                  {issuePluginTabItems.map((item) => (
                    <TabsTrigger key={item.value} value={item.value}>
                      {item.label}
-@@ -8758,24 +8785,24 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8762,24 +8793,24 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
              >
                {resolvedDetailTab === "chat" ? (
                  <WorkspaceBaseRefRecoveryProvider issue={issue} agentMap={agentMap} onRepaired={() => { invalidateIssueDetail(); invalidateIssueCollections(); }}
@@ -208670,7 +208877,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                          : null,
                    onRetry: (actionId) => retryDispositionRecovery.mutateAsync(actionId).then(() => undefined),
                  }}>
-@@ -8797,11 +8824,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8801,11 +8832,11 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                    threadHeader={<>{taskChatThreadHeader}<EmailTaskActivity key={issue.id} companyId={issue.companyId} issueId={issue.id} />
                      {(childIssuesError || createdTasksQuery.isError) && (
                        <div role="alert" className="flex items-center gap-2 px-4 text-sm text-destructive">
@@ -208684,7 +208891,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                        </div>
                      )}
                    </>}
-@@ -8816,7 +8843,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8820,7 +8851,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                            author: issue.createdByAgentId ? "agent" : "human",
                            authorName: issue.createdByAgentId
                              ? (agentMap.get(issue.createdByAgentId)?.name ??
@@ -208693,7 +208900,16 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                              : undefined,
                            agent: issue.createdByAgentId ? agentMap.get(issue.createdByAgentId) ?? { id: issue.createdByAgentId } : undefined,
                          agentIcon: issue.createdByAgentId
-@@ -8980,7 +9007,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -8939,7 +8970,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+                           issue={issue}
+                           hasActiveRun={hasLiveRuns}
+                           workProducts={workProducts}
+-                          checkError={checkIssueMonitorNow.error ? describeError(checkIssueMonitorNow.error, { action: "check the monitor" }).body : null}
++                          checkError={monitorCheckError}
+                           onCheckNow={(source) => checkIssueMonitorNow.mutate(source)}
+                           checkingNow={checkIssueMonitorNow.isPending}
+                         />
+@@ -8984,7 +9015,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                      issue.conversationAgentId && !instanceExperimentalSettings?.enableAgentChat
                        ? "Agent Chat is disabled in Experimental settings."
                        : cloudTrial.llmBlocked
@@ -208702,7 +208918,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                          : treeControlStateError
                            ? "Couldn’t check whether this task is paused. Refresh to try again."
                            : null
-@@ -9224,7 +9251,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -9228,7 +9259,7 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                {taskChatShellEnabled ? (
                  <>
                    <SheetHeader className="sr-only">
@@ -208711,7 +208927,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                    </SheetHeader>
                    <TaskSidePanel
                      documentEditor={taskDocumentEditor}
-@@ -9296,8 +9323,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
+@@ -9300,8 +9331,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
                    <SheetHeader>
                      <SheetTitle className="text-sm">
                        {documentDeepLink?.documentKey === "plan"
@@ -208722,7 +208938,7 @@ index 5afd7fc736c7e6e22cfbbe7bcb6ce071b54f738c..36e7606e09d466d0423118e6e8af9eb7
                      </SheetTitle>
                    </SheetHeader>
                    <ScrollArea className="flex-1 overflow-y-auto">
-@@ -9378,6 +9405,8 @@ function IssueFileViewer({
+@@ -9382,6 +9413,8 @@ function IssueFileViewer({
    onPromptOpenChange: (next: boolean) => void;
    useSidePanel?: boolean;
  }) {

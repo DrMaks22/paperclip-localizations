@@ -2,7 +2,7 @@
 
 [Русская главная](../README.md) · [English overview](../README.en.md)
 
-Кандидат beta от 7 декабря `v2026.12.7.1-beta.1` рассчитан на Paperclip master `888ee99de1b547ac60508d1969aedd6375b8ed3b`. Ниже перечислены опубликованные пакеты. [Проверки кандидата](../verification/v2026.12.7.1-beta.1.md).
+Кандидат beta от 7 декабря `v2026.12.7.1-beta.1` рассчитан на Paperclip master `cd12dda9ba957c63898cc30af87259dce677e726`. Ниже перечислены опубликованные пакеты. [Проверки кандидата](../verification/v2026.12.7.1-beta.1.md).
 
 The December 7 beta candidate `v2026.12.7.1-beta.1` targets that exact master revision. The release links below refer to published packages. [Candidate verification](../verification/v2026.12.7.1-beta.1.md).
 

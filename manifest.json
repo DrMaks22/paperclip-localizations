@@ -5,10 +5,10 @@
   "releaseChannel": "beta",
   "upstreamRef": "master",
   "runtimeProfile": "community-json",
-  "baseCommit": "888ee99de1b547ac60508d1969aedd6375b8ed3b",
+  "baseCommit": "cd12dda9ba957c63898cc30af87259dce677e726",
   "sourceCommit": "9dc3e5f7773ff6988f995c6c18e7c76bb029f66f",
   "patchFile": "paperclip-localizations.patch",
-  "patchSha256": "012ee054a00fe6863e6a5162bee9492c7fa5cbedf2dbe8e4a67367565f031c32",
+  "patchSha256": "9b3b0c1c159209b25418783a6aa747e2ff867447300dedba1010fe0ff93f77cb",
   "allowedPaths": [
     "scripts/locale-changes.d.mts",
     "scripts/locale-changes.mjs",
@@ -1463,7 +1463,7 @@
       "mode": "100644"
     },
     "ui/src/api/errors.ts": {
-      "sha256": "91f569f77de6bcd3ea89306d3766ef6597999e7964f6c3860973a160ff34bbf8",
+      "sha256": "f442bafd8ec4075ed6367ae331365947ca39772b4a2b4ad43066b5356d1bf0ba",
       "mode": "100644"
     },
     "ui/src/api/issues.test.ts": {
@@ -2103,7 +2103,7 @@
       "mode": "100644"
     },
     "ui/src/components/ExecutionBlockerNotice.tsx": {
-      "sha256": "c581bc8ade6bd33aaaee0855db656690d2c3d7c738d524634866a531cc946154",
+      "sha256": "2fb15cef74f274f23b4c98b3ec0435c9d854d36793c759dc7d6d0410cb737fb7",
       "mode": "100644"
     },
     "ui/src/components/ExecutionParticipantPicker.tsx": {
@@ -2351,7 +2351,7 @@
       "mode": "100644"
     },
     "ui/src/components/IssueMonitorBanner.tsx": {
-      "sha256": "0158d3b73e22122a41b9c5fe4c0ab122e848a794825e6a4445e33a2f2baab9d3",
+      "sha256": "55129807a00a7cda779076de346350032c5a24ae45eeab7f5fbdb39d4334bfa4",
       "mode": "100644"
     },
     "ui/src/components/IssuePanelsLocalization.test.tsx": {
@@ -2591,7 +2591,7 @@
       "mode": "100644"
     },
     "ui/src/components/OnboardingWizard.tsx": {
-      "sha256": "f338810e22ac4c9fad47b8c6bb5eb6ebdbd6ee0648ed582a17cf1e1f41b50593",
+      "sha256": "758837030ebcabcbe8bf951106df07774d9f4f593e3d8dc28ac6cd6427e2cbf1",
       "mode": "100644"
     },
     "ui/src/components/OnboardingWizardVariant.tsx": {
@@ -4623,7 +4623,7 @@
       "mode": "100644"
     },
     "ui/src/context/LiveUpdatesProvider.tsx": {
-      "sha256": "ba154d77810d2468c14096afe9c1773b006aabb9c60fc0229cb368717debee9b",
+      "sha256": "0d7f404c66a419d6e904ef76377cb3f961c2ea9b5638663f4b71b05693b9f77d",
       "mode": "100644"
     },
     "ui/src/context/PrimaryAgentProvider.tsx": {
@@ -4791,7 +4791,7 @@
       "mode": "100644"
     },
     "ui/src/hooks/useRetryNowMutation.ts": {
-      "sha256": "57469b534e2ae6ec6c9ef25a58e950afe3fd1d7cba9950a519d79bb280d7122d",
+      "sha256": "522517c9b4176e8bf60206e5b8ce52f3a494465b3fa42b5b808307b3707d8c70",
       "mode": "100644"
     },
     "ui/src/hooks/useStagedIssueFiles.test.tsx": {
@@ -4855,11 +4855,11 @@
       "mode": "100644"
     },
     "ui/src/i18n/locales/en.json": {
-      "sha256": "eca88c8cf40d7ab31478fd324b190bdafd0dc61ac4c9ba4240447f9ecaf2986a",
+      "sha256": "bdd6780a5f4715af0e99a9c84021b5fa95966743c4fa8a1eb8b3d4d41300ee28",
       "mode": "100644"
     },
     "ui/src/i18n/locales/ru.json": {
-      "sha256": "756981d09c42b6a1efba528857306ba1c9958753db7673437baa0670ef1ee050",
+      "sha256": "166329aef815bf2e4a5cff274cb13d44dbb8e995a948cf794cd366497fa76e81",
       "mode": "100644"
     },
     "ui/src/i18n/nov02-core-display.test.ts": {
@@ -5155,11 +5155,11 @@
       "mode": "100644"
     },
     "ui/src/lib/nov09-presentation.test.ts": {
-      "sha256": "1f2943b4c3c1e3215df77c20be240166e56a1d87b992db57007e9f8226a8b7cb",
+      "sha256": "641e66069bcc97d29af24704c3a0c45b17cfa059b7de8853f60ca63761e202b2",
       "mode": "100644"
     },
     "ui/src/lib/nov09-presentation.ts": {
-      "sha256": "43dc87ec14036ebb8445af84d21d5c28c73aef7cf5f97a29c3fabac8ac57658d",
+      "sha256": "a3a7d14d1e82faa138cf3ce70f502b536b4c4d069dbc25b75e2f99c9fa1fee59",
       "mode": "100644"
     },
     "ui/src/lib/nov24-display.localization.test.ts": {
@@ -5375,7 +5375,7 @@
       "mode": "100644"
     },
     "ui/src/lib/system-notice-comment.ts": {
-      "sha256": "1367a3a6b1ea9b047e149f10f8f33ff45cc8afb0f149826fba4210c9580be24e",
+      "sha256": "296be37b08453832e875916c481b20f27320212b9e6921fe309dea72a3cdaf08",
       "mode": "100644"
     },
     "ui/src/lib/system-notice-humanizer.ts": {
@@ -5755,7 +5755,7 @@
       "mode": "100644"
     },
     "ui/src/pages/IssueDetail.tsx": {
-      "sha256": "b34c64aebd75c62446266a56dc4b9f83c837b63f7b0cb38a1dd3259e58056d02",
+      "sha256": "edc671770bc3a66437a321bba669bc2cf2c8abab08ca179b20c12cd669b5429f",
       "mode": "100644"
     },
     "ui/src/pages/Issues.localization.test.tsx": {
@@ -6783,19 +6783,19 @@
       "mode": "100644"
     }
   },
-  "resultTree": "d19327a9e84dcf591a911d9efba2620842fb494d",
-  "sourceLockSha256": "547e31b7c107393074fa9b0c62eb80972f292c913b12da52c2f82156624931dc",
-  "foundationSha256": "a9d7d07e8d7df68e961a10ee0c5db2dbb6e1f9b88759ca9e06af2bc143ac9a1f",
+  "resultTree": "b7ca695ef3bed8edd4c0d498fa9938af4fe7e838",
+  "sourceLockSha256": "5314e971e07ffb37b9e08ceedd79e64a67e19690beb1e4afa3a25d233886dcc9",
+  "foundationSha256": "a60b898c5374e8083b95d83a16bfac567462d80fbbd48488ddd9af8c0cfb43cf",
   "locales": [
     {
       "locale": "en",
-      "strings": 27214,
-      "sha256": "eca88c8cf40d7ab31478fd324b190bdafd0dc61ac4c9ba4240447f9ecaf2986a"
+      "strings": 27250,
+      "sha256": "bdd6780a5f4715af0e99a9c84021b5fa95966743c4fa8a1eb8b3d4d41300ee28"
     },
     {
       "locale": "ru",
-      "strings": 27828,
-      "sha256": "756981d09c42b6a1efba528857306ba1c9958753db7673437baa0670ef1ee050"
+      "strings": 27864,
+      "sha256": "166329aef815bf2e4a5cff274cb13d44dbb8e995a948cf794cd366497fa76e81"
     }
   ],
   "upstreamRepository": "https://github.com/paperclipai/paperclip",

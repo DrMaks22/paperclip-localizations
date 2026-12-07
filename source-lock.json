@@ -5,12 +5,12 @@
   "upstreamRef": "master",
   "runtimeProfile": "community-json",
   "upstreamRepository": "https://github.com/paperclipai/paperclip",
-  "upstreamCommit": "888ee99de1b547ac60508d1969aedd6375b8ed3b",
+  "upstreamCommit": "cd12dda9ba957c63898cc30af87259dce677e726",
   "localizationSourceRepository": "https://github.com/DrMaks22/paperclip",
   "localizationSourceCommit": "9dc3e5f7773ff6988f995c6c18e7c76bb029f66f",
-  "integrationCommit": "6188fd79d1b69c75d202bea77d88957d36389126",
-  "integrationTree": "7dd99c74b538a886b921738a06103818ec40d77b",
-  "foundationSha256": "a9d7d07e8d7df68e961a10ee0c5db2dbb6e1f9b88759ca9e06af2bc143ac9a1f",
+  "integrationCommit": "6bc5527bdaf6bf4ba26e1426d773b42fc66fa902",
+  "integrationTree": "4204b17f1951aae945ce920d1915df4783bb283c",
+  "foundationSha256": "a60b898c5374e8083b95d83a16bfac567462d80fbbd48488ddd9af8c0cfb43cf",
   "foundationFiles": 1353,
   "provenance": "The inherited localization commit is public; the integration commit is a local provenance identifier. The complete integration is distributable and reproducible from the public pinned upstream revision and patches/foundation.patch; no local commit object is required to build."
 }

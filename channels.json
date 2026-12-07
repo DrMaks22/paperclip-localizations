@@ -11,7 +11,7 @@
     "releaseChannel": "beta",
     "releaseTag": "v2026.12.7.1-beta.1",
     "upstreamRef": "master",
-    "baseCommit": "888ee99de1b547ac60508d1969aedd6375b8ed3b",
+    "baseCommit": "cd12dda9ba957c63898cc30af87259dce677e726",
     "runtimeProfile": "community-json"
   }
 }

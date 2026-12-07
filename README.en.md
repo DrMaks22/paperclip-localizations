@@ -12,7 +12,7 @@ An independent community project for translating the [Paperclip](https://github.
 
 ## Choose a channel
 
-This branch contains beta candidate `v2026.12.7.1-beta.1` for Paperclip master `888ee99`. The installation links below point to published releases. [Candidate verification](verification/v2026.12.7.1-beta.1.md).
+This branch contains beta candidate `v2026.12.7.1-beta.1` for Paperclip master `cd12dda`. The installation links below point to published releases. [Candidate verification](verification/v2026.12.7.1-beta.1.md).
 
 `v2026.11.23.1` updates localization for official Paperclip v2026.1117.0. `v2026.11.24.1-beta.1` supports the separate master snapshot reviewed on November 24, 2026. Both retain the vertical language selector. Prepare a fresh build; do not stack the new patch on an already localized checkout.
 
