@@ -1,6 +1,8 @@
 # Installation
 
-> **Stable v2026.11.23.1** targets only Paperclip `v2026.1117.0` at `c0f132898d2a2677312d8c72096187b27a3d9a38`. Verify the exact commit and checksums first. See [checks and limitations](../verification/v2026.11.23.1.md).
+> **December 7 stable candidate.** Use the instructions below once the `v2026.12.7.1` tag has been published. For Paperclip `v2026.1117.0`, use [published stable v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1).
+
+> **Stable v2026.12.7.1** targets only Paperclip `v2026.1202.0` at `1ffe1fecb0d2dab06987d89069fe502842f75d9b`. Verify the exact commit and checksums first. See [checks and limitations](../verification/v2026.12.7.1.md).
 
 [Overview](../README.en.md) · [Русский](INSTALL.ru.md) · [Install with an agent](AGENT-INSTALL.md)
 
@@ -8,10 +10,10 @@ The patch applies to the source of one specific Paperclip revision. The selected
 
 ## Obtain and review the release
 
-First choose [stable or beta](RELEASES.md). Clone the localization repository **outside** the original Paperclip repository. This example pins stable [v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1) for Paperclip `v2026.1117.0`. For Paperclip `v2026.1005.0`, use the immutable [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2); for `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the respective release's instructions. For beta, replace the tag with `v2026.11.24.1-beta.1` and use its separate `manifest.json`:
+First choose [stable or beta](RELEASES.md). Clone the localization repository **outside** the original Paperclip repository. This example pins stable [v2026.12.7.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.7.1) for Paperclip `v2026.1202.0`. For Paperclip `v2026.1005.0`, use the immutable [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2); for `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the respective release's instructions. For beta, replace the tag with `v2026.11.24.1-beta.1` and use its separate `manifest.json`:
 
 ```bash
-git clone --branch v2026.11.23.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git
+git clone --branch v2026.12.7.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git
 cd paperclip-localizations
 node --version
 shasum -a 256 -c SHA256SUMS
@@ -34,7 +36,7 @@ The installer requires an exact commit match and a clean working tree. Unsupport
 
 The installer works offline and does not install dependencies, access the database, or deploy anything. After applying the patch, install dependencies and run tests, type checking, and a production build according to the **pinned Paperclip revision's** instructions. These separate steps may require network access. Review the main screens in the selected language using test data. Deploy the verified build through your existing procedure.
 
-The [verification report](../verification/v2026.11.23.1.md) identifies the isolated build and the checks completed for this release.
+The [verification report](../verification/v2026.12.7.1.md) identifies the isolated build and the checks completed for this release.
 
 ## Select Russian
 
