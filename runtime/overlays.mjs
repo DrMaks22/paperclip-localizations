@@ -13,9 +13,9 @@ export const TEMPLATE_TARGETS = [
 export const EXACT_EDITS = [
   {
     path: "ui/src/components/task-chat/task-chat-display.ts",
-    sha256: "f39dc9053e362132c655a571a6849600d337c088d1737ca9266b8f3c31a122fd",
+    sha256: "c739697d96ceed38a300e0183579f66e11377c2b730e51f433583cb7e091e7cc",
     replacements: [],
-    reason: "The November 24 source maps the exact built-in Disk full label and disk-space recovery message at the task thread display boundary. Unknown details continue to pass through. The other mappings and event data paths retain the November 16 behavior.",
+    reason: "December 7 adds two built-in Swarm stop labels and the retry instruction to the task thread display mappings. Retry detection still uses the original event strings. The formatter preserves unmapped details.",
   },
   {
     path: "ui/src/components/task-chat/task-chat-phase-summary-display.ts",

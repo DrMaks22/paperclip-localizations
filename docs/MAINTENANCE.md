@@ -1,5 +1,7 @@
 # Maintenance and releases
 
+The December 7 beta candidate `v2026.12.7.1-beta.1` updates the `community-json` package to Paperclip master `cd12dda9ba957c63898cc30af87259dce677e726`. It requires a fresh checkout at that revision. [Candidate verification](../verification/v2026.12.7.1-beta.1.md).
+
 The November 25 release pair includes stable `v2026.11.23.1` for official Paperclip `v2026.1117.0` and prerelease `v2026.11.24.1-beta.1` for master `71ff1c8600858233c2840a908f9244fe547af99c`. The owner approved publishing the changes from PRs #15 and #16.
 
 **November 16 release pair:** the owner explicitly approved merging reviewed PRs #13 and #14 and publishing stable `v2026.11.9.1` for official Paperclip `v2026.1106.0` as Latest, plus `v2026.11.16.1-beta.1` for pinned master as a prerelease, never Latest. The installed Paperclip must remain unchanged. This approval is limited to these releases; future publication and deployment remain separate operations.
