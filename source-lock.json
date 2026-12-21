@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "releaseTag": "v2026.12.7.1-beta.1",
+  "releaseTag": "v2026.12.21.1-beta.1",
   "releaseChannel": "beta",
   "upstreamRef": "master",
   "runtimeProfile": "community-json",
   "upstreamRepository": "https://github.com/paperclipai/paperclip",
-  "upstreamCommit": "cd12dda9ba957c63898cc30af87259dce677e726",
+  "upstreamCommit": "ec5e9206bc6d49a48100bf69784262fe6ae37a10",
   "localizationSourceRepository": "https://github.com/DrMaks22/paperclip",
   "localizationSourceCommit": "9dc3e5f7773ff6988f995c6c18e7c76bb029f66f",
-  "integrationCommit": "6bc5527bdaf6bf4ba26e1426d773b42fc66fa902",
-  "integrationTree": "4204b17f1951aae945ce920d1915df4783bb283c",
-  "foundationSha256": "a60b898c5374e8083b95d83a16bfac567462d80fbbd48488ddd9af8c0cfb43cf",
-  "foundationFiles": 1353,
+  "integrationCommit": "c0c7c044a7819c45e172f2b2b19e9078331fafb6",
+  "integrationTree": "f5872fddfaa9dc778fd500735f6311943eb1b7f3",
+  "foundationSha256": "bf57427ef800efec8c6f0d32d9fef05faeb7258c34de5c06575add1307c076aa",
+  "foundationFiles": 1372,
   "provenance": "The inherited localization commit is public; the integration commit is a local provenance identifier. The complete integration is distributable and reproducible from the public pinned upstream revision and patches/foundation.patch; no local commit object is required to build."
 }

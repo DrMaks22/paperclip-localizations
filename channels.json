@@ -9,9 +9,9 @@
   },
   "beta": {
     "releaseChannel": "beta",
-    "releaseTag": "v2026.12.7.1-beta.1",
+    "releaseTag": "v2026.12.21.1-beta.1",
     "upstreamRef": "master",
-    "baseCommit": "cd12dda9ba957c63898cc30af87259dce677e726",
+    "baseCommit": "ec5e9206bc6d49a48100bf69784262fe6ae37a10",
     "runtimeProfile": "community-json"
   }
 }

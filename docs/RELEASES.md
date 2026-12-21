@@ -2,9 +2,9 @@
 
 [Русская главная](../README.md) · [English overview](../README.en.md)
 
-Кандидат beta от 7 декабря `v2026.12.7.1-beta.1` рассчитан на Paperclip master `cd12dda9ba957c63898cc30af87259dce677e726`. Ниже перечислены опубликованные пакеты. [Проверки кандидата](../verification/v2026.12.7.1-beta.1.md).
+Локальная сборка beta от 21 декабря `v2026.12.21.1-beta.1` рассчитана на Paperclip master `ec5e9206bc6d49a48100bf69784262fe6ae37a10`. До публикации нужно проверить тексты новых коннекторов. Ниже перечислены опубликованные пакеты. [Результаты проверок](../verification/v2026.12.21.1-beta.1.md).
 
-The December 7 beta candidate `v2026.12.7.1-beta.1` targets that exact master revision. The release links below refer to published packages. [Candidate verification](../verification/v2026.12.7.1-beta.1.md).
+The December 21 beta checkpoint `v2026.12.21.1-beta.1` targets that exact master revision. Connector text review is still open. The release links below refer to published packages. [Checkpoint verification](../verification/v2026.12.21.1-beta.1.md).
 
 > **Stable:** [v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1), Paperclip v2026.1117.0, Latest. **Beta:** [v2026.11.24.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.24.1-beta.1), проверенный снимок master / reviewed master snapshot, Pre-release.
 
