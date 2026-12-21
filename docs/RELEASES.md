@@ -2,11 +2,11 @@
 
 [Русская главная](../README.md) · [English overview](../README.en.md)
 
-## Кандидат stable от 7 декабря / December 7 stable candidate
+## Кандидат stable от 21 декабря / December 21 stable candidate
 
-Готовится `v2026.12.7.1` для официального Paperclip `v2026.1202.0`, коммит `1ffe1fecb0d2dab06987d89069fe502842f75d9b`, профиль `pinned-en-ru`. Ниже перечислены опубликованные выпуски на дату проверки. [Проверка кандидата](../verification/v2026.12.7.1.md).
+Готовится `v2026.12.21.1` для официального Paperclip `v2026.1214.0`, коммит `39ab339c76103f7731d7c6a9e81910985f3516a5`, профиль `pinned-en-ru`. Ниже перечислены опубликованные выпуски на дату проверки. [Проверка кандидата](../verification/v2026.12.21.1.md).
 
-The `v2026.12.7.1` candidate targets the official Paperclip release above. The releases listed below were available on December 7. [Candidate checks and limitations](../verification/v2026.12.7.1.md).
+The `v2026.12.21.1` candidate targets the official Paperclip release above. The releases listed below were available on December 21. [Candidate checks and limitations](../verification/v2026.12.21.1.md).
 
 > **Stable:** [v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1), Paperclip v2026.1117.0, Latest. **Beta:** [v2026.11.24.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.24.1-beta.1), проверенный снимок master / reviewed master snapshot, Pre-release.
 
