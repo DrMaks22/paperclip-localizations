@@ -13,9 +13,9 @@ export const TEMPLATE_TARGETS = [
 export const EXACT_EDITS = [
   {
     path: "ui/src/components/task-chat/task-chat-display.ts",
-    sha256: "f39dc9053e362132c655a571a6849600d337c088d1737ca9266b8f3c31a122fd",
+    sha256: "c739697d96ceed38a300e0183579f66e11377c2b730e51f433583cb7e091e7cc",
     replacements: [],
-    reason: "The November 24 source maps the exact built-in Disk full label and disk-space recovery message at the task thread display boundary. Unknown details continue to pass through. The other mappings and event data paths retain the November 16 behavior.",
+    reason: "December 7 adds two built-in Swarm stop labels and the retry instruction to the task thread display mappings. Retry detection still uses the original event strings. The formatter preserves unmapped details.",
   },
   {
     path: "ui/src/components/task-chat/task-chat-phase-summary-display.ts",
@@ -33,15 +33,15 @@ export const EXACT_EDITS = [
   })),
   {
     path: "ui/src/lib/attention.ts",
-    sha256: "5d050f260f55d872ff6ab18ad0122c50841d9e4f455ed2679310615902d87613",
+    sha256: "e4097f1c7507a53205a7d5cfcc2d44d331f8ad1936864a6ab4c2ef00cfd4c942",
     replacements: [],
-    reason: "November 16 preserves upstream inline failed-run/budget actions and badge semantics. Budget amounts are cents: the display adapter now uses the same formatCents conversion as upstream, with a full localized sentence and no duplicate dollar decoration. EN/RU currency tests cover 12345 cents as 123.45 dollars. Search/filter logic and Russian-specific quotation conventions are preserved.",
+    reason: "December 21 preserves the upstream priority queue, new storage values, and deadline and rank order. The display adapter translates the two new priority labels. Budget amounts use the upstream cents conversion, and existing search/filter logic and quotation conventions are preserved.",
   },
   {
     path: "ui/src/pages/apps/connection-owner.tsx",
-    sha256: "f7c0fb89a682730279c569d98cea80d0fc5039b8727b0960eafeeb880b9f6a8f",
+    sha256: "5ce89c8291f78e8644860caaf1c8c61fbec2bdd5092273ee17100feff1ee6e0b",
     replacements: [],
-    reason: "Preserve English-only possessive punctuation and unmodified given names in other languages. October 19 applies the same display-only owner naming to assistant connections; OAuth client identity, customized names, provider emails and tenant hostnames remain intact.",
+    reason: "December 21 translates the upstream generic User and Local user fallbacks while preserving exact user-supplied names, English possessives, OAuth client identity, provider emails and tenant hostnames.",
   },
   {
     path: "ui/src/i18n/locale-sync.test.ts",
