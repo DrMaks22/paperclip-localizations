@@ -2,6 +2,10 @@
 
 [Русская главная](../README.md) · [English overview](../README.en.md)
 
+Кандидат `v2026.12.22.1-beta.1` рассчитан на снимок Paperclip master `0d5688646ae9`. Ссылки ниже ведут на опубликованные пакеты.
+
+The `v2026.12.22.1-beta.1` candidate targets that master snapshot. The links below point to published packages.
+
 > **Stable:** [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1), Paperclip v2026.1214.0, Latest. **Beta:** [v2026.11.24.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.24.1-beta.1), проверенный снимок master / reviewed master snapshot, Pre-release.
 
 > Пакет stable / Stable package: `v2026.12.21.1` для / for Paperclip `v2026.1214.0`. [Проверки и ограничения / Checks and limitations](../verification/v2026.12.21.1.md).
