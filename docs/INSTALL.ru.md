@@ -9,7 +9,7 @@
 
 ## Получить и проверить релиз
 
-Сначала выберите [stable или beta](RELEASES.md). Клонируйте локализацию **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) для Paperclip `v2026.1214.0`. Для Paperclip `v2026.1005.0` используйте неизменяемый [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1), следуя инструкции соответствующего релиза. Для beta замените тег на `v2026.11.24.1-beta.1` и используйте её отдельный `manifest.json`:
+Сначала выберите [stable или beta](RELEASES.md). Клонируйте локализацию **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) для Paperclip `v2026.1214.0`. Для Paperclip `v2026.1005.0` используйте неизменяемый [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1), следуя инструкции соответствующего релиза. Для beta замените тег на `v2026.12.22.1-beta.1` и используйте её отдельный `manifest.json`:
 
 ```bash
 git clone --branch v2026.12.21.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git

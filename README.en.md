@@ -4,7 +4,7 @@
 
 > **Compatibility of the stable installation example:** package `v2026.12.21.1` targets Paperclip `v2026.1214.0` at `39ab339c76103f7731d7c6a9e81910985f3516a5`. Download the finalized package from its pinned tag, not a working branch. Do not apply an older patch to newer Paperclip source. See [checks and limitations](verification/v2026.12.21.1.md). Applying the patch does not deploy the application.
 
-[![Checks](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.24.1-beta.1) · [Channels and verification](docs/RELEASES.md)
+[![Checks](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1) · [Channels and verification](docs/RELEASES.md)
 
 ![Paperclip Localizations — community translations for Paperclip](assets/cover.png)
 
@@ -12,12 +12,12 @@ An independent community project for translating the [Paperclip](https://github.
 
 ## Choose a channel
 
-`v2026.12.21.1` updates localization for official Paperclip v2026.1214.0. `v2026.11.24.1-beta.1` supports the separate master snapshot reviewed on November 24, 2026. Both retain the vertical language selector. Prepare a fresh build; do not stack the new patch on an already localized checkout.
+`v2026.12.21.1` updates localization for official Paperclip v2026.1214.0. `v2026.12.22.1-beta.1` supports the separate master snapshot from December 21, 2026. Both retain the vertical language selector. Prepare a fresh build; do not stack the new patch on an already localized checkout.
 
 | Localization channel | Compatible Paperclip version | Intended use |
 | --- | --- | --- |
 | [Stable — v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) | Official stable release **v2026.1214.0**, commit `39ab339` | For that stable version. English and Russian UI. |
-| [Beta — v2026.11.24.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.24.1-beta.1) | Reviewed **master snapshot**, commit `71ff1c8` | Prerelease for testing development code and new language catalogs. |
+| [Beta — v2026.12.22.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1) | Reviewed **master snapshot**, commit `0d568864` | Prerelease for testing development code and new language catalogs. |
 
 **Stable and beta are different patches for different source revisions.** Beta does not target the stable release and does not automatically follow master. GitHub Releases reserves `Latest` for stable. Localization version numbers are separate from Paperclip's version numbers.
 

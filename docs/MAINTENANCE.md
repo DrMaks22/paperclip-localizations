@@ -1,6 +1,8 @@
 # Maintenance and releases
 
-The December 7 beta candidate `v2026.12.7.1-beta.1` updates the `community-json` package to Paperclip master `cd12dda9ba957c63898cc30af87259dce677e726`. It requires a fresh checkout at that revision. [Candidate verification](../verification/v2026.12.7.1-beta.1.md).
+The December 22 prerelease `v2026.12.22.1-beta.1` targets Paperclip master `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377` with `community-json`. It requires a fresh checkout at that revision. [Beta verification](../verification/v2026.12.22.1-beta.1.md).
+
+The December 7 candidate `v2026.12.7.1-beta.1` targeted master `cd12dda9ba957c63898cc30af87259dce677e726`. [Historical verification](../verification/v2026.12.7.1-beta.1.md).
 
 The November 25 release pair includes stable `v2026.11.23.1` for official Paperclip `v2026.1117.0` and prerelease `v2026.11.24.1-beta.1` for master `71ff1c8600858233c2840a908f9244fe547af99c`. The owner approved publishing the changes from PRs #15 and #16.
 
@@ -23,7 +25,7 @@ This independent distribution follows Paperclip upstream while keeping compatibi
 
 `community-json` applies the audited community runtime integration and supports additional reviewed JSON catalogs. `pinned-en-ru` preserves the historical stable runtime and accepts exactly the English and Russian catalogs. Do not silently attach modern runtime overlays to an older stable patch. Porting new-language registration to stable is separate implementation and verification work.
 
-The immutable [stable `v2026.10.7.2`](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2) remains tied to Paperclip `v2026.1005.0` at `467125fafb47a8520856504fecc48d6e32055db1`, and [stable `v2026.9.13.1`](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1) to Paperclip `v2026.831.1` at `65ec059bde30d98c92165b24a30a540800dd1f6f`. The [v2026.10.13.1 report](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.10.13.1/verification/v2026.10.13.1.md) records results and limitations separately. Historical beta `v2026.9.13.1-beta.1` remains available on `04e364236bd2f9787e4a5c581751e0b8c6c16383`; current beta `v2026.11.24.1-beta.1` uses `71ff1c8600858233c2840a908f9244fe547af99c`.
+The immutable [stable `v2026.10.7.2`](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2) remains tied to Paperclip `v2026.1005.0` at `467125fafb47a8520856504fecc48d6e32055db1`, and [stable `v2026.9.13.1`](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1) to Paperclip `v2026.831.1` at `65ec059bde30d98c92165b24a30a540800dd1f6f`. The [v2026.10.13.1 report](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.10.13.1/verification/v2026.10.13.1.md) records results and limitations separately. Historical beta `v2026.9.13.1-beta.1` remains available on `04e364236bd2f9787e4a5c581751e0b8c6c16383`.
 
 Historical official `v2026.1012.0` has a mismatch between its lockfile and server package manifests. Release checks used a derived lockfile only in an isolated build with lifecycle scripts disabled, then restored the original tracked lockfile. No dependency or lockfile change is shipped. Record these build conditions; do not force dependency installation in production to accommodate localization.
 

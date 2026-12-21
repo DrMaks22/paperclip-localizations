@@ -9,7 +9,7 @@ The patch applies to the source of one specific Paperclip revision. The selected
 
 ## Obtain and review the release
 
-First choose [stable or beta](RELEASES.md). Clone the localization repository **outside** the original Paperclip repository. This example pins stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) for Paperclip `v2026.1214.0`. For Paperclip `v2026.1005.0`, use the immutable [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2); for `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the respective release's instructions. For beta, replace the tag with `v2026.11.24.1-beta.1` and use its separate `manifest.json`:
+First choose [stable or beta](RELEASES.md). Clone the localization repository **outside** the original Paperclip repository. This example pins stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) for Paperclip `v2026.1214.0`. For Paperclip `v2026.1005.0`, use the immutable [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2); for `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the respective release's instructions. For beta, replace the tag with `v2026.12.22.1-beta.1` and use its separate `manifest.json`:
 
 ```bash
 git clone --branch v2026.12.21.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git

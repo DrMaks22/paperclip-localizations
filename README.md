@@ -4,7 +4,7 @@
 
 > **Совместимость stable из примера установки:** пакет `v2026.12.21.1` предназначен для Paperclip `v2026.1214.0` на коммите `39ab339c76103f7731d7c6a9e81910985f3516a5`. Скачивайте готовый пакет по закреплённому тегу, а не рабочую ветку. Не применяйте старый патч к новой версии Paperclip. [Проверки и ограничения](verification/v2026.12.21.1.md). Установка патча не развёртывает приложение автоматически.
 
-[![Проверки](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.24.1-beta.1) · [Каналы и проверки](docs/RELEASES.md)
+[![Проверки](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1) · [Каналы и проверки](docs/RELEASES.md)
 
 ![Paperclip Localizations — переводы интерфейса Paperclip](assets/cover.png)
 
@@ -12,12 +12,12 @@
 
 ## Выбрать канал
 
-`v2026.12.21.1` обновляет перевод для официального Paperclip v2026.1214.0. `v2026.11.24.1-beta.1` поддерживает отдельный снимок master от 24 ноября 2026 года. В обоих каналах сохранён вертикальный выбор языка. Подготовьте свежую сборку: новый патч нельзя накладывать поверх уже установленного.
+`v2026.12.21.1` обновляет перевод для официального Paperclip v2026.1214.0. `v2026.12.22.1-beta.1` поддерживает отдельный снимок master от 21 декабря 2026 года. В обоих каналах сохранён вертикальный выбор языка. Подготовьте свежую сборку: новый патч нельзя накладывать поверх уже установленного.
 
 | Канал локализации | Совместимая версия Paperclip | Когда выбирать |
 | --- | --- | --- |
 | [Stable — v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) | Официальный стабильный выпуск **v2026.1214.0**, коммит `39ab339` | Для этой стабильной версии. Английский и русский интерфейс. |
-| [Beta — v2026.11.24.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.24.1-beta.1) | Проверенный снимок **master**, коммит `71ff1c8` | Для отдельной тестовой сборки на указанном коммите master и проверки новых языковых каталогов. |
+| [Beta — v2026.12.22.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1) | Проверенный снимок **master**, коммит `0d568864` | Для отдельной тестовой сборки на указанном коммите master и проверки новых языковых каталогов. |
 
 **Stable и beta — разные патчи для разных исходников.** Beta не подходит к стабильному выпуску и не обновляется автоматически вместе с master. `Latest` в GitHub Releases относится только к stable. Номер релиза локализации не совпадает с номером Paperclip.
 
