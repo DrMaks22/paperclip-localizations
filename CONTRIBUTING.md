@@ -45,7 +45,7 @@ Every changed language needs these distinct reviews before merging:
 
 - **Native fluency:** read the target text independently, including short labels, errors, empty states, and plural forms. Record who or what performed the review.
 - **Bilingual accuracy:** compare with English for missing constraints, changed warnings, negation, placeholders, and the scope of actions. Keep this separate from the fluency pass.
-- **Main screens:** inspect the isolated Paperclip build on the supported revision. Cover navigation, onboarding, settings, task and agent views, forms, dialogs, errors, and narrow layouts. Check clipping, wrapping, fallback text, and dynamic catalogs touched by the change.
+- **Main screens:** inspect the isolated Paperclip build on the supported revision. Use the [interface audit checklist](docs/UI-LOCALIZATION-AUDIT.md) to cover nested controls and report the scenarios you exercised. Check clipping, wrapping, fallback text, and dynamic catalogs touched by the change.
 - **Right-to-left layout, when applicable:** audit direction, alignment, mixed Latin text, icons, navigation, inputs, and narrow layouts. Correct strings alone do not establish RTL support.
 
 Reviewers may use agents. Identify agent-assisted checks honestly and distinguish them from a native speaker's review. Do not describe any review as human unless a person actually performed it.
