@@ -9,7 +9,7 @@
 
 ## Получить и проверить релиз
 
-Сначала выберите [stable или beta](RELEASES.md). Клонируйте локализацию **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) для Paperclip `v2026.1214.0`. Для Paperclip `v2026.1005.0` используйте неизменяемый [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1), следуя инструкции соответствующего релиза. Для beta замените тег на `v2026.11.24.1-beta.1` и используйте её отдельный `manifest.json`:
+Сначала выберите [stable или beta](RELEASES.md). Храните пакет локализации **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) для Paperclip `v2026.1214.0`. Для Paperclip `v2026.1005.0` используйте [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Следуйте инструкции выбранного релиза. Для beta [скачайте отдельный архив](#скачать-архив-beta).
 
 ```bash
 git clone --branch v2026.12.21.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git
@@ -20,22 +20,35 @@ shasum -a 256 -c SHA256SUMS
 
 В Linux вместо `shasum -a 256` можно использовать `sha256sum`. Проверьте происхождение релиза, прочитайте `manifest.json`, `apply.mjs` и `paperclip-localizations.patch` перед запуском. Контрольные суммы помогают обнаружить повреждение файлов, но сами по себе не подтверждают, что автору можно доверять.
 
+### Скачать архив beta
+
+Beta `v2026.12.22.1-beta.1` предназначена для отдельной тестовой сборки Paperclip на коммите `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`. Со [страницы релиза](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1) скачайте ZIP и его файл `.zip.sha256` в один каталог. Находясь в этом каталоге, выполните команды:
+
+```bash
+shasum -a 256 -c paperclip-localizations-v2026.12.22.1-beta.1.zip.sha256 &&
+unzip paperclip-localizations-v2026.12.22.1-beta.1.zip &&
+cd paperclip-localizations-v2026.12.22.1-beta.1 &&
+shasum -a 256 -c SHA256SUMS
+```
+
+В Linux можно заменить `shasum -a 256` на `sha256sum`. Когда обе проверки пройдут, откройте `manifest.json` в распакованном каталоге. Сверьте `kitVersion` и `baseCommit` с версией пакета и коммитом выше. Проверьте значения `beta` в `releaseChannel`, `master` в `upstreamRef` и `community-json` в `runtimeProfile`. Из этого же каталога выполните команды из раздела [«Подготовить отдельный worktree»](#подготовить-отдельный-worktree).
+
 ## Подготовить отдельный worktree
 
 Замените абсолютные пути в командах на свои. Каталог `paperclip-localized` не должен существовать до выполнения команды. Исходный репозиторий должен содержать объект `baseCommit`; если Git его не находит, получите эту ревизию из доверенного upstream и повторите команду.
 
 ```bash
-paperclip_base=$(node -p 'JSON.parse(require("node:fs").readFileSync("manifest.json", "utf8")).baseCommit')
-git -C /absolute/path/to/paperclip worktree add --detach /absolute/path/to/paperclip-localized "$paperclip_base"
-node apply.mjs --repo /absolute/path/to/paperclip-localized --check
+paperclip_base=$(node -p 'JSON.parse(require("node:fs").readFileSync("manifest.json", "utf8")).baseCommit') &&
+git -C /absolute/path/to/paperclip worktree add --detach /absolute/path/to/paperclip-localized "$paperclip_base" &&
+node apply.mjs --repo /absolute/path/to/paperclip-localized --check &&
 node apply.mjs --repo /absolute/path/to/paperclip-localized --apply
 ```
 
 Установщик требует точного совпадения коммита и чистого рабочего дерева. Если ревизия не поддерживается, есть локальные правки или патч применён частично, установщик остановится. Не обходите проверку принудительным применением, нечётким сопоставлением, сбросом изменений или понижением версии рабочего экземпляра.
 
-Установщик работает без сети, не устанавливает зависимости, не обращается к базе данных и не запускает развёртывание. После применения установите зависимости, выполните тесты и проверку типов, затем соберите приложение для развёртывания по инструкции **закреплённой ревизии Paperclip**. Для этих этапов может потребоваться сеть. Просмотрите основные экраны с выбранным языком, используя тестовые данные. Развёртывайте сборку привычным способом только после проверки.
+Установщик работает без сети и изменяет только исходники. После применения проверьте условия сборки ниже. Затем установите зависимости, выполните тесты и проверку типов и соберите приложение по инструкции **закреплённой ревизии Paperclip**. Просмотрите основные экраны с выбранным языком, используя тестовые данные. Развёртывайте сборку после проверки.
 
-Условия изолированной сборки и результаты проверок приведены в [отчёте о проверке](../verification/v2026.12.21.1.md).
+Условия сборки и результаты приведены в [отчёте stable](../verification/v2026.12.21.1.md) и [отчёте beta](../verification/v2026.12.22.1-beta.1.md). На коммите Paperclip для beta файл блокировки зависимостей не соответствует настройкам рабочего пространства. Для проверки сборки файл пересоздали в изолированной копии исходников.
 
 ## Выбрать русский язык
 

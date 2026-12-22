@@ -9,7 +9,7 @@ The patch applies to the source of one specific Paperclip revision. The selected
 
 ## Obtain and review the release
 
-First choose [stable or beta](RELEASES.md). Clone the localization repository **outside** the original Paperclip repository. This example pins stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) for Paperclip `v2026.1214.0`. For Paperclip `v2026.1005.0`, use the immutable [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2); for `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the respective release's instructions. For beta, replace the tag with `v2026.11.24.1-beta.1` and use its separate `manifest.json`:
+First choose [stable or beta](RELEASES.md). Keep the localization package **outside** the original Paperclip repository. This example pins stable [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) for Paperclip `v2026.1214.0`. For Paperclip `v2026.1005.0`, use [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2). For `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the selected release's instructions. For beta, [download the separate archive](#download-the-beta-archive).
 
 ```bash
 git clone --branch v2026.12.21.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git
@@ -20,22 +20,35 @@ shasum -a 256 -c SHA256SUMS
 
 On Linux, you can use `sha256sum` instead of `shasum -a 256`. Check the release's provenance and read `manifest.json`, `apply.mjs`, and `paperclip-localizations.patch` before running the installer. Checksums help detect damaged files; they do not independently establish trust in the publisher.
 
+### Download the beta archive
+
+Beta `v2026.12.22.1-beta.1` is for a separate Paperclip test build at `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`. Download the ZIP and its `.zip.sha256` file from the [release page](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1) into the same directory. Run these commands from that directory:
+
+```bash
+shasum -a 256 -c paperclip-localizations-v2026.12.22.1-beta.1.zip.sha256 &&
+unzip paperclip-localizations-v2026.12.22.1-beta.1.zip &&
+cd paperclip-localizations-v2026.12.22.1-beta.1 &&
+shasum -a 256 -c SHA256SUMS
+```
+
+On Linux, you can replace `shasum -a 256` with `sha256sum`. When both checksum checks pass, open `manifest.json` in the unpacked directory. Match `kitVersion` and `baseCommit` against the package version and commit above. Check that `releaseChannel` is `beta`, `upstreamRef` is `master`, and `runtimeProfile` is `community-json`. From the same directory, [prepare a separate worktree](#prepare-a-separate-worktree).
+
 ## Prepare a separate worktree
 
 Replace the absolute paths below with your own. The new `paperclip-localized` directory must not already exist. The original repository must contain the `baseCommit` object; if Git cannot find it, obtain that revision from the trusted upstream and retry.
 
 ```bash
-paperclip_base=$(node -p 'JSON.parse(require("node:fs").readFileSync("manifest.json", "utf8")).baseCommit')
-git -C /absolute/path/to/paperclip worktree add --detach /absolute/path/to/paperclip-localized "$paperclip_base"
-node apply.mjs --repo /absolute/path/to/paperclip-localized --check
+paperclip_base=$(node -p 'JSON.parse(require("node:fs").readFileSync("manifest.json", "utf8")).baseCommit') &&
+git -C /absolute/path/to/paperclip worktree add --detach /absolute/path/to/paperclip-localized "$paperclip_base" &&
+node apply.mjs --repo /absolute/path/to/paperclip-localized --check &&
 node apply.mjs --repo /absolute/path/to/paperclip-localized --apply
 ```
 
 The installer requires an exact commit match and a clean working tree. Unsupported revisions, local edits, or a partially applied patch cause it to refuse. Do not bypass that refusal with a forced patch, fuzzy matching, discarded changes, or a downgrade of a running instance.
 
-The installer works offline and does not install dependencies, access the database, or deploy anything. After applying the patch, install dependencies and run tests, type checking, and a production build according to the **pinned Paperclip revision's** instructions. These separate steps may require network access. Review the main screens in the selected language using test data. Deploy the verified build through your existing procedure.
+The installer works offline and changes source files only. After applying the patch, check the build conditions below. Then install dependencies, run tests and type checking, and build the app according to the **pinned Paperclip revision's** instructions. Review the main screens in the selected language using test data. Deploy the build after verifying it.
 
-The [verification report](../verification/v2026.12.21.1.md) identifies the isolated build and the checks completed for this release.
+See the [stable report](../verification/v2026.12.21.1.md) and [beta report](../verification/v2026.12.22.1-beta.1.md) for build conditions and verification results. The beta base has an upstream workspace and lockfile mismatch. Its build verification used a temporary regenerated lockfile in an isolated checkout.
 
 ## Select Russian
 
