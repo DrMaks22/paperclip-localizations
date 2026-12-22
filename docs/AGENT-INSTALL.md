@@ -3,11 +3,11 @@
 
 [Русская главная страница](../README.md) · [English overview](../README.en.md)
 
-This document is a portable task specification for a coding agent with local Git and shell access. Use the copy from the selected release tag, not an unpinned branch. The task text in either README works in Codex, Claude Code, and OpenCode without a product specific slash command.
+This guide is for coding agents with local Git and shell access. Copy the task for the selected channel from the README or [release guide](RELEASES.md). Codex, Claude Code, and OpenCode accept these tasks as plain text. Use the selected release page and its package's `manifest.json` to verify compatibility.
 
-По-русски: передайте агенту задание из [README.md](../README.md#установить-с-помощью-агента), указав путь к исходникам Paperclip. Агент должен использовать инструкцию закреплённого релиза, подготовить отдельную сборку и сообщить результаты проверок. Установка патча сама по себе не развёртывает эту сборку.
+Укажите путь к исходникам Paperclip и передайте агенту [задание для stable](../README.md#установить-с-помощью-агента) или [задание для beta](RELEASES.md#установка-beta-с-агентом). Агент проверит совместимость по `manifest.json` выбранного пакета, подготовит отдельную сборку и сообщит результаты. Для развёртывания требуется отдельное указание.
 
-Stable `v2026.12.21.1` targets only official Paperclip `v2026.1214.0` at `39ab339c76103f7731d7c6a9e81910985f3516a5`, using `pinned-en-ru`. Beta `v2026.12.22.1-beta.1` targets only master snapshot `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`, using `community-json`. Select the user-requested channel and download its immutable release tag. Do not mix payloads. Previous stable `v2026.10.13.1` remains available only for Paperclip `v2026.1012.0`; use that release’s own instructions for that base.
+Stable `v2026.12.21.1` targets only official Paperclip `v2026.1214.0` at `39ab339c76103f7731d7c6a9e81910985f3516a5`, using `pinned-en-ru`. Beta `v2026.12.22.1-beta.1` targets only master snapshot `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`, using `community-json`. For beta, get the ZIP and instructions from the [prerelease page](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1). Previous stable `v2026.10.13.1` remains available for Paperclip `v2026.1012.0` with its own instructions.
 
 ## Agent procedure
 

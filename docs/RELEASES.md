@@ -14,24 +14,24 @@
 
 ## Русский
 
-`v2026.12.21.1` обновляет русскую локализацию для официального Paperclip v2026.1214.0; `v2026.12.22.1-beta.1` — для отдельного проверенного снимка master. Вертикальный переключатель сохранён. Предыдущий stable [v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) остаётся доступен для Paperclip v2026.1023.0; предыдущий beta [v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) — для своей основы master. Их теги и файлы неизменны. Патчи не накладываются друг на друга.
+`v2026.12.21.1` обновляет русскую локализацию для официального Paperclip v2026.1214.0; `v2026.12.22.1-beta.1` — для отдельного проверенного снимка master. Вертикальный переключатель сохранён. Более ранний stable [v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) остаётся доступен для Paperclip v2026.1023.0; более ранний beta [v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) — для своей основы master. Их теги и файлы неизменны. Патчи не накладываются друг на друга.
 
 У локализации два независимых канала. Номер нашего релиза обозначает выпуск пакета перевода, а не версию самого Paperclip. Stable `v2026.12.21.1` предназначен для официального выпуска Paperclip `v2026.1214.0`. Beta `v2026.12.22.1-beta.1` обновлена для проверенного снимка master от 21 декабря 2026 года.
 
 | | Stable | Beta |
 | --- | --- | --- |
 | Релиз локализации | [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) | [v2026.12.22.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1) |
-| Основа Paperclip | [Официальный стабильный v2026.1214.0](https://github.com/paperclipai/paperclip/releases/tag/v2026.1214.0) | Снимок master, от 21 декабря 2026 года |
+| Основа Paperclip | [Официальный стабильный v2026.1214.0](https://github.com/paperclipai/paperclip/releases/tag/v2026.1214.0) | Снимок master от 21 декабря 2026 года |
 | Точный коммит Paperclip | `39ab339c76103f7731d7c6a9e81910985f3516a5` | `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377` |
 | Метка GitHub | `Latest` | `Pre-release`, не `Latest` |
 | Языки | Английский и русский, профиль `pinned-en-ru` | Английский и русский; подключение новых проверенных JSON-каталогов |
-| Проверки | [Отчёт stable: результаты и ограничения](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.21.1/verification/v2026.12.21.1.md) | [Отчёт beta](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.1/verification/v2026.12.22.1-beta.1.md) |
+| Проверки | [Отчёт stable: результаты и ограничения](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.21.1/verification/v2026.12.21.1.md) | [Отчёт beta](../verification/v2026.12.22.1-beta.1.md) |
 
 Для Paperclip `v2026.1214.0` выбирайте stable `v2026.12.21.1`. Для Paperclip `v2026.1117.0` доступен [stable v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1). Для Paperclip `v2026.1005.0` остаётся доступен неизменяемый [stable v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [stable v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Для отдельной тестовой сборки на указанном в таблице коммите master выбирайте beta. Перед развёртыванием проверьте выбранный канал в своей среде: ошибки возможны в обоих. Обозначение beta связано с предварительной версией Paperclip и не означает, что русский перевод выполнен хуже.
 
 У этой официальной базы проверена установка с неизменённым lockfile и отключёнными lifecycle-скриптами. [Отчёт](../verification/v2026.12.21.1.md) отдельно описывает результаты и ограничения локализации.
 
-На основе beta файл блокировки зависимостей Paperclip расходится с настройками рабочего пространства. Сборку проверяли с временно пересчитанным файлом в изолированной копии. [Отчёт beta](../verification/v2026.12.22.1-beta.1.md).
+На коммите Paperclip для beta файл блокировки зависимостей не соответствует настройкам рабочего пространства. Для проверки сборки файл пересоздали в изолированной копии исходников. [Отчёт beta](../verification/v2026.12.22.1-beta.1.md).
 
 Новый коммит master не становится поддерживаемым только потому, что появился на GitHub. Установщик принимает только исходники на коммите `baseCommit`, указанном в `manifest.json` выбранного релиза. Если текущий экземпляр новее или отличается от этой базы, не понижайте его версию ради локализации. Подготовьте совместимый выпуск или дождитесь его. Переход между каналами — отдельное обновление приложения с учётом базы данных, а не обычное переключение языка.
 
@@ -48,10 +48,13 @@
 из DrMaks22/paperclip-localizations, релиз v2026.12.22.1-beta.1.
 Я выбираю предварительный канал на снимке master 0d5688646ae9d519eff5c88e8dd3fc0f7a64e377.
 Мой исходный Git-репозиторий: /absolute/path/to/paperclip.
-Прочитай инструкции закреплённого релиза:
-https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.1/docs/AGENT-INSTALL.md
-Проверь контрольные суммы, канал и точный baseCommit. Создай отдельный worktree,
-проверь и примени патч, выполни проверки сборки и интерфейса EN/RU.
+Прочитай инструкции на странице релиза и скачай ZIP и файл .zip.sha256:
+https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1
+Сверь SHA-256 архива по файлу .zip.sha256. После распаковки проверь файлы
+по SHA256SUMS. В manifest.json проверь kitVersion и baseCommit, а также
+releaseChannel (beta), upstreamRef (master) и runtimeProfile (community-json).
+Создай отдельный worktree, проверь и примени патч.
+Выполни проверки сборки и интерфейса EN/RU.
 Не меняй действующий экземпляр, базу данных или выбранный канал.
 Сообщи результаты и ограничения. Развёртывание требует отдельного указания.
 ```
@@ -72,12 +75,12 @@ Stable обновляется для официальных стабильных
 
 ## English
 
-`v2026.12.21.1` updates Russian localization for official Paperclip v2026.1214.0; `v2026.12.22.1-beta.1` targets a separately reviewed master snapshot. The vertical selector is retained. Previous [stable v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) remains available for Paperclip v2026.1023.0; previous [beta v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) retains its own master base. Their tags and assets remain immutable. Do not stack patches.
+`v2026.12.21.1` updates Russian localization for official Paperclip v2026.1214.0; `v2026.12.22.1-beta.1` targets a separately reviewed master snapshot. The vertical selector is retained. Earlier [stable v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) remains available for Paperclip v2026.1023.0; earlier [beta v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) retains its own master base. Their tags and assets remain immutable. Do not stack patches.
 
 The two channels target different Paperclip source revisions. Our release number identifies the localization package, not the Paperclip version. Stable `v2026.12.21.1` targets the official Paperclip `v2026.1214.0` release. Beta `v2026.12.22.1-beta.1` targets the master snapshot from December 21, 2026.
 
 - **[Stable `v2026.12.21.1`](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1):** official Paperclip [`v2026.1214.0`](https://github.com/paperclipai/paperclip/releases/tag/v2026.1214.0), exact commit `39ab339c76103f7731d7c6a9e81910985f3516a5`. GitHub marks this release as Latest. English/Russian UI with the `pinned-en-ru` profile. [Stable verification results and limitations](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.21.1/verification/v2026.12.21.1.md).
-- **Beta `v2026.12.22.1-beta.1`:** master snapshot `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`, from 2026-12-21. GitHub `Pre-release`, never `Latest`. English/Russian UI and registration of additional reviewed JSON catalogs. [Beta verification](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.1/verification/v2026.12.22.1-beta.1.md).
+- **Beta `v2026.12.22.1-beta.1`:** master snapshot `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377` from 2026-12-21. GitHub `Pre-release`. English/Russian UI and registration of additional reviewed JSON catalogs. [Beta verification](../verification/v2026.12.22.1-beta.1.md).
 
 Choose stable `v2026.12.21.1` for Paperclip `v2026.1214.0`. For Paperclip `v2026.1117.0`, use [stable v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1). The immutable [stable v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2) remains available for Paperclip `v2026.1005.0`, and [stable v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1) for `v2026.831.1`. Choose beta only for a separate test build of the pinned master snapshot. Both require validation in your deployment environment. Beta identifies the development channel, not automatically inferior translation quality. Neither channel guarantees defect-free operation or compatibility with a newer commit.
 
@@ -100,9 +103,11 @@ Prepare a separate Paperclip test build with beta localization
 from DrMaks22/paperclip-localizations, release v2026.12.22.1-beta.1.
 I choose the prerelease channel at master snapshot 0d5688646ae9d519eff5c88e8dd3fc0f7a64e377.
 My original Git repository is at /absolute/path/to/paperclip.
-Read the pinned release instructions:
-https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.1/docs/AGENT-INSTALL.md
-Verify checksums, the channel and exact baseCommit. Create a separate worktree,
+Read the release instructions and download the ZIP and .zip.sha256 file:
+https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.1
+Verify the archive checksum and the internal SHA256SUMS. Check kitVersion and
+baseCommit in manifest.json, along with releaseChannel (beta), upstreamRef
+(master), and runtimeProfile (community-json). Create a separate worktree,
 check and apply the patch, then run build and EN/RU interface checks.
 Do not change the running instance, database or selected channel.
 Report results and limitations. Deployment requires a separate instruction.
