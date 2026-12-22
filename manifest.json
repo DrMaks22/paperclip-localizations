@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "ready": true,
-  "kitVersion": "v2026.12.21.1",
+  "kitVersion": "v2026.12.22.1",
   "releaseChannel": "stable",
   "upstreamRef": "v2026.1214.0",
   "runtimeProfile": "pinned-en-ru",
   "baseCommit": "39ab339c76103f7731d7c6a9e81910985f3516a5",
   "sourceCommit": "9cf846bbf6f174d0d394c4faf08c18d77f54bd38",
   "patchFile": "paperclip-localizations.patch",
-  "patchSha256": "0c92bb4c7db5736599be3b98ff5d4bee857b8545be3e3b0e82181f95aeeef4b3",
+  "patchSha256": "1acbbd12b4876aa5b2e5d111b9113cfe4854b528c02599899a613de68f32c69b",
   "allowedPaths": [
     "scripts/locale-changes.d.mts",
     "scripts/locale-changes.mjs",
@@ -284,6 +284,7 @@
     "ui/src/components/Oct26Settings.localization.test.tsx",
     "ui/src/components/Oct5Core.localization.test.tsx",
     "ui/src/components/OnboardingChat.tsx",
+    "ui/src/components/OnboardingWizard.free-inference.test.tsx",
     "ui/src/components/OnboardingWizard.tsx",
     "ui/src/components/OnboardingWizardVariant.tsx",
     "ui/src/components/OrgChartControls.tsx",
@@ -783,6 +784,8 @@
     "ui/src/features/connections/remote-mcp/types.ts",
     "ui/src/features/connections/useEmailAddressCheck.ts",
     "ui/src/hooks/useAgentChatRead.tsx",
+    "ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx",
+    "ui/src/hooks/useAgentlessOnboardingAutoOpen.ts",
     "ui/src/hooks/useAttentionViews.ts",
     "ui/src/hooks/useAuthorizationWindow.tsx",
     "ui/src/hooks/useBrowserViewport.ts",
@@ -2357,8 +2360,12 @@
       "sha256": "dac12514c1b2a252302a2829fe40c75bc763457b19ee15f6f903df6f0f59d14a",
       "mode": "100644"
     },
+    "ui/src/components/OnboardingWizard.free-inference.test.tsx": {
+      "sha256": "42a9d533df24ff85f67b582a1b8952e303674497fde9dbab0b5ecf33f31895d2",
+      "mode": "100644"
+    },
     "ui/src/components/OnboardingWizard.tsx": {
-      "sha256": "758837030ebcabcbe8bf951106df07774d9f4f593e3d8dc28ac6cd6427e2cbf1",
+      "sha256": "91d2c8f937597a59fac82cb5221ad4c8e002386798f86ca2485f6ef3971f63e6",
       "mode": "100644"
     },
     "ui/src/components/OnboardingWizardVariant.tsx": {
@@ -4353,6 +4360,14 @@
       "sha256": "7ba4a82c2d3870fcef78b19945561c164ac1aba30133bcf40e2f7800da69dca9",
       "mode": "100644"
     },
+    "ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx": {
+      "sha256": "4fc2f4d23fd57923d9adf91c5ec786a64d87c304be964009c954c3cbaaff9a2f",
+      "mode": "100644"
+    },
+    "ui/src/hooks/useAgentlessOnboardingAutoOpen.ts": {
+      "sha256": "2e073c7fc7dcf533bdcb48fedd14ea93f8d8664f3047196d136767628dd73409",
+      "mode": "100644"
+    },
     "ui/src/hooks/useAttentionViews.ts": {
       "sha256": "4a2073fae53a0fdbcf429cc8333d61650552647c65ee869f8811acc4638be376",
       "mode": "100644"
@@ -6258,9 +6273,9 @@
       "mode": "100644"
     }
   },
-  "resultTree": "232cd39971dfcc1d4fc9ab5b20847e66008e1aac",
-  "sourceLockSha256": "d2e97ce5a81d7d3cfb9581df55d88a78543d46aacd94fd8d176851ec9e8e26c5",
-  "foundationSha256": "0c92bb4c7db5736599be3b98ff5d4bee857b8545be3e3b0e82181f95aeeef4b3",
+  "resultTree": "11ac709cfcd9ff6659bfa609d3497689e44b0f5d",
+  "sourceLockSha256": "a9f782d0f9f5cd8f82a10a6efe699b674c1b19c80980ab246822224006dec383",
+  "foundationSha256": "1acbbd12b4876aa5b2e5d111b9113cfe4854b528c02599899a613de68f32c69b",
   "locales": [
     {
       "locale": "en",

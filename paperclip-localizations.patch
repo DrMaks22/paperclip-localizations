@@ -39627,8 +39627,38 @@ index 0061ddf58013c528627c93e7f1c7549bfc5182a0..c3253f988b2809d617c38076bf47b0e4
          </div>
        )}
      </>
+diff --git a/ui/src/components/OnboardingWizard.free-inference.test.tsx b/ui/src/components/OnboardingWizard.free-inference.test.tsx
+index 4065863dd10398ec80a9372a6455d0c984e94167..d55e77f3fea799d274343f7c5dd9bb805d42a9c2 100644
+--- a/ui/src/components/OnboardingWizard.free-inference.test.tsx
++++ b/ui/src/components/OnboardingWizard.free-inference.test.tsx
+@@ -143,6 +143,7 @@ afterEach(() => {
+   container?.remove();
+   container = null;
+   document.body.innerHTML = "";
++  vi.unstubAllGlobals();
+ });
+ 
+ describe("OnboardingWizard Step 3 early setup draft gating", () => {
+@@ -188,7 +189,8 @@ describe("OnboardingWizard Step 3 early setup draft gating", () => {
+     expect(document.body.textContent).toContain("Start chatting");
+   });
+ 
+-  it("creates the Step 3 setup draft once baseline resolves", async () => {
++  it("creates the Step 3 setup draft on HTTP without crypto.randomUUID", async () => {
++    vi.stubGlobal("crypto", { getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto) });
+     mockAuthGetSession.mockResolvedValue({
+       session: { id: "s1", userId: "u1" },
+       user: { id: "u1", email: "founder@example.com", name: "Founder" },
+@@ -220,6 +222,7 @@ describe("OnboardingWizard Step 3 early setup draft gating", () => {
+     expect(mockAgentsCreate).toHaveBeenCalledWith(
+       "company-1",
+       expect.objectContaining({
++        setupId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/),
+         metadata: { setupAdapterPending: true },
+         onboardingFirstAgent: true,
+       }),
 diff --git a/ui/src/components/OnboardingWizard.tsx b/ui/src/components/OnboardingWizard.tsx
-index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876d742afbd 100644
+index e0ce65ae2d0fe30f932c926254333748987caf99..dabc58b4b0db239952654cba1070c2431a095324 100644
 --- a/ui/src/components/OnboardingWizard.tsx
 +++ b/ui/src/components/OnboardingWizard.tsx
 @@ -1,3 +1,10 @@
@@ -39642,7 +39672,15 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
  import { ModelSourceMark } from "./onboarding/ModelSourceMark";
  import { OnboardingSignInMark, OnboardingSignInRetry } from "./AdapterLoginChrome";
  import { selectOnboardingModel } from "../lib/onboarding-model-selection";
-@@ -33,6 +40,8 @@ import { aiProviderForAdapter } from "./ai-connections/AiConnectionField";
+@@ -8,6 +15,7 @@ import type { AgentRunner, AgentRunnerChoice } from "@paperclipai/shared";
+ import { needsClaudeSetupQualification, qualifyClaudeSetup } from "../lib/qualify-claude-setup";
+ import { blocksAgentCreate, runOnboardingConnectionTest } from "../lib/onboarding-connection-test";
+ import { normalizeApiKeyInput } from "../lib/onboarding-login-helpers";
++import { createUuid } from "@/lib/uuid";
+ import { OnboardingApiKeyField } from "./onboarding/OnboardingApiKeyField";
+ import { agentComputerAwaitsHire, agentComputerHostsLogin, useAgentComputerLogin, useLoginAttemptHost } from "../lib/agent-computer-login";
+ import { agentHarnessType, agentRunner } from "@paperclipai/shared";
+@@ -33,6 +41,8 @@ import { aiProviderForAdapter } from "./ai-connections/AiConnectionField";
  import { useConnectionModelsState } from "./ai-connections/useConnectionModels";
  import type { AiConnectionBinding } from "@paperclipai/shared";
  import { storeProviderApiKey } from "../lib/provider-credential";
@@ -39651,7 +39689,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
  import { SavedProviderKeySelect, useSavedProviderKeys } from "./onboarding/SavedProviderKeySelect";
  import { OnboardingGatewaySetup } from "./onboarding/OnboardingGatewaySetup";
  import { randomAgentAppearance, resolveAgentAppearance, agentAppearanceSchema } from "@paperclipai/shared";
-@@ -99,24 +108,24 @@ function resolveOnboardingConnectCta(input: {
+@@ -99,24 +109,24 @@ function resolveOnboardingConnectCta(input: {
    localLoginAction: LocalLoginPrimaryAction;
    connectDisabled: boolean;
  }): { label: string; icon: FooterPrimaryIcon; disabled: boolean } {
@@ -39685,7 +39723,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    }
    if (input.localLoginAction) {
      return {
-@@ -125,7 +134,7 @@ function resolveOnboardingConnectCta(input: {
+@@ -125,7 +135,7 @@ function resolveOnboardingConnectCta(input: {
        disabled: input.localLoginAction.disabled,
      };
    }
@@ -39694,7 +39732,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
  }
  import { secretsApi } from "../api/secrets";
  import { Label } from "./ui/label";
-@@ -188,7 +197,7 @@ import { PillGuy } from "./onboarding/PillGuy";
+@@ -188,7 +198,7 @@ import { PillGuy } from "./onboarding/PillGuy";
  import { SleepingZs } from "./onboarding/SleepingZs";
  import {
    AGENT_ARC_WIZARD_STEPS,
@@ -39703,7 +39741,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    ONBOARDING_WIZARD_STEPS,
    Stepper,
    agentArcStepFor,
-@@ -289,8 +298,41 @@ function apiKeyEnvKeyFor(adapterType: string): string {
+@@ -289,8 +299,41 @@ function apiKeyEnvKeyFor(adapterType: string): string {
  
  export { ONBOARDING_STORAGE_KEY } from "../lib/onboarding-state";
  
@@ -39747,7 +39785,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
  
  /**
   * Thin gate in front of {@link OnboardingWizardInner}. The inner component's
-@@ -302,6 +344,7 @@ const INCOMPLETE_ONBOARDING_STATE_MESSAGE =
+@@ -302,6 +345,7 @@ const INCOMPLETE_ONBOARDING_STATE_MESSAGE =
   * clear before computing `saved` and mounting the inner component at all.
   */
  export function OnboardingWizard() {
@@ -39755,7 +39793,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    // Deliberately does not call `useCompany()`. The list it exposes is the
    // shared cache, which is what this gate must not trust - see below.
  
-@@ -447,6 +490,7 @@ function OnboardingWizardInner({
+@@ -447,6 +491,7 @@ function OnboardingWizardInner({
  }: {
    saved: Record<string, unknown> | null;
  }) {
@@ -39763,7 +39801,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    const {
      onboardingOpen,
      onboardingOptions,
-@@ -540,7 +584,7 @@ function OnboardingWizardInner({
+@@ -540,7 +585,7 @@ function OnboardingWizardInner({
    const lastStep = useRef(step);
    useEffect(() => { lastStep.current = step; }, [step]);
    const [loading, setLoading] = useState(false);
@@ -39772,7 +39810,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    const [modelOpen, setModelOpen] = useState(false);
    const [modelSearch, setModelSearch] = useState("");
  
-@@ -600,7 +644,7 @@ function OnboardingWizardInner({
+@@ -600,7 +645,7 @@ function OnboardingWizardInner({
    );
    const [adapterEnvResult, setAdapterEnvResult] =
      useState<AdapterEnvironmentTestResult | null>(null);
@@ -39781,7 +39819,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    const [adapterEnvLoading, setAdapterEnvLoading] = useState(false);
    const [forceUnsetAnthropicApiKey, setForceUnsetAnthropicApiKey] =
      useState(false);
-@@ -1132,7 +1176,7 @@ function OnboardingWizardInner({
+@@ -1132,7 +1177,7 @@ function OnboardingWizardInner({
            adapterType: "paperclip_runner",
          });
        }
@@ -39790,7 +39828,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      } finally {
        setStartingCloudTrial(false);
      }
-@@ -1148,7 +1192,7 @@ function OnboardingWizardInner({
+@@ -1148,7 +1193,7 @@ function OnboardingWizardInner({
          visibleEnvironmentIds: loginEnvironmentList.map((environment) => environment.id),
        }), error: null };
      } catch (error) {
@@ -39799,7 +39837,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      }
    }, [
      restoredSetup, createdCompanyId,
-@@ -1188,11 +1232,11 @@ function OnboardingWizardInner({
+@@ -1188,11 +1233,11 @@ function OnboardingWizardInner({
      || (loginEnvironmentSettingsReady
        && runnerDiscovery.isSuccess && !runnerDiscovery.isFetching && resolvedRunner !== undefined);
    const runnerDiscoveryError = needsRunnerDiscovery && (loginEnvironmentsFailed || loginSettingsFailed || loginPolicyFailed)
@@ -39814,7 +39852,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
        : null;
    async function retryRunnerAvailability() {
      if (!loginEnvironmentSettingsReady) {
-@@ -1226,7 +1270,7 @@ function OnboardingWizardInner({
+@@ -1226,7 +1271,7 @@ function OnboardingWizardInner({
      autoConnectStartedRef.current = true;
      setLoading(false);
      setAdapterEnvLoading(false);
@@ -39823,7 +39861,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    }, [claudeSetupSelectionKey]);
    const adapterSetupSelectionRef = useRef("");
    const adapterEnvErrorSelectionRef = useRef<string | null>(null);
-@@ -1297,7 +1341,7 @@ function OnboardingWizardInner({
+@@ -1297,7 +1342,7 @@ function OnboardingWizardInner({
      : false;
    const localLogin = useLocalAiLogin(createdCompanyId, {
      provider: managedSubscriptionProvider ?? "anthropic", method: "subscription",
@@ -39832,7 +39870,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      ownership: "personal", agentIds: [], allAgents: true,
    }, sourcePicked && (setupPrepared || Boolean(createdAgentId)) && effectiveOnboardingOpen && step === 4 && canUseLocalLogin && credentialMode !== "api" &&
      Boolean(managedProvider) && !savedSubscription && !savedKeys.storedLogin.data && !managedBindingForStep(),
-@@ -1341,7 +1385,7 @@ function OnboardingWizardInner({
+@@ -1341,7 +1386,7 @@ function OnboardingWizardInner({
    const canShowAdapterLogin = Boolean(adapterCaps.login && createdCompanyId && loginHostId && host.canLogin);
    const loginComputerReadFailed = loginRequiresAgent && !loginComputerReady && loginAgentQuery.isError;
    const loginComputerError = !loginRequiresAgent || loginComputerReady ? null
@@ -39841,7 +39879,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    const [retryingLoginComputer, setRetryingLoginComputer] = useState(false);
    async function retryLoginComputer() {
      if (!createdCompanyId || retryingLoginComputer) return;
-@@ -1355,7 +1399,7 @@ function OnboardingWizardInner({
+@@ -1355,7 +1400,7 @@ function OnboardingWizardInner({
        queryClient.setQueryData(queryKeys.agents.detail(agent.id), agent);
        setError(null);
      } catch (cause) {
@@ -39850,7 +39888,25 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      } finally {
        setRetryingLoginComputer(false);
      }
-@@ -1601,7 +1645,7 @@ function OnboardingWizardInner({
+@@ -1550,7 +1595,7 @@ function OnboardingWizardInner({
+     const companyId = createdCompanyId;
+     earlySetupTried.current.add(companyId);
+     preparingSetup.current.add(companyId);
+-    const id = crypto.randomUUID();
++    const id = createUuid();
+     void (async () => {
+       if ((await agentsApi.list(companyId)).some(agent => agent.status !== "terminated")) return null;
+       const provisionalAdapter = disabledTypes.has("process") ? recommendedAdapters[0]?.type : "process";
+@@ -1583,7 +1628,7 @@ function OnboardingWizardInner({
+       || (!sourceSelected && setupNameConflict === JSON.stringify([createdCompanyId, agentName.trim().toLowerCase()]))) return;
+     const companyId = createdCompanyId;
+     preparingSetup.current.add(companyId);
+-    const id = setupAgentId ?? crypto.randomUUID();
++    const id = setupAgentId ?? createUuid();
+     let restoring = Boolean(setupAgentId);
+     void (async () => {
+       if (!setupAgentId) {
+@@ -1601,7 +1646,7 @@ function OnboardingWizardInner({
          }
        }
        const provisionalAdapter = disabledTypes.has("process") ? recommendedAdapters[0]?.type : "process";
@@ -39859,7 +39915,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
        const createAdapter = sourceSelected ? adapterType : provisionalAdapter!;
        if (!stillTheSameCompany(companyId) || mobileDesktopHandoffAvailableRef.current) return null;
        setSetupAgentId(id);
-@@ -1656,7 +1700,7 @@ function OnboardingWizardInner({
+@@ -1656,7 +1701,7 @@ function OnboardingWizardInner({
      }).catch(cause => {
        if (!stillTheSameCompany(companyId)) return;
        setSetupError(true);
@@ -39868,7 +39924,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      }).finally(() => {
        preparingSetup.current.delete(companyId);
        setSetupAttempt(attempt => attempt + 1);
-@@ -1708,7 +1752,7 @@ function OnboardingWizardInner({
+@@ -1708,7 +1753,7 @@ function OnboardingWizardInner({
    const connectCollapsed =
      connectPhase !== "idle" && connectPhase !== "unwindRow" && sourceSelected;
    const loginComputerPreparing = connectStepNeedsLogin && !loginComputerReady && !loginComputerError;
@@ -39877,7 +39933,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    const connectHasCard = credentialMode === "api" || connectStepNeedsLogin || connectStepHasNoSandbox || Boolean(connectProgress);
    const connectCardLive =
      connectHasCard &&
-@@ -2285,7 +2329,7 @@ function OnboardingWizardInner({
+@@ -2285,7 +2330,7 @@ function OnboardingWizardInner({
      if (companyIdNow === companyIdAtStart || companyIdNow === returnedCompanyId) {
        return true;
      }
@@ -39886,7 +39942,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      return false;
    }
  
-@@ -2355,7 +2399,7 @@ function OnboardingWizardInner({
+@@ -2355,7 +2400,7 @@ function OnboardingWizardInner({
          adapterType: launchAdapterType,
          provider: launchProvider,
        });
@@ -39895,7 +39951,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      } finally {
        setLoading(false);
      }
-@@ -2391,7 +2435,7 @@ function OnboardingWizardInner({
+@@ -2391,7 +2436,7 @@ function OnboardingWizardInner({
      setApiKeyRejected(false);
      try {
        if (managedProvider) {
@@ -39904,7 +39960,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
          apiKeySecretRef.current = { key, companyId, envKey, grantId };
          if (!isCurrent()) return false;
          if (!await selectManagedDefault(companyId, managedProvider, grantId, isCurrent)) return false;
-@@ -2416,7 +2460,7 @@ function OnboardingWizardInner({
+@@ -2416,7 +2461,7 @@ function OnboardingWizardInner({
          setApiKeyRejected(rejected);
          setError(
            err instanceof Error
@@ -39913,7 +39969,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
              : "Could not store the API key.",
          );
        }
-@@ -2615,7 +2659,7 @@ function OnboardingWizardInner({
+@@ -2615,7 +2660,7 @@ function OnboardingWizardInner({
      if (!runnerDiscoveryReady) return null;
      if (!createdCompanyId) {
        setAdapterEnvError(
@@ -39922,7 +39978,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
        );
        return null;
      }
-@@ -2781,7 +2825,7 @@ function OnboardingWizardInner({
+@@ -2781,7 +2826,7 @@ function OnboardingWizardInner({
        });
        adapterEnvErrorSelectionRef.current = selection || null;
        setAdapterEnvError(
@@ -39931,7 +39987,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
        );
        return null;
      } finally {
-@@ -2827,7 +2871,7 @@ function OnboardingWizardInner({
+@@ -2827,7 +2872,7 @@ function OnboardingWizardInner({
          step: "name_org",
          reason: "company_create_failed",
        });
@@ -39940,7 +39996,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      } finally {
        creatingCompanyRef.current = false;
        setLoading(false);
-@@ -2842,7 +2886,7 @@ function OnboardingWizardInner({
+@@ -2842,7 +2887,7 @@ function OnboardingWizardInner({
      if (!createdCompanyId) return;
      if (!setupPrepared && !createdAgentId) return;
      if (!connectionModelReady) {
@@ -39949,7 +40005,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
        return;
      }
      const defaultSelection = defaultSelectionsRef.current.get(JSON.stringify([createdCompanyId, managedProvider]));
-@@ -2869,7 +2913,7 @@ function OnboardingWizardInner({
+@@ -2869,7 +2914,7 @@ function OnboardingWizardInner({
          const selectedModelId = model.trim();
          if (!isValidOpenCodeModelId(selectedModelId)) {
            setError(
@@ -39958,7 +40014,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
            );
            return;
          }
-@@ -2877,13 +2921,13 @@ function OnboardingWizardInner({
+@@ -2877,13 +2922,13 @@ function OnboardingWizardInner({
            setError(
              adapterModelsError instanceof Error
                ? adapterModelsError.message
@@ -39974,7 +40030,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
            );
            return;
          }
-@@ -2891,8 +2935,8 @@ function OnboardingWizardInner({
+@@ -2891,8 +2936,8 @@ function OnboardingWizardInner({
          if (!discoveredModels.some((entry) => entry.id === selectedModelId)) {
            setError(
              discoveredModels.length === 0
@@ -39985,7 +40041,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
            );
            return;
          }
-@@ -2996,9 +3040,9 @@ function OnboardingWizardInner({
+@@ -2996,9 +3041,9 @@ function OnboardingWizardInner({
            setError(
              nativeConnectionError || (result.status === "fail"
                ? cloudInstance
@@ -39998,7 +40054,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
            );
            return;
          }
-@@ -3109,7 +3153,7 @@ function OnboardingWizardInner({
+@@ -3109,7 +3154,7 @@ function OnboardingWizardInner({
          provider: managedProvider ?? adapterType,
          method: credentialMode === "api" ? "api_key" : "subscription",
        });
@@ -40007,7 +40063,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
      } finally {
        if (hiringAgentRef.current === attempt) hiringAgentRef.current = null;
        if (activeClaudeQualification.current?.attempt === attempt) activeClaudeQualification.current = null;
-@@ -3164,14 +3208,14 @@ function OnboardingWizardInner({
+@@ -3164,14 +3209,14 @@ function OnboardingWizardInner({
        const result = await runAdapterEnvironmentTest(configWithUnset);
        if (result?.status === "fail") {
          setError(
@@ -40024,7 +40080,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
        );
      } finally {
        setUnsetAnthropicLoading(false);
-@@ -3267,7 +3311,7 @@ function OnboardingWizardInner({
+@@ -3267,7 +3312,7 @@ function OnboardingWizardInner({
    const stepHandoff = beatDelay(1) > 0;
    const heroRoomTarget = step === 1 || !arrived ? heroRoomMotion.closed : arrival && lastStep.current === entryStep ? heroRoomArrival : heroRoomMotion.open;
    const capsuleTarget = step === 1 || !arrived ? capsuleRoomExit : step === 3 && stepHandoff && lastStep.current === 1 ? capsuleRoomEnter : capsuleHeroMotion.animate;
@@ -40033,7 +40089,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
  
    return (
      <Dialog
-@@ -3356,7 +3400,7 @@ function OnboardingWizardInner({
+@@ -3356,7 +3401,7 @@ function OnboardingWizardInner({
                    labels={
                      isFreeInferenceOnboarding
                        ? (["Name your organization", "Create your first agent"] as const)
@@ -40042,7 +40098,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                    }
                    canJumpToStep={(target) => {
                      const targetSteps = isFreeInferenceOnboarding ? [1, 3] : ONBOARDING_WIZARD_STEPS;
-@@ -3448,12 +3492,12 @@ function OnboardingWizardInner({
+@@ -3448,12 +3493,12 @@ function OnboardingWizardInner({
                        title={
                          <motion.span key={step} {...titleSwapMotion} className="inline-block">
                            {step === 1
@@ -40059,7 +40115,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                          </motion.span>
                        }
                      />
-@@ -3475,8 +3519,8 @@ function OnboardingWizardInner({
+@@ -3475,8 +3520,8 @@ function OnboardingWizardInner({
                        <p className="pt-2 text-base leading-relaxed text-muted-foreground">
                          <motion.span key={step} {...titleSwapMotion} className="inline-block">
                            {step === 4
@@ -40070,7 +40126,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                          </motion.span>
                        </p>
                      </motion.div>
-@@ -3502,12 +3546,12 @@ function OnboardingWizardInner({
+@@ -3502,12 +3547,12 @@ function OnboardingWizardInner({
                {step === 1 && (
                  <motion.div key="step-1" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                    <div className="flex flex-col gap-2">
@@ -40085,7 +40141,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                        value={companyName}
                        onChange={(e) => setCompanyName(e.target.value)}
                        onKeyDown={(e) => {
-@@ -3519,12 +3563,13 @@ function OnboardingWizardInner({
+@@ -3519,12 +3564,13 @@ function OnboardingWizardInner({
                        autoFocus
                      />
                      <p id="onboarding-company-name-hint" className="text-sm text-muted-foreground">
@@ -40100,7 +40156,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                {/* Step 3: the name, and only the name. The role picker went with
                    the question it was asking — a customer naming their first
                    agent is describing what it does, and the placeholder carries
-@@ -3534,7 +3579,7 @@ function OnboardingWizardInner({
+@@ -3534,7 +3580,7 @@ function OnboardingWizardInner({
                {step === 3 && (
                  <motion.div key="step-3" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                    <div className="flex flex-col gap-2">
@@ -40109,7 +40165,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                      {/*
                        Filled, not outlined, and the column's full width — the
                        same field the naming step before the hand-off draws.
-@@ -3547,7 +3592,7 @@ function OnboardingWizardInner({
+@@ -3547,7 +3593,7 @@ function OnboardingWizardInner({
                      <Input
                        id="onboarding-agent-name"
                        className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
@@ -40118,7 +40174,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                        value={agentName}
                        onChange={(e) => setAgentName(e.target.value)}
                        onKeyDown={(e) => {
-@@ -3576,14 +3621,14 @@ function OnboardingWizardInner({
+@@ -3576,14 +3622,14 @@ function OnboardingWizardInner({
                            <div className="flex items-center gap-2">
                              <Sparkles className="size-4 text-primary" />
                              <span className="text-sm font-semibold text-foreground">
@@ -40136,7 +40192,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                            </p>
                          </div>
                          <Button
-@@ -3595,11 +3640,11 @@ function OnboardingWizardInner({
+@@ -3595,11 +3641,11 @@ function OnboardingWizardInner({
                            {startingCloudTrial ? (
                              <>
                                <Loader2 className="size-3.5 mr-1.5 animate-spin" />
@@ -40150,7 +40206,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                                <ArrowRight className="size-3.5 ml-1.5" />
                              </>
                            )}
-@@ -3620,7 +3665,7 @@ function OnboardingWizardInner({
+@@ -3620,7 +3666,7 @@ function OnboardingWizardInner({
                    )}
                    <div ref={modelSourceContainer}>
                      <ModelSourceTiles
@@ -40159,7 +40215,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                        sources={recommendedAdapters.map((opt) => ({
                          id: opt.type,
                          label: CONNECT_SOURCE_NAMES[opt.type] ?? opt.label,
-@@ -3660,8 +3705,7 @@ function OnboardingWizardInner({
+@@ -3660,8 +3706,7 @@ function OnboardingWizardInner({
  
                      {adapterRegistryLoaded && recommendedAdapters.length === 0 && (
                        <p role="status" className="text-sm text-muted-foreground">
@@ -40169,7 +40225,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                        </p>
                      )}
  
-@@ -3702,8 +3746,8 @@ function OnboardingWizardInner({
+@@ -3702,8 +3747,8 @@ function OnboardingWizardInner({
                              setCredentialMode(nextMode);
                            }}
                          />
@@ -40180,7 +40236,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                        </div>
                      </motion.div>
                    </div>
-@@ -3755,9 +3799,7 @@ function OnboardingWizardInner({
+@@ -3755,9 +3800,7 @@ function OnboardingWizardInner({
                        <OnboardingLoginCard
                          revealTogether={showApiAccountNote}
                          instruction={<span className="grid gap-1">
@@ -40191,7 +40247,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                            {showApiAccountNote && <span id="onboarding-api-account-note">This will be your default {connectSourceLabel} account.</span>}
                          </span>}
                        >
-@@ -3772,7 +3814,7 @@ function OnboardingWizardInner({
+@@ -3772,7 +3815,7 @@ function OnboardingWizardInner({
                              adapterType={adapterType}
                              value={apiKey}
                              describedBy={showApiAccountNote ? "onboarding-api-account-note" : undefined}
@@ -40200,7 +40256,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                              rejected={apiKeyRejected}
                              onChange={(value) => {
                                setSelectedSavedKey(createdCompanyId ? { companyId: createdCompanyId, envKey: apiKeyEnvKeyFor(adapterType), id: "" } : null);
-@@ -3795,13 +3837,11 @@ function OnboardingWizardInner({
+@@ -3795,13 +3838,11 @@ function OnboardingWizardInner({
                            />
                          )}
                          {hasGatewaySelection && (gatewayLookupFailed ? <>
@@ -40218,7 +40274,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                          {connectionModels && <ModelDropdown models={connectionModels.models} value={model}
                            onChange={setModel} open={modelOpen} onOpenChange={setModelOpen}
                            allowDefault={false} required groupByProvider={false}
-@@ -3810,13 +3850,13 @@ function OnboardingWizardInner({
+@@ -3810,13 +3851,13 @@ function OnboardingWizardInner({
                            setGatewayConnection(undefined);
                            setSelectedSavedKey({ companyId: createdCompanyId!, envKey: apiKeyEnvKeyFor(adapterType), id: "" });
                            setModel("");
@@ -40234,7 +40290,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                          </Button>
                        </div>
                      ) : connectStepNeedsLogin &&
-@@ -3982,7 +4022,7 @@ function OnboardingWizardInner({
+@@ -3982,7 +4023,7 @@ function OnboardingWizardInner({
                              },
                            }}
                          />
@@ -40243,7 +40299,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                      ) : null}
                      </OnboardingSignInRetry.Provider>
                      </OnboardingSignInMark.Provider>
-@@ -3997,7 +4037,7 @@ function OnboardingWizardInner({
+@@ -3997,7 +4038,7 @@ function OnboardingWizardInner({
                            });
                          }}
                        >
@@ -40252,7 +40308,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                          <OnboardingGatewaySetup
                            companyId={createdCompanyId} agentId={setupAgentId ?? undefined} environmentId={resolvedLoginEnvironmentId ?? undefined}
                            adapterType={adapterType} disabled={loading || adapterEnvLoading}
-@@ -4032,14 +4072,12 @@ function OnboardingWizardInner({
+@@ -4032,14 +4073,12 @@ function OnboardingWizardInner({
                      <div className="space-y-2 rounded-md border border-border p-3">
                        {visibleAdapterEnvError && (
                          <div className="rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-2 text-(length:--text-micro) text-destructive">
@@ -40269,7 +40325,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                        )}
  
                        {adapterEnvResult &&
-@@ -4054,7 +4092,7 @@ function OnboardingWizardInner({
+@@ -4054,7 +4093,7 @@ function OnboardingWizardInner({
                              style={{ "--sc": "var(--status-task-done)" } as CSSProperties}
                            >
                              <Check className="size-3.5 shrink-0" />
@@ -40278,7 +40334,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                            </div>
                            {/* Show the checks on a pass too, so the target and the
                                auth signals stay visible before the hire. */}
-@@ -4067,10 +4105,7 @@ function OnboardingWizardInner({
+@@ -4067,10 +4106,7 @@ function OnboardingWizardInner({
                        {shouldSuggestUnsetAnthropicApiKey && (
                          <div className="rounded-md border border-amber-300/60 bg-amber-50/40 px-2.5 py-2 space-y-2">
                            <p className="text-(length:--text-micro) text-amber-900/90 leading-relaxed">
@@ -40290,7 +40346,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                            </p>
                            <Button
                              size="sm"
-@@ -4082,15 +4117,15 @@ function OnboardingWizardInner({
+@@ -4082,15 +4118,15 @@ function OnboardingWizardInner({
                              onClick={() => void handleUnsetAnthropicApiKey()}
                            >
                              {unsetAnthropicLoading
@@ -40309,7 +40365,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                            <p className="text-muted-foreground font-mono break-all">
                              {adapterType === "cursor"
                                ? `${effectiveAdapterCommand} -p --mode ask --output-format json \"Respond with hello.\"`
-@@ -4104,43 +4139,37 @@ function OnboardingWizardInner({
+@@ -4104,43 +4140,37 @@ function OnboardingWizardInner({
                                  ? `${effectiveAdapterCommand} run --format json "Respond with hello."`
                                : `${effectiveAdapterCommand} --print - --output-format stream-json --verbose`}
                            </p>
@@ -40362,7 +40418,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                            )}
                          </div>
                        )}
-@@ -4152,8 +4181,8 @@ function OnboardingWizardInner({
+@@ -4152,8 +4182,8 @@ function OnboardingWizardInner({
                      <div>
                        <label className="text-xs text-muted-foreground mb-1 block">
                          {adapterType === "openclaw_gateway"
@@ -40373,7 +40429,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                        </label>
                        <input
                          className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm font-mono outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50"
-@@ -4206,23 +4235,23 @@ function OnboardingWizardInner({
+@@ -4206,23 +4236,23 @@ function OnboardingWizardInner({
                    // prototype's own local flow draws with "Next".
                    primaryLabel={
                      step === 1
@@ -40403,7 +40459,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
                            : "Launching..."
                    }
                    // The browser-code login is finished on this screen, so the
-@@ -4264,6 +4293,7 @@ function OnboardingWizardInner({
+@@ -4264,6 +4294,7 @@ function OnboardingWizardInner({
                    }}
                  />
                )}
@@ -40411,7 +40467,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
              </div>
            </div>
          </div>
-@@ -4279,12 +4309,13 @@ function AdapterEnvironmentResult({
+@@ -4279,12 +4310,13 @@ function AdapterEnvironmentResult({
    result: AdapterEnvironmentTestResult;
    showHints: boolean;
  }) {
@@ -40428,7 +40484,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
    const statusClass =
      result.status === "pass"
        ? "text-green-700 dark:text-green-300 border-green-300 dark:border-green-500/40 bg-green-50 dark:bg-green-500/10"
-@@ -4297,7 +4328,7 @@ function AdapterEnvironmentResult({
+@@ -4297,7 +4329,7 @@ function AdapterEnvironmentResult({
        <div className="flex items-center justify-between gap-2">
          <span className="font-medium">{statusLabel}</span>
          <span className="opacity-80">
@@ -40437,7 +40493,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
          </span>
        </div>
        <div className="mt-1.5 space-y-1">
-@@ -4307,10 +4338,10 @@ function AdapterEnvironmentResult({
+@@ -4307,10 +4339,10 @@ function AdapterEnvironmentResult({
              className="leading-relaxed break-words"
            >
              <span className="font-medium uppercase tracking-wide opacity-80">
@@ -40450,7 +40506,7 @@ index e0ce65ae2d0fe30f932c926254333748987caf99..cd7ed5c15a391b925355a96197cad876
              {check.detail && (
                <span className="block opacity-75 break-all">
                  ({check.detail})
-@@ -4318,7 +4349,7 @@ function AdapterEnvironmentResult({
+@@ -4318,7 +4350,7 @@ function AdapterEnvironmentResult({
              )}
              {showHints && check.hint && (
                <span className="block opacity-90 break-words">
@@ -97693,6 +97749,112 @@ index 4ef1f14fca609739f50ff586a23cc5f52e5f8463..2df1ef414a06c87646af1e3ca2c28fd1
      {children}
    </ChatReadContext.Provider>;
  }
+diff --git a/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx b/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx
+index fe81dd249fd60d8a8f55a08ada19e97482fa63ba..a42abfbdf4eb503b96eb5e7a690b03db013c9267 100644
+--- a/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx
++++ b/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx
+@@ -12,9 +12,17 @@ import { resetOnboardingOffers } from "@/lib/onboarding-auto-open";
+ import { ONBOARDING_AGENT_STEP } from "@/lib/onboarding-route";
+ import { useAgentlessOnboardingAutoOpen } from "./useAgentlessOnboardingAutoOpen";
+ 
+-const fixture = vi.hoisted(() => ({ agents: vi.fn(), openOnboarding: vi.fn(), pathname: "/PAP/responsibilities" }));
++const fixture = vi.hoisted(() => ({
++  agents: vi.fn(),
++  openOnboarding: vi.fn(),
++  pathname: "/PAP/responsibilities",
++  issueCounter: 0,
++}));
+ vi.mock("@/api/agents", () => ({ agentsApi: { list: fixture.agents } }));
+-vi.mock("@/context/CompanyContext", () => ({ useCompany: () => ({ selectedCompanyId: "company-1" }) }));
++vi.mock("@/context/CompanyContext", () => ({ useCompany: () => ({
++  selectedCompanyId: "company-1",
++  selectedCompany: { id: "company-1", issueCounter: fixture.issueCounter },
++}) }));
+ vi.mock("@/context/DialogContext", () => ({ useDialogActions: () => ({ openOnboarding: fixture.openOnboarding }) }));
+ vi.mock("@/lib/router", () => ({ useLocation: () => ({ pathname: fixture.pathname }) }));
+ (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+@@ -42,6 +50,7 @@ let sentEvents: OnboardingTelemetryEventInput[] = [];
+ 
+ beforeEach(() => {
+   vi.clearAllMocks();
++  fixture.issueCounter = 0;
+   resetOnboardingOffers();
+   sentEvents = [];
+   setOnboardingTelemetrySenderForTest((event) => sentEvents.push(event));
+@@ -90,4 +99,12 @@ describe("useAgentlessOnboardingAutoOpen", () => {
+     ]);
+     await unmount();
+   });
++
++  it("leaves an existing company's home open when it has tasks but no agents", async () => {
++    fixture.issueCounter = 10;
++    fixture.agents.mockResolvedValue([]);
++    const unmount = await mount();
++    expect(fixture.openOnboarding).not.toHaveBeenCalled();
++    await unmount();
++  });
+ });
+diff --git a/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts b/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts
+index 20ca773202ed657ed4f2085f1287663c8eeb92a6..d7c29d8828acec9ec9c7c09a294210c807b44323 100644
+--- a/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts
++++ b/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts
+@@ -16,14 +16,9 @@ import { onboardingDraftStorage } from "@/lib/onboarding-state";
+ import { queryKeys } from "@/lib/queryKeys";
+ 
+ /**
+- * Opens the onboarding wizard once for a company with no agent, from whichever
+- * page is the company home (Dashboard, or Responsibilities when that
+- * experiment is on).
+- *
+- * A company with no agent cannot do anything — no runs, no tasks. This also
+- * closes the gap a Cloud-provisioned stack falls into: Cloud creates the
+- * company before the tenant boots, so the companyless redirect never fires and
+- * a seeded customer lands on the home page straight out of signup.
++ * Offers the first-agent wizard on the home page of a new company. An existing
++ * company can have work even when it has no agents, so leave its dashboard or
++ * Responsibilities page open and let the user launch setup manually.
+  *
+  * Opened as the dialog rather than navigated to: the wizard is mounted
+  * globally, so there is no route to race and no redirect to loop. The company
+@@ -35,9 +30,11 @@ import { queryKeys } from "@/lib/queryKeys";
+  * Shares the agents list query with the page, so it adds no request.
+  */
+ export function useAgentlessOnboardingAutoOpen() {
+-  const { selectedCompanyId } = useCompany();
++  const { selectedCompany, selectedCompanyId } = useCompany();
+   const { openOnboarding } = useDialogActions();
+   const location = useLocation();
++  const firstRunCompany = selectedCompany?.id === selectedCompanyId
++    && selectedCompany?.issueCounter === 0;
+   // `isFetching` is read alongside the data: a cached list is served while its
+   // refetch runs, and an empty one from before the first hire must not pass
+   // for the company's current state.
+@@ -47,7 +44,7 @@ export function useAgentlessOnboardingAutoOpen() {
+     enabled: !!selectedCompanyId,
+   });
+ 
+-  const onboardingOptions = selectedCompanyId
++  const onboardingOptions = firstRunCompany && selectedCompanyId
+     ? dashboardOnboardingOptions(selectedCompanyId, agents, onboardingDraftStorage.read())
+     : null;
+   const onboardingInitialStep = onboardingOptions?.initialStep;
+@@ -62,7 +59,7 @@ export function useAgentlessOnboardingAutoOpen() {
+   // same lifetime as `claimOnboardingOffer` so remounts never falsely report
+   // `willAutoOpen: true` after the offer was already claimed.
+   useEffect(() => {
+-    if (!selectedCompanyId || agents === undefined || agentsRefreshing) return;
++    if (!firstRunCompany || !selectedCompanyId || agents === undefined || agentsRefreshing) return;
+     const alreadyOffered = hasClaimedOnboardingOffer(selectedCompanyId);
+     const canOpen = Boolean(shouldOpenOnboarding && onboardingInitialStep);
+     const willAutoOpen = canOpen && !alreadyOffered && claimOnboardingOffer(selectedCompanyId);
+@@ -93,6 +90,7 @@ export function useAgentlessOnboardingAutoOpen() {
+       openOnboarding({ companyId: selectedCompanyId, initialStep: onboardingInitialStep });
+     }
+   }, [
++    firstRunCompany,
+     selectedCompanyId,
+     agents,
+     agentsRefreshing,
 diff --git a/ui/src/hooks/useAttentionViews.ts b/ui/src/hooks/useAttentionViews.ts
 index a4a378f07d9523fdd4582566dfbce9e15eef9cd2..3b6d5a24d9d225561c3531ef1ebe66aa6e194b68 100644
 --- a/ui/src/hooks/useAttentionViews.ts
