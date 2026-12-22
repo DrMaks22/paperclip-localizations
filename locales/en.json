@@ -1917,7 +1917,12 @@
       "movedRoutineToUnfiled": "Moved \"{{title}}\" to Unfiled.",
       "undo": "Undo",
       "itemLabelPluralCapitalized": "Routines",
-      "folderFallback": "folder"
+      "folderFallback": "folder",
+      "origin": {
+        "manual": "Custom",
+        "built_in_agent_bundle": "Built-in"
+      },
+      "noRoutinesMatchSearch": "No routines match your search."
     },
     "routineDetail": {
       "selectCompanyToCreateSecrets": "Select an organization to create secrets",
@@ -2191,7 +2196,8 @@
         "secret": "Secret",
         "unknownVault": "Unknown vault",
         "userSecret": "User secret",
-        "vault": "Vault"
+        "vault": "Vault",
+        "unavailableVaultOption": "{{label}} — unavailable"
       },
       "coverage": {
         "compactMissing_one": "{{count}} missing",
@@ -2660,7 +2666,9 @@
         "matches_other": "{{count}} matches",
         "noMatch": "No secrets match your search.",
         "notJustFolder": "· searching everywhere, not just {{folder}}",
-        "title": "Search results"
+        "title": "Search results",
+        "matchesAcrossFolders_one": "{{count}} match across all folders",
+        "matchesAcrossFolders_other": "{{count}} matches across all folders"
       },
       "setValue": {
         "descriptionPrefix": "This value is yours only. It is used when you are the user responsible for a run that needs",
@@ -5030,7 +5038,8 @@
     "entity_instance": "instance",
     "entity_responsibility": "responsibility",
     "entity_responsibility_area": "responsibility area",
-    "entity_responsibility_dashboard_version": "responsibility dashboard version"
+    "entity_responsibility_dashboard_version": "responsibility dashboard version",
+    "entity_user_preference": "user preference"
   },
   "localizationRoutines": {
     "routine": "Routine",
@@ -11843,7 +11852,8 @@
     "instanceMismatch": "This setting was armed in a different instance and copied here, so no tasks run automatically. Toggle it off and back on to arm execution for tasks created here.",
     "missingCutoff": "This setting is missing its activation cutoff, so no tasks run automatically. Toggle it off and back on to arm execution for tasks created here.",
     "legacy": "Legacy",
-    "legacyDescription": "These features are going to be removed."
+    "legacyDescription": "These features are going to be removed.",
+    "commandEnterToSubmitToggle": "Toggle Command/Ctrl+Enter to submit"
   },
   "localizationTools": {
     "remoteHttp0": "remote http",
@@ -16211,7 +16221,8 @@
     "schema_created": "schema created",
     "tool_connection_content_deletion_started": "tool connection content deletion started",
     "tool_connection_dedicated_account_shared": "tool connection dedicated account shared",
-    "tool_connection_installs_updated": "tool connection installs updated"
+    "tool_connection_installs_updated": "tool connection installs updated",
+    "permission_grant_removed": "permission grant removed"
   },
   "localizationMembership": {
     "join": "Join",
@@ -23202,7 +23213,8 @@
     "unread": "Unread",
     "updated": "Updated",
     "viewRuns": "View all runs",
-    "views": "Views"
+    "views": "Views",
+    "archivedTasksHint": "Tasks archived for you"
   },
   "oct26Transcript": {
     "agentUnavailable": "The assigned agent is unavailable.",
@@ -24122,7 +24134,7 @@
       "secret102": "Vaults",
       "secret105": "Search all secrets",
       "secret115": "No secrets yet",
-      "secret116": "Add an API key or token once, then choose which agents can use it.",
+      "secret116": "Add an API key or token once,\nthen choose which agents can use it.",
       "secret121": "None of the secrets your team added match.",
       "secret122": "Your team hasn't added a secret yet.",
       "secret134": "· Saved by your connections and sign-ins, and kept up to date for you",
@@ -25954,7 +25966,8 @@
     "loadingFolder": "Loading folder…",
     "fileBytes": "{{count}}b",
     "noSkillRepositoriesNamed": "No repositories added yet. Import your skills to make them available in {{company}}.",
-    "noSkillRepositories": "No repositories added yet. Import your skills to make them available in this company."
+    "noSkillRepositories": "No repositories added yet. Import your skills to make them available in this company.",
+    "googleWorkspaceConnectorToggle": "Toggle Paperclip Google Workspace connector experimental setting"
   },
   "nov02Root": {
     "copyb8ed5279e8": "Sending…",

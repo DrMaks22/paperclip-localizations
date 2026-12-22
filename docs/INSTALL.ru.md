@@ -1,8 +1,8 @@
 # Установка
 
-> **Кандидат stable с исправлением мастера настройки.** Инструкции ниже рассчитаны на публикацию тега `v2026.12.22.1`. Сейчас для Paperclip `v2026.1214.0` доступен [stable v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1).
+> **Кандидат stable с исправлениями русского интерфейса.** Инструкции ниже рассчитаны на публикацию тега `v2026.12.23.1`. Сейчас для Paperclip `v2026.1214.0` доступен [stable v2026.12.22.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1).
 
-> **Stable v2026.12.22.1** предназначен только для Paperclip `v2026.1214.0` на коммите `39ab339c76103f7731d7c6a9e81910985f3516a5`. Сначала проверьте точный коммит и контрольные суммы. [Проверки и ограничения](../verification/v2026.12.22.1.md).
+> **Stable v2026.12.23.1** предназначен только для Paperclip `v2026.1214.0` на коммите `39ab339c76103f7731d7c6a9e81910985f3516a5`. Сначала проверьте точный коммит и контрольные суммы. [Проверки и ограничения](../verification/v2026.12.23.1.md).
 
 [Главная](../README.md) · [English](INSTALL.en.md) · [Установка с агентом](AGENT-INSTALL.md)
 
@@ -10,10 +10,10 @@
 
 ## Получить и проверить релиз
 
-Сначала выберите [stable или beta](RELEASES.md). Клонируйте локализацию **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.22.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) для Paperclip `v2026.1214.0`. Для Paperclip `v2026.1005.0` используйте неизменяемый [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1), следуя инструкции соответствующего релиза. Для beta замените тег на `v2026.12.22.1-beta.1` и используйте её отдельный `manifest.json`:
+Сначала выберите [stable или beta](RELEASES.md). Клонируйте локализацию **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1) для Paperclip `v2026.1214.0`. Для Paperclip `v2026.1005.0` используйте неизменяемый [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1), следуя инструкции соответствующего релиза. Для beta замените тег на `v2026.12.22.1-beta.2` и используйте её отдельный `manifest.json`:
 
 ```bash
-git clone --branch v2026.12.22.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git
+git clone --branch v2026.12.23.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git
 cd paperclip-localizations
 node --version
 shasum -a 256 -c SHA256SUMS
@@ -36,7 +36,7 @@ node apply.mjs --repo /absolute/path/to/paperclip-localized --apply
 
 Установщик работает без сети, не устанавливает зависимости, не обращается к базе данных и не запускает развёртывание. После применения установите зависимости, выполните тесты и проверку типов, затем соберите приложение для развёртывания по инструкции **закреплённой ревизии Paperclip**. Для этих этапов может потребоваться сеть. Просмотрите основные экраны с выбранным языком, используя тестовые данные. Развёртывайте сборку привычным способом только после проверки.
 
-Условия изолированной сборки и результаты проверок приведены в [отчёте о проверке](../verification/v2026.12.22.1.md).
+Условия изолированной сборки и результаты проверок приведены в [отчёте о проверке](../verification/v2026.12.23.1.md).
 
 ## Выбрать русский язык
 

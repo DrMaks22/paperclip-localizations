@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "ready": true,
-  "kitVersion": "v2026.12.22.1",
+  "kitVersion": "v2026.12.23.1",
   "releaseChannel": "stable",
   "upstreamRef": "v2026.1214.0",
   "runtimeProfile": "pinned-en-ru",
   "baseCommit": "39ab339c76103f7731d7c6a9e81910985f3516a5",
   "sourceCommit": "9cf846bbf6f174d0d394c4faf08c18d77f54bd38",
   "patchFile": "paperclip-localizations.patch",
-  "patchSha256": "1acbbd12b4876aa5b2e5d111b9113cfe4854b528c02599899a613de68f32c69b",
+  "patchSha256": "6e1e93cdd4b815b58b3c1fdc24be28cf97d933a27d154ded665a44a08140e670",
   "allowedPaths": [
     "scripts/locale-changes.d.mts",
     "scripts/locale-changes.mjs",
@@ -416,6 +416,7 @@
     "ui/src/components/WorkspaceRuntimeControls.tsx",
     "ui/src/components/WorkspaceServiceControlBar.tsx",
     "ui/src/components/WorktreeBanner.tsx",
+    "ui/src/components/access/CompanySettingsNav.test.tsx",
     "ui/src/components/access/CompanySettingsNav.tsx",
     "ui/src/components/access/InvitesSection.tsx",
     "ui/src/components/access/ModeBadge.tsx",
@@ -490,6 +491,7 @@
     "ui/src/components/coordinator/CoordinatorConversationTasksPanel.tsx",
     "ui/src/components/coordinator/CoordinatorDecisionReceipt.tsx",
     "ui/src/components/coordinator/CoordinatorInteractionReceipt.tsx",
+    "ui/src/components/coordinator/CoordinatorNeedsYou.toolbar.test.tsx",
     "ui/src/components/coordinator/CoordinatorNeedsYou.tsx",
     "ui/src/components/coordinator/CoordinatorNeedsYouSidePanel.tsx",
     "ui/src/components/coordinator/CoordinatorRelativeTime.tsx",
@@ -1469,7 +1471,7 @@
       "mode": "100644"
     },
     "ui/src/components/AgentConversationSidebar.tsx": {
-      "sha256": "8807aaec1db1e91bcca15fabb9444f6bcf7408f16fe7b4d9c47599af8b8a156d",
+      "sha256": "0dda9cb57ce957390b7e7cdc39a4c1a421259cfa37fbe272cebdb93b9419c4da",
       "mode": "100644"
     },
     "ui/src/components/AgentIconPicker.tsx": {
@@ -1789,7 +1791,7 @@
       "mode": "100644"
     },
     "ui/src/components/CoordinatorSidebar.tsx": {
-      "sha256": "5096b7ba38ff1cf67db0da73b5593367308a799c535148193f1965edc2db141f",
+      "sha256": "f7d6f146f0e95b65b2604fddc0aeab53172608a28fa95921efa74db2acaaa97c",
       "mode": "100644"
     },
     "ui/src/components/CopyText.localization.test.tsx": {
@@ -1833,7 +1835,7 @@
       "mode": "100644"
     },
     "ui/src/components/DecisionHistoryPanel.tsx": {
-      "sha256": "8ee3e943c4086e38e8f609f47af0e68ece319d943b9bcacb32e775d0ee65c603",
+      "sha256": "7c84c08ba24336e15292f8678e26317e1de45e7bf9b45585ea68f102acea9264",
       "mode": "100644"
     },
     "ui/src/components/DecisionQueueRail.tsx": {
@@ -2888,8 +2890,12 @@
       "sha256": "aab19cbf3ee9516820f2c7133e4b26f3f60ef22ab42d04af636a3f3d88f601dc",
       "mode": "100644"
     },
+    "ui/src/components/access/CompanySettingsNav.test.tsx": {
+      "sha256": "2bfd79347cb536c21e6ad581bba3b69bf71d81a7a3d9fa15235f71ccbb03f13e",
+      "mode": "100644"
+    },
     "ui/src/components/access/CompanySettingsNav.tsx": {
-      "sha256": "0730117ae34c2745bf6bf87409f334b492abddcb3c26dfe37b8da9f885b43b3a",
+      "sha256": "40e3246c491b118df09b8749a7065c420e19bf3271e2c0b7e039c594438419bc",
       "mode": "100644"
     },
     "ui/src/components/access/InvitesSection.tsx": {
@@ -3184,8 +3190,12 @@
       "sha256": "850eb3a67118794fa71d5adf24bf0219cddf9a6711edea6e0b8fcc4abe8a1685",
       "mode": "100644"
     },
+    "ui/src/components/coordinator/CoordinatorNeedsYou.toolbar.test.tsx": {
+      "sha256": "0ee6480b1f10837a5184dac31d0f0c6ead94e43fd03dce738768d40977e63c16",
+      "mode": "100644"
+    },
     "ui/src/components/coordinator/CoordinatorNeedsYou.tsx": {
-      "sha256": "d1776c9a87743d7dbae144319bbe4ef8377c17cda38af7a0793efa31fd030568",
+      "sha256": "e7daa0433f03de45dec9b21a2daa4248674cd27ce21d3a353872e72682dd706e",
       "mode": "100644"
     },
     "ui/src/components/coordinator/CoordinatorNeedsYouSidePanel.tsx": {
@@ -3257,7 +3267,7 @@
       "mode": "100644"
     },
     "ui/src/components/environment-variables-editor/index.tsx": {
-      "sha256": "a05eca44d03bb265bbb2599752a85b37a19c0cb9baeb5ed6c0048b1d04d7546d",
+      "sha256": "aba3c686fadad11c6ba2cd5ccc37637696d78e7c6a1cc3828c272ed8d8d72bf0",
       "mode": "100644"
     },
     "ui/src/components/environment-variables-editor/model.ts": {
@@ -3785,7 +3795,7 @@
       "mode": "100644"
     },
     "ui/src/components/task-chat/ComposerRunSettingsPicker.tsx": {
-      "sha256": "4363627d428efb8f6c4cbab1272464831cdcb9aa73a54edbb87308543ff12046",
+      "sha256": "1d7e2b512aee6c9192a68d688cdd3df34bdbb29565176322d70c143ae61a387e",
       "mode": "100644"
     },
     "ui/src/components/task-chat/ComposerStopButton.tsx": {
@@ -4473,11 +4483,11 @@
       "mode": "100644"
     },
     "ui/src/i18n/locales/en.json": {
-      "sha256": "ab6275d3268337ebd572c3f51305d217f7e7842e76a9e347784491ffa206f45d",
+      "sha256": "3bf16213184bf678229b893ffa9f2e31b2d9494fafa578cec05eb82c12e76793",
       "mode": "100644"
     },
     "ui/src/i18n/locales/ru.json": {
-      "sha256": "cffdaf7e517472071bf5a284cf26740ecfea9200aca1356ca47b88485750e1c4",
+      "sha256": "43b3b1ab7a320a162eaa06e0799e2bd4f80e408b3c0f2ebee2d00bee1024373d",
       "mode": "100644"
     },
     "ui/src/i18n/nov02-core-display.test.ts": {
@@ -4513,7 +4523,7 @@
       "mode": "100644"
     },
     "ui/src/lib/activity-format.ts": {
-      "sha256": "a06d0272f49d2d7a944d3c8538795bba3016831b60b45bcbfc140609a994074c",
+      "sha256": "0e5924bda9689285970f5d3b4a78999e28833c9866b9cba1effa0a024ac69608",
       "mode": "100644"
     },
     "ui/src/lib/adapter-environment-check-display.test.ts": {
@@ -4669,7 +4679,7 @@
       "mode": "100644"
     },
     "ui/src/lib/coordinator-attention.ts": {
-      "sha256": "3239c6a1cfb9a45eb0f3f9ae26776329c6267f0aafd62d29bed4c8e61a94a45b",
+      "sha256": "4ba3b892016fd23a687aec42b7c153f1f68a5d659980a58256639068a6409258",
       "mode": "100644"
     },
     "ui/src/lib/credential-access-notice.test.ts": {
@@ -4901,7 +4911,7 @@
       "mode": "100644"
     },
     "ui/src/lib/routine-list-data.ts": {
-      "sha256": "75f2e7cc38913fda6500ad32906c8a8e92c6088656626b977a1692524de3c366",
+      "sha256": "a0b8b542850cb78dd9b42fa71c62e162055711fe3802a9fb184f03dc71571986",
       "mode": "100644"
     },
     "ui/src/lib/routine-list-view.ts": {
@@ -5037,7 +5047,7 @@
       "mode": "100644"
     },
     "ui/src/lib/task-views.ts": {
-      "sha256": "528fc4b76a0ca6e8e0babb8857ea3843b7e06b982a2730ccaad27ae9c99e549c",
+      "sha256": "70282368d977d5a32c251c50c24a1e05ce72d43be8059a617c726944f0f53276",
       "mode": "100644"
     },
     "ui/src/lib/timeAgo.ts": {
@@ -5149,7 +5159,7 @@
       "mode": "100644"
     },
     "ui/src/pages/AgentDetail.tsx": {
-      "sha256": "3813fa4703602c84e35b46edef7818cf38f6101c27e8eb215e228014c0dda3d6",
+      "sha256": "c89bb7e668f6957024a7911d652813f327da3fc0a138adde1e0902a0fb83abc9",
       "mode": "100644"
     },
     "ui/src/pages/AgentDetailPage.tsx": {
@@ -5305,7 +5315,7 @@
       "mode": "100644"
     },
     "ui/src/pages/InstanceExperimentalSettings.tsx": {
-      "sha256": "17f55588877e5c10b4ad61945d1550bb931c84066b5706cfcfad06775e759dbf",
+      "sha256": "7b607b3dd929c7e4623c2bdcc7d7e985cf6b2e4905dc12dff8006d4929bfdca8",
       "mode": "100644"
     },
     "ui/src/pages/InstanceGeneralSettings.tsx": {
@@ -5421,11 +5431,11 @@
       "mode": "100644"
     },
     "ui/src/pages/Routines.production.tsx": {
-      "sha256": "39920d1ec8bf436e5f966e507c872b48761a88f53c59a57267041fafa1d7073a",
+      "sha256": "309fa4122b632496ffd795f4202e0ba81de5a268eaf3aae4b72e33eef994c90b",
       "mode": "100644"
     },
     "ui/src/pages/Routines.tsx": {
-      "sha256": "5f9dee8b6138819b7e42d69edd5e2c6008a9d5886475f14c6d862628573de7a9",
+      "sha256": "fd2217e328bf92177f125b1d2e97dc76b0eabda71f0249711dfb2f5ec3ccc132",
       "mode": "100644"
     },
     "ui/src/pages/Search.tsx": {
@@ -5437,7 +5447,7 @@
       "mode": "100644"
     },
     "ui/src/pages/Secrets.tsx": {
-      "sha256": "ae0177b547f0d1071f367d90c2ee02e9f6936f2f597e1dca9c6a3f770f3ad7be",
+      "sha256": "224877e7451fd6d7726afd2bd13bc7114d2718fe42eac250e46a42ae6a5c2f2b",
       "mode": "100644"
     },
     "ui/src/pages/SkillSources.tsx": {
@@ -6057,11 +6067,11 @@
       "mode": "100644"
     },
     "ui/src/pages/audit/audit-navigation.ts": {
-      "sha256": "9dcc881b3f19a9d37e84aa6ca84cb0bc6c77dc2d62c3d70fa19725c593276b47",
+      "sha256": "3de59319f1a029cf08d568e6f4d4c56b48d62b9f1516332b5e796be4c31a4315",
       "mode": "100644"
     },
     "ui/src/pages/audit/localization.test.ts": {
-      "sha256": "4022fb1507a6f4c477c684820c003b1b867867d1b960ea9ad525cde4301d2a93",
+      "sha256": "03a008c9dc23838f97641e3c8f4fb95f95560a368cf50436effaf4fe94309d9c",
       "mode": "100644"
     },
     "ui/src/pages/org-chart/localization.test.ts": {
@@ -6273,19 +6283,19 @@
       "mode": "100644"
     }
   },
-  "resultTree": "11ac709cfcd9ff6659bfa609d3497689e44b0f5d",
-  "sourceLockSha256": "a9f782d0f9f5cd8f82a10a6efe699b674c1b19c80980ab246822224006dec383",
-  "foundationSha256": "1acbbd12b4876aa5b2e5d111b9113cfe4854b528c02599899a613de68f32c69b",
+  "resultTree": "28cc9fb16c3ea873a25520729726d7fae503b121",
+  "sourceLockSha256": "4ed2ca6a084c2876354a790e02371b878f65b0b5ed5ee465e46e734f7f92d9b5",
+  "foundationSha256": "6e1e93cdd4b815b58b3c1fdc24be28cf97d933a27d154ded665a44a08140e670",
   "locales": [
     {
       "locale": "en",
-      "strings": 27670,
-      "sha256": "ab6275d3268337ebd572c3f51305d217f7e7842e76a9e347784491ffa206f45d"
+      "strings": 27681,
+      "sha256": "3bf16213184bf678229b893ffa9f2e31b2d9494fafa578cec05eb82c12e76793"
     },
     {
       "locale": "ru",
-      "strings": 28302,
-      "sha256": "cffdaf7e517472071bf5a284cf26740ecfea9200aca1356ca47b88485750e1c4"
+      "strings": 28315,
+      "sha256": "43b3b1ab7a320a162eaa06e0799e2bd4f80e408b3c0f2ebee2d00bee1024373d"
     }
   ],
   "upstreamRepository": "https://github.com/paperclipai/paperclip",

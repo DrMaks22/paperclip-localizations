@@ -8120,7 +8120,7 @@ index ffef28a8ead1dc7dce08bc198bb620914cfaeac0..37b1f751ed2afcd89bb8259227f455f0
      />
    );
 diff --git a/ui/src/components/AgentConversationSidebar.tsx b/ui/src/components/AgentConversationSidebar.tsx
-index 0f0302209922ece14f41f150b47210ebebab647a..968c7f173c27aa3b61e53516bd18dc021cec9179 100644
+index 0f0302209922ece14f41f150b47210ebebab647a..a85f479a36f27e0c30eb1f93ea83798e0fd85402 100644
 --- a/ui/src/components/AgentConversationSidebar.tsx
 +++ b/ui/src/components/AgentConversationSidebar.tsx
 @@ -1,4 +1,8 @@
@@ -8181,7 +8181,19 @@ index 0f0302209922ece14f41f150b47210ebebab647a..968c7f173c27aa3b61e53516bd18dc02
                </Button>
              ) : null}
            </div>
-@@ -139,29 +144,29 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+@@ -126,7 +131,10 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+     );
+   }
+   const query = search.trim().toLocaleLowerCase();
+-  const matching = agents.filter(agent => `${agent.name} ${agent.title ?? ""} ${agent.role}`.toLocaleLowerCase().includes(query));
++  const roleLabel = (role: Agent["role"]) => t(`agentRoles.${role}`, { defaultValue: role });
++  const matching = agents.filter(agent =>
++    `${agent.name} ${agent.title ?? ""} ${agent.role} ${roleLabel(agent.role)}`.toLocaleLowerCase().includes(query),
++  );
+   const byId = new Map(matching.map(agent => [agent.id, agent]));
+   const pins = pinnedAgentIds.flatMap(id => {
+     const agent = byId.get(id);
+@@ -139,29 +147,29 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
      searchRef.current?.focus();
    }
    return <aside aria-labelledby={headingId} className="flex h-full min-h-0 flex-col border-r border-border bg-background">
@@ -8220,7 +8232,7 @@ index 0f0302209922ece14f41f150b47210ebebab647a..968c7f173c27aa3b61e53516bd18dc02
          <SortablePinnedList keys={visiblePinnedIds} onReorder={onReorderPins}>
          {visible.map(agent => {
            const unreadCount = unreadMessageCounts?.get(agent.id) ?? 0;
-@@ -170,7 +175,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+@@ -170,7 +178,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
            const routeRef = encodeURIComponent(agent.status === "terminated" ? agent.id : agentRouteRef(agent));
            const content = <><div className={cn("agent-contact-row relative flex min-w-0 items-center gap-3 rounded-md px-2.5 py-3 text-left transition-colors", renderAgentAction && hasUnread && "pr-12", canReorder && "pr-20", activeId === agent.id ? "bg-accent text-accent-foreground" : "group-hover/agent-pin:bg-accent/60 group-focus-within/agent-pin:bg-accent/60")}>
            <Link to={`/chats/${routeRef}`}
@@ -8229,12 +8241,12 @@ index 0f0302209922ece14f41f150b47210ebebab647a..968c7f173c27aa3b61e53516bd18dc02
              aria-current={activeId === agent.id ? "page" : undefined}
              title={`${agent.name}${agent.title ? ` · ${agent.title}` : ""}`}
              onClick={event => { if (onSelect) { event.preventDefault(); onSelect(agent); } }}
-@@ -179,10 +184,10 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+@@ -179,10 +187,10 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
            </Link>
            <span className="agent-pin-text pointer-events-none relative flex min-w-0 flex-1 flex-col gap-0.5">
              <span className="truncate text-sm font-medium">{agent.name}</span>
 -            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? "Terminated" : agent.title ?? agent.role}</span>
-+            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? t("oct5Core.s0059") : agent.title ?? agent.role}</span>
++            <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? t("oct5Core.s0059") : agent.title ?? roleLabel(agent.role)}</span>
            </span>
 -          {unreadCount > 0 ? <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground">{unreadCount}</Badge>
 -            : unreadIds.has(agent.id) && <span role="img" aria-label={`Unread messages from ${agent.name}`} className="size-2 shrink-0 rounded-full bg-primary" />}
@@ -8243,7 +8255,7 @@ index 0f0302209922ece14f41f150b47210ebebab647a..968c7f173c27aa3b61e53516bd18dc02
          </div>{renderAgentAction?.(agent)}</>;
            return <SortablePinnedRow key={agent.id} id={agent.id} label={agent.name} disabled={!canReorder} className={contactRowClassName}
              data-selected={activeId === agent.id || undefined} data-has-unread={hasUnread || undefined}
-@@ -190,20 +195,20 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+@@ -190,20 +198,20 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
          })}
          </SortablePinnedList>
        </nav> : !agents.length && (historyLoading || historyError) ? null : <div className="flex flex-col items-start gap-2 px-2 py-6">
@@ -16165,27 +16177,45 @@ index a780b2927d2ac2b965bb886c078fcad3ada78f6f..74533e72627df967f537cee3d55247cd
            <span data-agent-name className="truncate">{agent.name}</span>
            <ChevronDown className="size-4" />
 diff --git a/ui/src/components/CoordinatorSidebar.tsx b/ui/src/components/CoordinatorSidebar.tsx
-index 249f2b0458c9fea5e2f332aa2cd696a12bb42316..1b4a800bd9e9c9ada54bc79340b5cecfe854cb87 100644
+index 249f2b0458c9fea5e2f332aa2cd696a12bb42316..5a56e07541bb69fe4d72bdabaa83fe797dc0b5a0 100644
 --- a/ui/src/components/CoordinatorSidebar.tsx
 +++ b/ui/src/components/CoordinatorSidebar.tsx
 @@ -1,4 +1,7 @@
 -import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 +import { t as translateUi } from "@/i18n";
 +import { t as tNov23, useTranslation as useNov23Translation } from "@/i18n";
-+import { t, useTranslation } from "@/i18n";
++import { i18n, t, useTranslation } from "@/i18n";
 +import { useEffect, useMemo, useRef, useState, type ReactNode, useLayoutEffect } from "react";
  import { useQuery } from "@tanstack/react-query";
  import { Inbox, Boxes, CircleCheck, Compass, Folder, History, LayoutDashboard, MessageCircle, MoreHorizontal, Network, Plus, Repeat, Search, Settings, SquarePen, Unplug, type LucideIcon } from "lucide-react";
  import type { Agent, Issue, IssueSummary, Project } from "@paperclipai/shared";
-@@ -53,7 +56,7 @@ const moreDestinations = [
-   { label: "Artifacts", to: "/artifacts", icon: Boxes },
-   { label: "Agents", to: "/agents/all", icon: Network },
-   { label: "Skills", to: "/skills", icon: Boxes },
+@@ -46,16 +49,16 @@ const TASK_PIN_ID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ const taskPinKey = (companyId: string, id: string) => `task:${companyId}:${id}`;
+ 
+ const moreDestinations = [
+-  { label: "Search", to: "/search", icon: Search },
+-  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+-  { label: "Projects", to: "/projects", icon: Folder },
+-  { label: "Routines", to: "/routines", icon: Repeat },
+-  { label: "Artifacts", to: "/artifacts", icon: Boxes },
+-  { label: "Agents", to: "/agents/all", icon: Network },
+-  { label: "Skills", to: "/skills", icon: Boxes },
 -  { label: "Plugins", to: "/apps", icon: Unplug },
+-  { label: "Audit", to: "/activity", icon: History },
+-  { label: "Settings", to: "/settings", icon: Settings },
++  { get label() { return t("nav.search"); }, to: "/search", icon: Search },
++  { get label() { return t("nav.dashboard"); }, to: "/dashboard", icon: LayoutDashboard },
++  { get label() { return t("nav.projects"); }, to: "/projects", icon: Folder },
++  { get label() { return t("nav.routines"); }, to: "/routines", icon: Repeat },
++  { get label() { return t("nav.artifacts"); }, to: "/artifacts", icon: Boxes },
++  { get label() { return t("nav.agents"); }, to: "/agents/all", icon: Network },
++  { get label() { return t("nav.skills"); }, to: "/skills", icon: Boxes },
 +  { get label() { return translateUi("localizationSettings.navPlugins"); }, to: "/apps", icon: Unplug },
-   { label: "Audit", to: "/activity", icon: History },
-   { label: "Settings", to: "/settings", icon: Settings },
++  { get label() { return t("localizationActivity.audit"); }, to: "/activity", icon: History },
++  { get label() { return t("nav.settings"); }, to: "/settings", icon: Settings },
  ] as const;
+ 
+ export function buildPinnedNavigationItems(
 @@ -103,6 +106,7 @@ function RecentTaskPinRow({ task, pins }: { task: RecentTaskLink; pins: PinContr
  }
  
@@ -16221,6 +16251,15 @@ index 249f2b0458c9fea5e2f332aa2cd696a12bb42316..1b4a800bd9e9c9ada54bc79340b5cecf
    }, [experimental?.enableCases, responsibilitiesHome]);
    const [moreOpen, setMoreOpen] = useState(false);
    const [recentsOpen, setRecentsOpen] = useState(true);
+@@ -168,7 +174,7 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
+   const chatList = chats.data ?? NO_CHATS;
+   const projectList = projects ?? NO_PROJECTS;
+   const orderedPins = useMemo(() => buildPinnedNavigationItems(pinnedNavigation.pins, agentList, destinations,
+-    pinnedTasks, session.isSuccess ? projectList : undefined), [pinnedNavigation.pins, agentList, destinations, pinnedTasks, projectList, session.isSuccess]);
++    pinnedTasks, session.isSuccess ? projectList : undefined), [pinnedNavigation.pins, agentList, destinations, pinnedTasks, projectList, session.isSuccess, i18n.resolvedLanguage]);
+   // Only project IDs and activity timestamps are kept in memory. Labels and task lists
+   // always come from the authorized API, scoped to the current person/company.
+   const scope = `${companyId}:${userId}`;
 @@ -187,32 +193,32 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
      projectVisits,
      scope,
@@ -17215,7 +17254,7 @@ index f677160f9beb44f7d4e14e0fb00cd6609d4995d7..c1c97de087e52d870b07b171b14b90c7
      "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
      active
 diff --git a/ui/src/components/DecisionHistoryPanel.tsx b/ui/src/components/DecisionHistoryPanel.tsx
-index b7e0da9f610a5d2fdaf3a506694815110c4009a1..46e180c7291a0e2e3faba7245221faa521d270ee 100644
+index b7e0da9f610a5d2fdaf3a506694815110c4009a1..76b8763030b20fd9961348966b5de5cabdc6ad8b 100644
 --- a/ui/src/components/DecisionHistoryPanel.tsx
 +++ b/ui/src/components/DecisionHistoryPanel.tsx
 @@ -1,3 +1,7 @@
@@ -17234,7 +17273,7 @@ index b7e0da9f610a5d2fdaf3a506694815110c4009a1..46e180c7291a0e2e3faba7245221faa5
    const navigate = useNavigate();
    const [search, setSearch] = useState("");
    const [outcome, setOutcome] = useState("");
-@@ -59,14 +64,14 @@ export function DecisionHistoryPanel({
+@@ -59,33 +64,33 @@ export function DecisionHistoryPanel({
    const items = history.data?.pages.flatMap((page) => page.items) ?? [];
    const groups = new Map<string, typeof items>();
    for (const item of items) {
@@ -17249,11 +17288,28 @@ index b7e0da9f610a5d2fdaf3a506694815110c4009a1..46e180c7291a0e2e3faba7245221faa5
 +      <ToolbarSearch query={search} onQueryChange={setSearch} label={translateUi("nov02Root.copy1945564f8c")} placeholder={translateUi("nov02Root.copy30cc465366")} />
        <div data-canonical-toolbar="history">
 -        <InboxFilter<DecisionHistoryScope> label="Whose decision history" heading="Whose decisions" value={scope}
-+        <InboxFilter<DecisionHistoryScope> label="Whose decision history" heading={translateUi("dec07Ui.whoseDecisions")} value={scope}
++        <InboxFilter<DecisionHistoryScope> label={taskCopy("Whose decision history")} heading={translateUi("dec07Ui.whoseDecisions")} value={scope}
            options={DECISION_HISTORY_SCOPE_OPTIONS} onChange={setScope} />
-         <InboxFilter label="Filter decision outcomes" heading="Outcome" value={outcome} onChange={setOutcome}
-           options={[{ value: "", label: "All outcomes" }, ...DECISION_HISTORY_OUTCOME_OPTIONS, { value: HANDLED_FOR_ME, label: "Handled for me" }]} />
-@@ -81,7 +86,7 @@ export function DecisionHistoryPanel({
+-        <InboxFilter label="Filter decision outcomes" heading="Outcome" value={outcome} onChange={setOutcome}
+-          options={[{ value: "", label: "All outcomes" }, ...DECISION_HISTORY_OUTCOME_OPTIONS, { value: HANDLED_FOR_ME, label: "Handled for me" }]} />
+-        <InboxFilter<typeof sort> label="Sort decision history" heading="Sort by" value={sort} onChange={setSort}
+-          options={[{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }]} />
+-        <InboxFilter label="Filter decision history by agent" heading="Agents" value={agentId} onChange={setAgentId}
+-          options={[{ value: "", label: "All agents" }, ...agents.map(agent => ({ value: agent.id, label: agent.name }))]} />
+-        <InboxFilter label="Filter decision history by project" heading="Projects" value={projectId} onChange={setProjectId}
+-          options={[{ value: "", label: "All projects" }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
+-        <InboxFilter<Group> label="Group decision history" heading="Group by" value={groupBy} onChange={setGroupBy}
+-          options={[{ value: "none", label: "No grouping" }, { value: "task", label: "By task" }, { value: "agent", label: "By agent" }, { value: "project", label: "By project" }]} />
++        <InboxFilter label={t("nov02Root.copy83cd18b6ed")} heading={t("nov09Chat.outcomeField")} value={outcome} onChange={setOutcome}
++          options={[{ value: "", label: t("nov02Root.copy1d7f920d0d") }, ...DECISION_HISTORY_OUTCOME_OPTIONS, { value: HANDLED_FOR_ME, label: taskCopy("Handled for me") }]} />
++        <InboxFilter<typeof sort> label={t("nov02Root.copyba964b9027")} heading={t("localizationFilters.sortBy")} value={sort} onChange={setSort}
++          options={[{ value: "newest", label: t("nov02Root.copyffb6f5764b") }, { value: "oldest", label: t("nov02Root.copy6e2ebdab3c") }]} />
++        <InboxFilter label={t("nov02Root.copy054d244deb")} heading={t("nav.agents")} value={agentId} onChange={setAgentId}
++          options={[{ value: "", label: t("nov02Root.copy54c32d3e2c") }, ...agents.map(agent => ({ value: agent.id, label: agent.name }))]} />
++        <InboxFilter label={t("nov02Root.copyf001d03519")} heading={t("nav.projects")} value={projectId} onChange={setProjectId}
++          options={[{ value: "", label: t("nov02Root.copy4b87271b6b") }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
++        <InboxFilter<Group> label={t("nov02Root.copy8172c3c20b")} heading={t("pages.pipelines.groupBy")} value={groupBy} onChange={setGroupBy}
++          options={[{ value: "none", label: t("nov02Root.copya638b9f67f") }, { value: "task", label: t("nov02Root.copyf99a5eeffd") }, { value: "agent", label: t("nov02Root.copy0cb8a70228") }, { value: "project", label: t("nov02Root.copy9335958ece") }]} />
        </div>
      </div>
      {afterControls}
@@ -17261,7 +17317,13 @@ index b7e0da9f610a5d2fdaf3a506694815110c4009a1..46e180c7291a0e2e3faba7245221faa5
 +    {waiting ? <p role="status" className="text-sm text-muted-foreground">{t("nov02Root.copy627476df62")}</p> : null}
      {historyView.kind === "error" ? <QueryErrorState error={historyView.error} onRetry={historyView.retry} /> : null}
      {!waiting && historyView.kind !== "error" && !items.length && <EmptyState placement="upper"
-       message={scope === "mine" && !search && !outcome && !agentId && !projectId ? "No decisions handled by you or for you yet." : "No decisions match these filters."}
+-      message={scope === "mine" && !search && !outcome && !agentId && !projectId ? "No decisions handled by you or for you yet." : "No decisions match these filters."}
+-      action={scope === "mine" ? "Show everyone's decisions" : undefined}
++      message={scope === "mine" && !search && !outcome && !agentId && !projectId ? taskCopy("No decisions handled by you or for you yet.") : t("nov02Root.copyd1bb591aa4")}
++      action={scope === "mine" ? taskCopy("Show everyone's decisions") : undefined}
+       onAction={() => setScope("all")}
+       hideActionIcon
+     />}
 @@ -93,6 +98,6 @@ export function DecisionHistoryPanel({
        {label && <h3 className="text-sm font-medium text-muted-foreground">{label}</h3>}
        {entries.map(item => <Receipt key={item.id} item={item} onOpen={navigate} userLabelMap={userLabelMap} showTimestamp />)}
@@ -54291,8 +54353,56 @@ index b9fefe061aa2ea0e103a8d76e483f19a59bb7bbf..047abe413059692525c15b5298b9a33c
          </button>
        </div>
      </div>
+diff --git a/ui/src/components/access/CompanySettingsNav.test.tsx b/ui/src/components/access/CompanySettingsNav.test.tsx
+index 523e7522ba402d6a8d304da1c2f55645496878a9..1daa8a6cdee90d79e0252cd8f2f07f1e8b40e80b 100644
+--- a/ui/src/components/access/CompanySettingsNav.test.tsx
++++ b/ui/src/components/access/CompanySettingsNav.test.tsx
+@@ -1,8 +1,10 @@
+ // @vitest-environment jsdom
+ 
+ import { flushSync } from "react-dom";
++import { act } from "react";
+ import { createRoot, type Root } from "react-dom/client";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { i18n } from "@/i18n";
+ import { CompanySettingsNav, getCompanySettingsTab } from "./CompanySettingsNav";
+ 
+ const mockNavigate = vi.fn();
+@@ -103,6 +105,32 @@ describe("CompanySettingsNav", () => {
+     expect(mockNavigate).toHaveBeenCalledWith("/company/export");
+   });
+ 
++  it("updates mobile settings labels on a language change and preserves plugin names", async () => {
++    mockUsePluginSlots.mockReturnValue({
++      slots: [{ id: "billing-settings", pluginKey: "paperclip.billing", displayName: "pages.companySettings.general", routePath: "billing" }],
++    });
++    root = createRoot(container);
++    flushSync(() => root!.render(<CompanySettingsNav />));
++    const select = container.querySelector("select") as HTMLSelectElement;
++    const labels = () => Object.fromEntries(Array.from(select.options, (option) => [option.value, option.textContent]));
++    expect(labels()).toMatchObject({
++      general: "General", "instance-environments": "Environments", import: "Import",
++      "instance-experimental": "Experimental", "instance-adapters": "Adapters",
++    });
++
++    try {
++      await act(async () => { await i18n.changeLanguage("ru"); });
++      expect(labels()).toMatchObject({
++        general: "Общие", "instance-environments": "Окружения", import: "Импорт",
++        "instance-experimental": "Экспериментальные функции", "instance-adapters": "Адаптеры",
++        "plugin:paperclip.billing:billing-settings": "pages.companySettings.general",
++      });
++      expect(select.value).toBe("general");
++    } finally {
++      await act(async () => { await i18n.changeLanguage("en"); });
++    }
++  });
++
+   it("resolves plugin settings routes to the matching plugin tab without built-in prefix collisions", () => {
+     const slots = [
+       {
 diff --git a/ui/src/components/access/CompanySettingsNav.tsx b/ui/src/components/access/CompanySettingsNav.tsx
-index e9863387b926f32b88d43b9e4c563866bf3c0c77..593b1adb25e7e4ec6b8ca2b3ff8a6158374d351e 100644
+index e9863387b926f32b88d43b9e4c563866bf3c0c77..4d3132487abbf4f683f0cde9cac0c5d9f39f777d 100644
 --- a/ui/src/components/access/CompanySettingsNav.tsx
 +++ b/ui/src/components/access/CompanySettingsNav.tsx
 @@ -1,3 +1,5 @@
@@ -54301,20 +54411,45 @@ index e9863387b926f32b88d43b9e4c563866bf3c0c77..593b1adb25e7e4ec6b8ca2b3ff8a6158
  import { useMemo } from "react";
  import { PageTabBar } from "@/components/PageTabBar";
  import { Tabs } from "@/components/ui/tabs";
-@@ -37,7 +39,7 @@ const builtInSuffixItems: readonly CompanySettingsNavItem[] = [
-   { value: "export", label: "Export", href: "/company/export", hiddenKey: "company.export" },
-   { value: "import", label: "Import", href: "/company/import", hiddenKey: "company.import", hideOnCloud: true },
-   { value: "instance-experimental", label: "Experimental", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental`, hiddenKey: "instance.experimental" },
--  { value: "instance-plugins", label: "System plugins", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
-+  { value: "instance-plugins", get label() { return translateUi("dec07Ui.systemPlugins"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
-   { value: "instance-adapters", label: "Adapters", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters`, hiddenKey: "instance.adapters" },
+@@ -24,21 +26,21 @@ interface CompanySettingsNavItem {
+ }
+ 
+ const builtInPrefixItems: readonly CompanySettingsNavItem[] = [
+-  { value: "general", label: "General", href: "/company/settings" },
+-  { value: "instance-profile", label: "Profile", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile`, hiddenKey: "instance.profile" },
+-  { value: "members", label: "Members", href: "/company/settings/members", hiddenKey: "company.members" },
++  { value: "general", get label() { return translateUi("pages.companySettings.general"); }, href: "/company/settings" },
++  { value: "instance-profile", get label() { return translateUi("localizationSettings.navProfile"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/profile`, hiddenKey: "instance.profile" },
++  { value: "members", get label() { return translateUi("localizationSettings.navMembers"); }, href: "/company/settings/members", hiddenKey: "company.members" },
  ];
  
+ const builtInSuffixItems: readonly CompanySettingsNavItem[] = [
+-  { value: "secrets", label: "Secrets", href: "/company/settings/secrets", hiddenKey: "company.secrets" },
+-  { value: "instance-environments", label: "Environments", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments`, hiddenKey: "instance.environments" },
+-  { value: "connections", label: "Connections", href: "/company/settings/connections" },
+-  { value: "instance-access", label: "Access", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access`, hiddenKey: "instance.access" },
+-  { value: "export", label: "Export", href: "/company/export", hiddenKey: "company.export" },
+-  { value: "import", label: "Import", href: "/company/import", hiddenKey: "company.import", hideOnCloud: true },
+-  { value: "instance-experimental", label: "Experimental", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental`, hiddenKey: "instance.experimental" },
+-  { value: "instance-plugins", label: "System plugins", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
+-  { value: "instance-adapters", label: "Adapters", href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters`, hiddenKey: "instance.adapters" },
++  { value: "secrets", get label() { return translateUi("pages.secrets.title"); }, href: "/company/settings/secrets", hiddenKey: "company.secrets" },
++  { value: "instance-environments", get label() { return translateUi("localizationSettings.navEnvironments"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/environments`, hiddenKey: "instance.environments" },
++  { value: "connections", get label() { return translateUi("oct19Core.connections"); }, href: "/company/settings/connections" },
++  { value: "instance-access", get label() { return translateUi("localizationSettings.navAccess"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/access`, hiddenKey: "instance.access" },
++  { value: "export", get label() { return translateUi("pages.companySettings.export"); }, href: "/company/export", hiddenKey: "company.export" },
++  { value: "import", get label() { return translateUi("pages.companySettings.import"); }, href: "/company/import", hiddenKey: "company.import", hideOnCloud: true },
++  { value: "instance-experimental", get label() { return translateUi("localizationSettings.navExperimental"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/experimental`, hiddenKey: "instance.experimental" },
++  { value: "instance-plugins", get label() { return translateUi("dec07Ui.systemPlugins"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/plugins`, hiddenKey: "instance.plugins" },
++  { value: "instance-adapters", get label() { return translateUi("localizationSettings.navAdapters"); }, href: `${INSTANCE_SETTINGS_PATH_PREFIX}/adapters`, hiddenKey: "instance.adapters" },
+ ];
+ 
+ export type CompanySettingsTab =
 @@ -143,6 +145,7 @@ export function getCompanySettingsTab(
  }
  
  export function CompanySettingsNav() {
-+  const { t } = useTranslation();
++  useTranslation();
    const location = useLocation();
    const navigate = useNavigate();
    const { selectedCompanyId } = useCompany();
@@ -54323,7 +54458,7 @@ index e9863387b926f32b88d43b9e4c563866bf3c0c77..593b1adb25e7e4ec6b8ca2b3ff8a6158
      <Tabs value={activeTab} onValueChange={handleTabChange}>
        <PageTabBar
 -        items={visibleItems.map(({ value, label }) => ({ value, label }))}
-+        items={visibleItems.map(({ value, label }) => ({ value, label: t(label) }))}
++        items={visibleItems}
          value={activeTab}
          onValueChange={handleTabChange}
          align="start"
@@ -60816,8 +60951,73 @@ index d4621810e0c6ab59b504826baec4d3ef65ca3d50..bd63b78d97a8f05712da0e305ded56be
      </span>
      {interaction.resolvedAt ? <CoordinatorRelativeTime value={interaction.resolvedAt} className="shrink-0 text-xs text-muted-foreground" /> : null}
      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+diff --git a/ui/src/components/coordinator/CoordinatorNeedsYou.toolbar.test.tsx b/ui/src/components/coordinator/CoordinatorNeedsYou.toolbar.test.tsx
+index f26886054ca482ad95c853376a5cdfca32ba93da..fb46e86252a19a414c4130751ca62d91620c6722 100644
+--- a/ui/src/components/coordinator/CoordinatorNeedsYou.toolbar.test.tsx
++++ b/ui/src/components/coordinator/CoordinatorNeedsYou.toolbar.test.tsx
+@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
+ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import type { Agent, AttentionItem } from "@paperclipai/shared";
++import { i18n } from "@/i18n";
+ import { CoordinatorNeedsYou } from "./CoordinatorNeedsYou";
+ 
+ (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+@@ -46,7 +47,7 @@ vi.mock("@/api/attention", () => ({ attentionApi: {
+     return { items: [...(fixture.byView[options.view ?? ""] ?? [])], viewCounts: { mine: 0, unassigned: 0, company: 0, archived: 0, all: 0 }, receipts: [] };
+   },
+   history: async () => ({ items: [], nextCursor: null }),
+-  runHistory: async () => ({ items: [], nextCursor: null }),
++  runHistory: async () => [],
+ } }));
+ vi.mock("motion/react", () => ({
+   LayoutGroup: ({ children }: { children: ReactNode }) => children,
+@@ -113,6 +114,43 @@ const location = () => container.querySelector("[data-location]")?.textContent;
+ const listedViews = () => fixture.listCalls.map((call) => call.view);
+ 
+ describe("Needs You keeps its toolbar between visits", () => {
++  it("updates an open assignee menu when the language changes and keeps names and selection", async () => {
++    fixture.boardAccess = member("admin");
++    await visit("/decisions");
++    await vi.waitFor(() => expect(assignee().disabled).toBe(false));
++    const menuLabels = () => [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((option) => option.textContent);
++    await menuItems(assignee());
++    expect(menuLabels()).toEqual(["Assigned to you", "All assignees", "Dotta", "No owner yet", "Company alerts"]);
++
++    try {
++      await act(async () => { await i18n.changeLanguage("ru"); });
++      expect(menuLabels()).toEqual(["Назначены вам", "Все ответственные", "Dotta", "Ответственный пока не назначен", "Оповещения организации"]);
++      const selected = container.querySelector<HTMLButtonElement>('button[value="me"]');
++      expect(selected?.textContent).toBe("Назначены вам");
++      expect(location()).toBe("");
++    } finally {
++      await act(async () => { await i18n.changeLanguage("en"); });
++    }
++  });
++
++  it("updates decision history controls and empty state when the language changes", async () => {
++    fixture.boardAccess = member("admin");
++    await visit("/decisions?folder=history");
++    expect(filterButton("Whose decision history").value).toBe("mine");
++    await vi.waitFor(() => expect(container.textContent).toContain("No decisions handled by you or for you yet."));
++
++    try {
++      await act(async () => { await i18n.changeLanguage("ru"); });
++      expect(filterButton("Чью историю решений показать").value).toBe("mine");
++      expect(filterButton("Фильтр по результату решения").textContent).toBe("Все результаты");
++      expect(container.textContent).toContain("Пока нет запросов на решение, обработанных вами или за вас.");
++      expect(container.textContent).toContain("Показать историю решений всех пользователей");
++      expect(location()).toBe("?folder=history");
++    } finally {
++      await act(async () => { await i18n.changeLanguage("en"); });
++    }
++  });
++
+   it("opens Assigned to you for a board member with no kept choice, and keeps the chosen assignee, agent, project and grouping on the next visit", async () => {
+     fixture.boardAccess = member("admin");
+     const ours = card("ours", 1, { agentId: "agent-cos", project: website });
 diff --git a/ui/src/components/coordinator/CoordinatorNeedsYou.tsx b/ui/src/components/coordinator/CoordinatorNeedsYou.tsx
-index 3264fa2249c82cf26ff26bd14294f9faed470c77..a1edf7942e633baa3d8c6c41ef0b5106238e36f9 100644
+index 3264fa2249c82cf26ff26bd14294f9faed470c77..5ade1b9698275c3a7de34889576402a3a0690625 100644
 --- a/ui/src/components/coordinator/CoordinatorNeedsYou.tsx
 +++ b/ui/src/components/coordinator/CoordinatorNeedsYou.tsx
 @@ -1,6 +1,20 @@
@@ -60906,12 +61106,30 @@ index 3264fa2249c82cf26ff26bd14294f9faed470c77..a1edf7942e633baa3d8c6c41ef0b5106
    useEffect(() => {
      if (!deepLinkDecisionId || !selectedCompanyId) return;
      if (!pendingItems.some(item => item.sourceKind === "decision" && item.subject.id === deepLinkDecisionId)) {
+@@ -272,12 +280,12 @@ export function CoordinatorNeedsYou() {
+   const assigneeOptions = useMemo(() => {
+     const people = [...userLabelMap].filter(([id]) => id !== userId).sort(([, a], [, b]) => a.localeCompare(b));
+     return [
+-      { value: "me" as CoordinatorAssignee, label: "Assigned to you" },
+-      ...(mayOpenEveryone ? [{ value: "all" as CoordinatorAssignee, label: "All assignees" }, ...people.map(([id, name]) => ({ value: `user:${id}` as CoordinatorAssignee, label: name }))] : []),
+-      { value: "unassigned" as CoordinatorAssignee, label: "No owner yet" },
+-      { value: "company" as CoordinatorAssignee, label: "Company alerts" },
++      { value: "me" as CoordinatorAssignee, label: taskCopy("Assigned to you") },
++      ...(mayOpenEveryone ? [{ value: "all" as CoordinatorAssignee, label: taskCopy("All assignees") }, ...people.map(([id, name]) => ({ value: `user:${id}` as CoordinatorAssignee, label: name }))] : []),
++      { value: "unassigned" as CoordinatorAssignee, label: taskCopy("No owner yet") },
++      { value: "company" as CoordinatorAssignee, label: taskCopy("Company alerts") },
+     ];
+-  }, [userLabelMap, userId, mayOpenEveryone]);
++  }, [userLabelMap, userId, mayOpenEveryone, i18n.resolvedLanguage]);
+   const chooseAssignee = (value: CoordinatorAssignee) => {
+     const target = coordinatorAssigneeTarget(value, userId);
+     keepToolbar({ assignee: value });
 @@ -302,7 +310,7 @@ export function CoordinatorNeedsYou() {
    useEffect(() => {
      if (isMobile && reviewPanelOpen && reviewTabs.tabs.length === 0) setReviewPanelOpen(false);
    }, [isMobile, reviewPanelOpen, reviewTabs.tabs.length]);
 -  useEffect(() => { setBreadcrumbs([{ label: "Inbox" }]); }, [setBreadcrumbs]);
-+  useEffect(() => { setBreadcrumbs([{ label: translateUi("nav.inbox") }]); }, [setBreadcrumbs]);
++  useEffect(() => { setBreadcrumbs([{ label: translateUi("nav.inbox") }]); }, [setBreadcrumbs, i18n.resolvedLanguage]);
    useEffect(() => {
      setSettling([]); setReviewPanelOpen(false); resetReviewTabs({ tabs: [], activeTabId: null }); setNow(Date.now()); closePanel();
      return closePanel;
@@ -60976,7 +61194,8 @@ index 3264fa2249c82cf26ff26bd14294f9faed470c77..a1edf7942e633baa3d8c6c41ef0b5106
 +  if (historyOpen) return <section className="coordinator-needs-you w-full space-y-6" aria-label={translateUi("nov02Root.copyb211a72680")} data-coordinator-decision-history>
      <DecisionHistoryPanel companyId={selectedCompanyId} agents={agentQuery.data ?? []} userLabelMap={userLabelMap} afterControls={<>
        {folders}
-       {receipts.length > 0 && <section className="space-y-3"><h2>Updates</h2>{receipts.map(entry => <NeedsYouReceiptCard key={entry.id} receipt={entry} userLabelMap={userLabelMap} onOpen={navigate}
+-      {receipts.length > 0 && <section className="space-y-3"><h2>Updates</h2>{receipts.map(entry => <NeedsYouReceiptCard key={entry.id} receipt={entry} userLabelMap={userLabelMap} onOpen={navigate}
++      {receipts.length > 0 && <section className="space-y-3"><h2>{t("nov16.tasks.section.updates")}</h2>{receipts.map(entry => <NeedsYouReceiptCard key={entry.id} receipt={entry} userLabelMap={userLabelMap} onOpen={navigate}
            onDismiss={receiptActions.dismiss} dismissing={receiptActions.dismissingId === entry.id} />)}</section>}
 -      <h1 className="text-2xl font-medium">Decision history</h1>
 +      <h1 className="text-2xl font-medium">{translateUi("nov02Root.copyb211a72680")}</h1>
@@ -61007,23 +61226,28 @@ index 3264fa2249c82cf26ff26bd14294f9faed470c77..a1edf7942e633baa3d8c6c41ef0b5106
        <div className="design-toolbar-actions">
 -        <InboxFilter label="Filter decisions by agent" heading="Agents" value={agentFilter} onChange={chooseAgent}
 -          defaultLabel={agentFilter ? undefined : "By agents"}
-+        <InboxFilter label={translateUi("nov02Root.copy2b6bef3668")} heading="Agents" value={agentFilter} onChange={chooseAgent}
-+          defaultLabel={agentFilter ? undefined : translateUi("nov24Beta.byAgents")}
-           options={[{ value: "", label: "All agents" }, ...(agentQuery.data ?? []).map(agent => ({ value: agent.id, label: agent.name }))]} />
+-          options={[{ value: "", label: "All agents" }, ...(agentQuery.data ?? []).map(agent => ({ value: agent.id, label: agent.name }))]} />
 -        <InboxFilter label="Filter decisions by project" heading="Projects" value={projectFilter} onChange={chooseProject}
 -          defaultLabel={projectFilter ? undefined : "By projects"}
-+        <InboxFilter label={translateUi("nov02Root.copyacdc140d39")} heading="Projects" value={projectFilter} onChange={chooseProject}
-+          defaultLabel={projectFilter ? undefined : translateUi("nov24Beta.byProjects")}
-           options={[{ value: "", label: "All projects" }, ...projects.map(([value, label]) => ({ value, label }))]} />
+-          options={[{ value: "", label: "All projects" }, ...projects.map(([value, label]) => ({ value, label }))]} />
 -        {!waitingOpen && assignee && <InboxFilter label="Filter decisions by assignee" heading="Assigned to" value={assignee} onChange={chooseAssignee}
-+        {!waitingOpen && assignee && <InboxFilter label={translateUi("nov16.tasks.copy13935f0ae4")} heading="Assigned to" value={assignee} onChange={chooseAssignee}
++        <InboxFilter label={translateUi("nov02Root.copy2b6bef3668")} heading={t("nav.agents")} value={agentFilter} onChange={chooseAgent}
++          defaultLabel={agentFilter ? undefined : translateUi("nov24Beta.byAgents")}
++          options={[{ value: "", label: t("nov02Root.copy54c32d3e2c") }, ...(agentQuery.data ?? []).map(agent => ({ value: agent.id, label: agent.name }))]} />
++        <InboxFilter label={translateUi("nov02Root.copyacdc140d39")} heading={t("nav.projects")} value={projectFilter} onChange={chooseProject}
++          defaultLabel={projectFilter ? undefined : translateUi("nov24Beta.byProjects")}
++          options={[{ value: "", label: t("nov02Root.copy4b87271b6b") }, ...projects.map(([value, label]) => ({ value, label }))]} />
++        {!waitingOpen && assignee && <InboxFilter label={translateUi("nov16.tasks.copy13935f0ae4")} heading={t("localizationTools.assignedTo72")} value={assignee} onChange={chooseAssignee}
            disabled={awaitingEveryone}
            options={assignee.startsWith("user:") && !assigneeOptions.some(option => option.value === assignee)
-             ? [...assigneeOptions, { value: assignee, label: "Someone else" }] : assigneeOptions} />}
+-            ? [...assigneeOptions, { value: assignee, label: "Someone else" }] : assigneeOptions} />}
 -        <InboxFilter<NeedsYouGroup> label="Group decisions" heading="Group by" value={groupBy} onChange={next => keepToolbar({ groupBy: next })}
-+        <InboxFilter<NeedsYouGroup> label={translateUi("nov02Root.copy1538bb8573")} heading="Group by" value={groupBy} onChange={next => keepToolbar({ groupBy: next })}
-           options={[{ value: "type", label: "By type" }, { value: "task", label: "By task" }, { value: "agent", label: "By agent" },
-             { value: "project", label: "By project" }, { value: "none", label: "No grouping" }]} />
+-          options={[{ value: "type", label: "By type" }, { value: "task", label: "By task" }, { value: "agent", label: "By agent" },
+-            { value: "project", label: "By project" }, { value: "none", label: "No grouping" }]} />
++            ? [...assigneeOptions, { value: assignee, label: taskCopy("Someone else") }] : assigneeOptions} />}
++        <InboxFilter<NeedsYouGroup> label={translateUi("nov02Root.copy1538bb8573")} heading={t("pages.pipelines.groupBy")} value={groupBy} onChange={next => keepToolbar({ groupBy: next })}
++          options={[{ value: "type", label: t("nov16.tasks.copydf03ee78b5") }, { value: "task", label: t("nov02Root.copyf99a5eeffd") }, { value: "agent", label: t("nov02Root.copy0cb8a70228") },
++            { value: "project", label: t("nov02Root.copy9335958ece") }, { value: "none", label: t("nov02Root.copya638b9f67f") }]} />
          <DropdownMenu>
 -          <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-attention-view-menu>View<ChevronDown className="size-4" /></Button></DropdownMenuTrigger>
 +          <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-attention-view-menu>{tNov24("localizationSkills.view220")}<ChevronDown className="size-4" /></Button></DropdownMenuTrigger>
@@ -62854,7 +63078,7 @@ index 2a8216d1e84a67c00e9c8014da7f9e937c5acee5..f8799a4ec819ef70eececfcdd6cb8cd5
                </span>
              ),
 diff --git a/ui/src/components/environment-variables-editor/index.tsx b/ui/src/components/environment-variables-editor/index.tsx
-index ca9bf8c55f0433cb4568fc6657be5967d12ad121..5d872c9bb079379bf9c5c7c3a07e8cac781eda3f 100644
+index ca9bf8c55f0433cb4568fc6657be5967d12ad121..90aa4c37b143507188da7c07e96d364a03ece1e7 100644
 --- a/ui/src/components/environment-variables-editor/index.tsx
 +++ b/ui/src/components/environment-variables-editor/index.tsx
 @@ -1,3 +1,4 @@
@@ -62873,9 +63097,12 @@ index ca9bf8c55f0433cb4568fc6657be5967d12ad121..5d872c9bb079379bf9c5c7c3a07e8cac
  
  // Canonical entries for dirty comparison. Must mirror the emit semantics of
  // valueFromRows (trimmed names, incomplete refs dropped, last-writer-wins on
-@@ -177,6 +178,7 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
+@@ -175,8 +176,9 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
+   onDirtyChange,
+   hideDraftActions = false,
    startWithEmptyRow = false,
-   addLabel = "Add variable",
+-  addLabel = "Add variable",
++  addLabel,
  }: EnvironmentVariablesEditorProps, ref) {
 +  const { t } = useTranslation();
    const toast = useOptionalToastActions();
@@ -62955,7 +63182,14 @@ index ca9bf8c55f0433cb4568fc6657be5967d12ad121..5d872c9bb079379bf9c5c7c3a07e8cac
        )}
  
        {/* Footer bar */}
-@@ -538,16 +542,14 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
+@@ -532,22 +536,20 @@ export const EnvironmentVariablesEditor = forwardRef<EnvironmentVariablesEditorH
+           className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+         >
+           <Plus className="size-3.5" />
+-          {addLabel}
++          {addLabel ?? t("localizationSecrets.addVariable161")}
+         </button>
+ 
          {quickBind.length > 0 && !disabled ? (
            <div className="flex flex-wrap items-center gap-1.5">
              <span className="inline-flex items-center gap-1 text-(length:--text-micro) text-muted-foreground/70">
@@ -80270,7 +80504,7 @@ index 9f47e17b2bf0ffdfe29a99032d9b9833705f9146..033585824d5c516da206da433400f66e
      >
        {images.map(image => (
 diff --git a/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx b/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx
-index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..f743c44ab52b0eea95e8a91dd4ca73d048835629 100644
+index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd448cd91f 100644
 --- a/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx
 +++ b/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx
 @@ -1,3 +1,6 @@
@@ -80280,7 +80514,7 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..f743c44ab52b0eea95e8a91dd4ca73d0
  import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
  import { useQuery } from "@tanstack/react-query";
  import { ArrowLeft, Check, ChevronDown, Plus, RotateCcw, Search, X, Zap } from "lucide-react";
-@@ -52,8 +55,8 @@ const HARNESS_LABELS: Record<string, string> = {
+@@ -52,16 +55,16 @@ const HARNESS_LABELS: Record<string, string> = {
    claude_local: "Claude Code", codex_local: "Codex", opencode_local: "OpenCode",
    pi_local: "Pi", kimi_local: "Kimi Code", gemini_local: "Gemini CLI",
    cursor: "Cursor", cursor_cloud: "Cursor Cloud", grok_local: "Grok CLI",
@@ -80291,7 +80525,8 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..f743c44ab52b0eea95e8a91dd4ca73d0
    hermes_gateway: "Hermes Gateway",
  };
  
-@@ -61,7 +64,7 @@ const NO_ASSIGNEE_OPTION: InlineEntityOption = { id: "", label: "No assignee", s
+-const NO_ASSIGNEE_OPTION: InlineEntityOption = { id: "", label: "No assignee", searchText: "Unassigned" };
++const NO_ASSIGNEE_OPTION: InlineEntityOption = { id: "", get label() { return t("localizationIssueLists.noAssignee"); }, searchText: "Unassigned" };
  const RECENT_ASSIGNEE_LIMIT = 5;
  
  function harnessLabel(agent: Agent | undefined): string {
@@ -99722,10 +99957,10 @@ index 188ee2b117de953fa9177193d3b243db268f1751..324a905a2ff7d1a22754cf2fd72df08a
 -
 -export type SupportedLocale = keyof typeof localeMessages;
 diff --git a/ui/src/i18n/locales/en.json b/ui/src/i18n/locales/en.json
-index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df766034b8 100644
+index de0aba03a22585522d8a09e60bf575c50c7a41c6..3d751edf9693465f6303bdeed37ccf6be8f08c5a 100644
 --- a/ui/src/i18n/locales/en.json
 +++ b/ui/src/i18n/locales/en.json
-@@ -1,9 +1,28836 @@
+@@ -1,9 +1,28849 @@
  {
 +  "stable916Tasks": {
 +    "stopUnverified": "The stop was requested, but stopping could not be verified. Refresh and try Stop again if work is still running.",
@@ -101645,7 +101880,12 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +      "movedRoutineToUnfiled": "Moved \"{{title}}\" to Unfiled.",
 +      "undo": "Undo",
 +      "itemLabelPluralCapitalized": "Routines",
-+      "folderFallback": "folder"
++      "folderFallback": "folder",
++      "origin": {
++        "manual": "Custom",
++        "built_in_agent_bundle": "Built-in"
++      },
++      "noRoutinesMatchSearch": "No routines match your search."
 +    },
 +    "routineDetail": {
 +      "selectCompanyToCreateSecrets": "Select an organization to create secrets",
@@ -101919,7 +102159,8 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +        "secret": "Secret",
 +        "unknownVault": "Unknown vault",
 +        "userSecret": "User secret",
-+        "vault": "Vault"
++        "vault": "Vault",
++        "unavailableVaultOption": "{{label}} — unavailable"
 +      },
 +      "coverage": {
 +        "compactMissing_one": "{{count}} missing",
@@ -102388,7 +102629,9 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +        "matches_other": "{{count}} matches",
 +        "noMatch": "No secrets match your search.",
 +        "notJustFolder": "· searching everywhere, not just {{folder}}",
-+        "title": "Search results"
++        "title": "Search results",
++        "matchesAcrossFolders_one": "{{count}} match across all folders",
++        "matchesAcrossFolders_other": "{{count}} matches across all folders"
 +      },
 +      "setValue": {
 +        "descriptionPrefix": "This value is yours only. It is used when you are the user responsible for a run that needs",
@@ -104758,7 +105001,8 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +    "entity_instance": "instance",
 +    "entity_responsibility": "responsibility",
 +    "entity_responsibility_area": "responsibility area",
-+    "entity_responsibility_dashboard_version": "responsibility dashboard version"
++    "entity_responsibility_dashboard_version": "responsibility dashboard version",
++    "entity_user_preference": "user preference"
 +  },
 +  "localizationRoutines": {
 +    "routine": "Routine",
@@ -111571,7 +111815,8 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +    "instanceMismatch": "This setting was armed in a different instance and copied here, so no tasks run automatically. Toggle it off and back on to arm execution for tasks created here.",
 +    "missingCutoff": "This setting is missing its activation cutoff, so no tasks run automatically. Toggle it off and back on to arm execution for tasks created here.",
 +    "legacy": "Legacy",
-+    "legacyDescription": "These features are going to be removed."
++    "legacyDescription": "These features are going to be removed.",
++    "commandEnterToSubmitToggle": "Toggle Command/Ctrl+Enter to submit"
 +  },
 +  "localizationTools": {
 +    "remoteHttp0": "remote http",
@@ -115939,7 +116184,8 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +    "schema_created": "schema created",
 +    "tool_connection_content_deletion_started": "tool connection content deletion started",
 +    "tool_connection_dedicated_account_shared": "tool connection dedicated account shared",
-+    "tool_connection_installs_updated": "tool connection installs updated"
++    "tool_connection_installs_updated": "tool connection installs updated",
++    "permission_grant_removed": "permission grant removed"
 +  },
 +  "localizationMembership": {
 +    "join": "Join",
@@ -122930,7 +123176,8 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +    "unread": "Unread",
 +    "updated": "Updated",
 +    "viewRuns": "View all runs",
-+    "views": "Views"
++    "views": "Views",
++    "archivedTasksHint": "Tasks archived for you"
 +  },
 +  "oct26Transcript": {
 +    "agentUnavailable": "The assigned agent is unavailable.",
@@ -123850,7 +124097,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +      "secret102": "Vaults",
 +      "secret105": "Search all secrets",
 +      "secret115": "No secrets yet",
-+      "secret116": "Add an API key or token once, then choose which agents can use it.",
++      "secret116": "Add an API key or token once,\nthen choose which agents can use it.",
 +      "secret121": "None of the secrets your team added match.",
 +      "secret122": "Your team hasn't added a secret yet.",
 +      "secret134": "· Saved by your connections and sign-ins, and kept up to date for you",
@@ -125682,7 +125929,8 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
 +    "loadingFolder": "Loading folder…",
 +    "fileBytes": "{{count}}b",
 +    "noSkillRepositoriesNamed": "No repositories added yet. Import your skills to make them available in {{company}}.",
-+    "noSkillRepositories": "No repositories added yet. Import your skills to make them available in this company."
++    "noSkillRepositories": "No repositories added yet. Import your skills to make them available in this company.",
++    "googleWorkspaceConnectorToggle": "Toggle Paperclip Google Workspace connector experimental setting"
 +  },
 +  "nov02Root": {
 +    "copyb8ed5279e8": "Sending…",
@@ -128563,10 +128811,10 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..b83afc38510903a6a7b39be38c4858df
    }
  }
 diff --git a/ui/src/i18n/locales/ru.json b/ui/src/i18n/locales/ru.json
-index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501a7a1bc80 100644
+index f9c6e1f0793e12b8c350d3db1757e53787e96290..81cd9df2329061a6ad8dccf8b714fd633e2249a6 100644
 --- a/ui/src/i18n/locales/ru.json
 +++ b/ui/src/i18n/locales/ru.json
-@@ -1,9 +1,29468 @@
+@@ -1,9 +1,29483 @@
  {
 +  "stable916Tasks": {
 +    "stopUnverified": "Запрос на остановку отправлен, но подтвердить остановку не удалось. Обновите страницу и повторите остановку, если работа продолжается.",
@@ -130490,14 +130738,19 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +      "folder": "Папка",
 +      "noActiveRoutines": "Активных регламентов нет. Создайте первый регулярный процесс.",
 +      "noRoutinesMatchView": "В выбранном представлении нет регламентов.",
-+      "folderEmpty": "Эта папка пуста.",
++      "folderEmpty": "Папка пуста.",
 +      "newRoutineInFolder": "Создать регламент в этой папке",
 +      "routineMoved": "Регламент перемещён",
 +      "movedRoutineToFolder": "Регламент «{{title}}» перемещён в папку «{{folder}}».",
 +      "movedRoutineToUnfiled": "Регламент «{{title}}» перемещён в раздел «Без папки».",
 +      "undo": "Отменить",
 +      "itemLabelPluralCapitalized": "Регламенты",
-+      "folderFallback": "неизвестная папка"
++      "folderFallback": "неизвестная папка",
++      "origin": {
++        "manual": "Пользовательский",
++        "built_in_agent_bundle": "Встроенный"
++      },
++      "noRoutinesMatchSearch": "По вашему запросу регламенты не найдены."
 +    },
 +    "routineDetail": {
 +      "selectCompanyToCreateSecrets": "Выберите организацию, чтобы создать секреты",
@@ -130771,7 +131024,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +        "secret": "Секрет",
 +        "unknownVault": "Неизвестное хранилище",
 +        "userSecret": "Пользовательский секрет",
-+        "vault": "Хранилище секретов"
++        "vault": "Хранилище секретов",
++        "unavailableVaultOption": "{{label}} — недоступно"
 +      },
 +      "coverage": {
 +        "compactMissing_one": "{{count}} без значения",
@@ -131240,7 +131494,11 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +        "matches_other": "{{count}} совпадения",
 +        "noMatch": "По вашему запросу секретов не найдено.",
 +        "notJustFolder": "· поиск выполняется везде, а не только в папке {{folder}}",
-+        "title": "Результаты поиска"
++        "title": "Результаты поиска",
++        "matchesAcrossFolders_one": "{{count}} совпадение во всех папках",
++        "matchesAcrossFolders_few": "{{count}} совпадения во всех папках",
++        "matchesAcrossFolders_many": "{{count}} совпадений во всех папках",
++        "matchesAcrossFolders_other": "{{count}} совпадения во всех папках"
 +      },
 +      "setValue": {
 +        "descriptionPrefix": "Это значение принадлежит только вам и используется, когда вы отвечаете за запуск, которому нужен секрет",
@@ -133622,7 +133880,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "entity_instance": "экземпляр",
 +    "entity_responsibility": "зона ответственности",
 +    "entity_responsibility_area": "направление",
-+    "entity_responsibility_dashboard_version": "версия панели зон ответственности"
++    "entity_responsibility_dashboard_version": "версия панели зон ответственности",
++    "entity_user_preference": "настройка пользователя"
 +  },
 +  "localizationRoutines": {
 +    "routine": "Регламент",
@@ -133942,7 +134201,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "reset": "Сбросить",
 +    "companyWide": "Во всей компании",
 +    "companyWideHelp": "Любая активность в компании служит основанием для запуска.",
-+    "selectCompanyLegacy": "Выберите компанию, чтобы просмотреть регламенты.",
++    "selectCompanyLegacy": "Выберите организацию, чтобы просмотреть регламенты.",
 +    "noRunsYet": "Запусков пока нет"
 +  },
 +  "localizationIssueLists": {
@@ -140605,7 +140864,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "instanceMismatch": "Настройка была включена в другом экземпляре и скопирована сюда, поэтому задачи не запускаются автоматически. Выключите и снова включите её, чтобы разрешить выполнение задач, созданных здесь.",
 +    "missingCutoff": "Для настройки не задан момент включения, поэтому задачи не запускаются автоматически. Выключите и снова включите её, чтобы разрешить выполнение задач, созданных здесь.",
 +    "legacy": "Устаревшие функции",
-+    "legacyDescription": "Эти функции планируется удалить."
++    "legacyDescription": "Эти функции планируется удалить.",
++    "commandEnterToSubmitToggle": "Включить или выключить отправку по Command/Ctrl+Enter"
 +  },
 +  "localizationTools": {
 +    "remoteHttp0": "удалённый HTTP",
@@ -140662,7 +140922,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "seeExactlyWhichToolsAnAgentCanUseRightNowAndW66": "Посмотрите, какие инструменты доступны агенту сейчас и какой профиль разрешает каждый из них.",
 +    "noArchivedProfiles69": "Архивированных профилей нет.",
 +    "allows71": "Разрешает",
-+    "assignedTo72": "Назначен",
++    "assignedTo72": "Кому назначено",
 +    "profileActions77": "Действия с профилем",
 +    "duplicate79": "Создать копию",
 +    "createYourFirstAccessProfile83": "Создайте первый профиль доступа",
@@ -145051,7 +145311,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "schema_created": "создана схема",
 +    "tool_connection_content_deletion_started": "начато удаление сохранённых данных подключения",
 +    "tool_connection_dedicated_account_shared": "агентам предоставлен доступ к выделенному аккаунту",
-+    "tool_connection_installs_updated": "обновлён список установок подключения"
++    "tool_connection_installs_updated": "обновлён список установок подключения",
++    "permission_grant_removed": "отзыв разрешения"
 +  },
 +  "localizationMembership": {
 +    "join": "Показать",
@@ -152204,7 +152465,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "unread": "Непрочитанные",
 +    "updated": "Дата изменения",
 +    "viewRuns": "Все запуски",
-+    "views": "Представления"
++    "views": "Представления",
++    "archivedTasksHint": "Задачи в вашем архиве"
 +  },
 +  "oct26Transcript": {
 +    "agentUnavailable": "Назначенный агент недоступен.",
@@ -153124,7 +153386,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +      "secret102": "Хранилища",
 +      "secret105": "Поиск по всем секретам",
 +      "secret115": "Секретов пока нет",
-+      "secret116": "Добавьте API-ключ или токен и выберите агентов, которые смогут его использовать.",
++      "secret116": "Добавьте API-ключ или токен один раз,\nзатем выберите агентов, которые смогут его использовать.",
 +      "secret121": "Среди секретов команды совпадений нет.",
 +      "secret122": "Команда ещё не добавила секреты.",
 +      "secret134": "· Сохранены при подключении приложений и входе в аккаунты; обновляются автоматически",
@@ -153695,10 +153957,10 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +      "copy4ca41db028": "Взять себе",
 +      "copy60a627df40": "Уведомления о результатах",
 +      "copy81892b9e9b": "Скрыть уведомление",
-+      "copy2649099a5f": "Чью историю запросов показать",
++      "copy2649099a5f": "Чью историю решений показать",
 +      "copybbfd5109ca": "Запросы, обработанные за меня",
-+      "copy247cfeab57": "Пока нет запросов, обработанных вами или за вас.",
-+      "copybba8eac9ce": "Показать историю всех пользователей",
++      "copy247cfeab57": "Пока нет запросов на решение, обработанных вами или за вас.",
++      "copybba8eac9ce": "Показать историю решений всех пользователей",
 +      "copyac9b33a4f9": "После создания предложения связанная задача изменилась. Варианты, требующие её прежнего состояния, недоступны.",
 +      "copyb8caa53113": "Отправить выбранный вариант",
 +      "copyb03992e35c": "Восстановление с проверкой исходного контроллера",
@@ -154998,7 +155260,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "loadingFolder": "Загрузка папки…",
 +    "fileBytes": "{{count}} Б",
 +    "noSkillRepositoriesNamed": "Репозитории пока не добавлены. Импортируйте навыки, чтобы ими можно было пользоваться в компании {{company}}.",
-+    "noSkillRepositories": "Репозитории пока не добавлены. Импортируйте навыки, чтобы ими можно было пользоваться в этой компании."
++    "noSkillRepositories": "Репозитории пока не добавлены. Импортируйте навыки, чтобы ими можно было пользоваться в этой компании.",
++    "googleWorkspaceConnectorToggle": "Включить или выключить коннектор Google Workspace (Paperclip)"
 +  },
 +  "nov02Root": {
 +    "copyb8ed5279e8": "Отправляем…",
@@ -155112,7 +155375,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "copy0cb8a70228": "По агенту",
 +    "copy9335958ece": "По проекту",
 +    "copyb57cd47b6a": "Не удалось загрузить историю решений.",
-+    "copyd1bb591aa4": "Нет решений, подходящих под эти фильтры.",
++    "copyd1bb591aa4": "Нет решений по выбранным фильтрам.",
 +    "copy10e74bc684": "Загрузить больше решений",
 +    "copy2b6bef3668": "Фильтр решений по агенту",
 +    "copyacdc140d39": "Фильтр решений по проекту",
@@ -155478,9 +155741,9 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "ui696": "Нет, спасибо",
 +    "ui697": "Создать сценарий",
 +    "ui727": "Варианты через запятую: high, medium, low",
-+    "ui737": "Сортировать сценарии",
-+    "ui760": "Группировать сценарии",
-+    "ui770": "Столбцы сценариев",
++    "ui737": "Сортировать регламенты",
++    "ui760": "Группировать регламенты",
++    "ui770": "Столбцы регламентов",
 +    "ui773": "Сбросить столбцы",
 +    "ui1250": "Ожидаем провайдера",
 +    "ui2370": "Отправить еженедельную сводку",
@@ -155510,9 +155773,9 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "ui2471": "Пока не назначен",
 +    "ui2477": "Запрашивает",
 +    "ui2482": "Правила запуска",
-+    "ui2487": "Задачи, созданные этим сценарием",
++    "ui2487": "Задачи, созданные этим регламентом",
 +    "ui2491": "объединён с ещё выполняющейся задачей.",
-+    "ui2493": "Другие действия со сценарием",
++    "ui2493": "Другие действия с регламентом",
 +    "ui2497": "Восстановить сценарий",
 +    "ui2498": "Архивировать сценарий",
 +    "ui2509": "Проверить вебхук",
@@ -155616,8 +155879,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "dynamic1115": "Значение по умолчанию для {{v0}}",
 +    "dynamic1116": "Переменная {{v0}} обязательна",
 +    "dynamic1119": "Варианты для {{v0}}",
-+    "dynamic1133": "Фильтры процедур ({{v0}})",
-+    "dynamic1134": "Фильтры процедур",
++    "dynamic1133": "Фильтры регламентов ({{v0}})",
++    "dynamic1134": "Фильтры регламентов",
 +    "dynamic3010": "расписание",
 +    "dynamic3011": "зону ответственности",
 +    "dynamic3013": "Не удалось сохранить: {{v0}}. Откройте редактирование и повторите попытку.",
@@ -155633,8 +155896,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "dynamic3056": "Изменить: {{v0}}",
 +    "dynamic3062": "Инструкции скопированы",
 +    "dynamic3063": "Скопировать инструкции",
-+    "dynamic3067": "Приостановить процедуру",
-+    "dynamic3068": "Включить процедуру",
++    "dynamic3067": "Приостановить регламент",
++    "dynamic3068": "Включить регламент",
 +    "dynamic3076": "Через проект «{{v0}}»",
 +    "dynamic3077": "Обычно: {{v0}}",
 +    "dynamic3081": "Задач пока нет. Первая запустится {{v0}}.",
@@ -157147,7 +157410,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..a80e1ceefef43f115976ff7f00e10501
 +    "blockedWork": "Заблокированная работа",
 +    "alsoFailed": "Ещё один неудачный запуск",
 +    "approvalAnswered": "Запрос на согласование, по которому принимается решение",
-+    "areasControl": "Включить или выключить экспериментальную панель областей и зон ответственности",
++    "areasControl": "Включить или выключить панель направлений и зон ответственности (экспериментальная функция)",
 +    "awsControl": "Включить или выключить экспериментальный коннектор AWS",
 +    "archivedSuffix": " (в архиве)",
 +    "unavailableSuffix": " — недоступно",
@@ -159299,7 +159562,7 @@ index 0000000000000000000000000000000000000000..d4ef00ed27e7921f49aca49e1a6fb462
 +  });
 +});
 diff --git a/ui/src/lib/activity-format.ts b/ui/src/lib/activity-format.ts
-index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062e20f019f 100644
+index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..a0d08e26b566522113b8933b0a913f23893b3c06 100644
 --- a/ui/src/lib/activity-format.ts
 +++ b/ui/src/lib/activity-format.ts
 @@ -1,5 +1,7 @@
@@ -159311,7 +159574,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  import { formatReviewPolicyValue } from "./review-policy";
  
  type ActivityDetails = Record<string, unknown> | null | undefined;
-@@ -22,116 +24,1007 @@ interface ActivityFormatOptions {
+@@ -22,116 +24,1008 @@ interface ActivityFormatOptions {
    currentUserId?: string | null;
  }
  
@@ -159320,6 +159583,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
 +// These labels supplement the existing detail-aware formatters below.
 +const LOCALIZED_FALLBACK_ACTIVITY_ACTIONS = new Set<string>([
 +  "agent_api_key.created",
++  "permission.grant_removed",
 +  "ai_connection.credential_refresh_refused",
 +  "case.document_annotation_comment_reaction_added",
 +  "case.document_annotation_comment_reaction_removed",
@@ -160424,7 +160688,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    "tool_application.archived": "removed",
    "tool_connection.created": "created",
    "tool_connection.updated": "updated",
-@@ -148,93 +1041,146 @@ const ACTIVITY_ROW_VERBS: Record<string, string> = {
+@@ -148,93 +1042,147 @@ const ACTIVITY_ROW_VERBS: Record<string, string> = {
    "tool_connection.grant_delegated": "delegated credentials for",
    "tool_connection.grant_delegation_revoked": "revoked credential delegation for",
    "tool_connection.content_deletion_requested": "asked to delete stored content from",
@@ -160630,6 +160894,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
 -  approval: "an approval",
 -  tool_connection: "the connection",
 -  tool_application: "the app",
++  get user_preference() { return t("localizationActivity.entity_user_preference"); },
 +  get agent_setup_progress() { return t("localizationActivity.entity_agent_setup_progress"); },
 +  get company_skill() { return t("localizationActivity.entity_company_skill"); },
 +  get execution_workspace() { return t("localizationActivity.entity_execution_workspace"); },
@@ -160649,7 +160914,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  };
  
  function readText(value: unknown): string | null {
-@@ -250,20 +1196,20 @@ function formatToolLabel(details: ActivityDetails): string {
+@@ -250,20 +1198,20 @@ function formatToolLabel(details: ActivityDetails): string {
    const name = readText(details?.upstreamToolName)
      ?? readText(details?.tool)?.replace(/^(?:mcp|app)\.[^:]*:|^(?:mcp|app)\.[a-z0-9-]*-[0-9a-f]{8}\./, "").replace(/-[0-9a-f]{16}$/, "");
    const title = readText(details?.toolTitle);
@@ -160673,7 +160938,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    }
    return null;
  }
-@@ -274,9 +1220,9 @@ export function formatActivityOutcome(action: string, details?: Record<string, u
+@@ -274,9 +1222,9 @@ export function formatActivityOutcome(action: string, details?: Record<string, u
   * Mirrors `StalledReviewDecisionAction` in shared.
   */
  const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
@@ -160686,7 +160951,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  };
  
  /**
-@@ -287,17 +1233,17 @@ const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
+@@ -287,17 +1235,17 @@ const STALLED_REVIEW_DECISION_LABELS: Record<string, string> = {
   * is also the fallback for an event that carries no kind.
   */
  const INTERACTION_ACCEPTED_LABELS: Record<string, string> = {
@@ -160712,7 +160977,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  };
  
  /**
-@@ -312,7 +1258,7 @@ function formatInteractionOutcomeLabel(action: string, details: ActivityDetails)
+@@ -312,7 +1260,7 @@ function formatInteractionOutcomeLabel(action: string, details: ActivityDetails)
        : null;
    if (!table) return null;
    const kind = typeof details?.interactionKind === "string" ? details.interactionKind : null;
@@ -160721,7 +160986,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  }
  
  function asRecord(value: unknown): Record<string, unknown> | null {
-@@ -321,8 +1267,13 @@ function asRecord(value: unknown): Record<string, unknown> | null {
+@@ -321,8 +1269,13 @@ function asRecord(value: unknown): Record<string, unknown> | null {
  }
  
  function humanizeValue(value: unknown): string {
@@ -160737,7 +161002,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  }
  
  function isActivityParticipant(value: unknown): value is ActivityParticipant {
-@@ -348,17 +1299,18 @@ function readIssueReferences(details: ActivityDetails, key: string): ActivityIss
+@@ -348,17 +1301,18 @@ function readIssueReferences(details: ActivityDetails, key: string): ActivityIss
  }
  
  function formatUserLabel(userId: string | null | undefined, options: ActivityFormatOptions = {}): string {
@@ -160761,7 +161026,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    }
    return formatUserLabel(participant.userId, options);
  }
-@@ -367,17 +1319,7 @@ function formatIssueReferenceLabel(reference: ActivityIssueReference): string {
+@@ -367,17 +1321,7 @@ function formatIssueReferenceLabel(reference: ActivityIssueReference): string {
    if (reference.identifier) return reference.identifier;
    if (reference.title) return reference.title;
    if (reference.id) return reference.id.slice(0, 8);
@@ -160780,7 +161045,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  }
  
  function readNumber(value: unknown): number | null {
-@@ -398,13 +1340,13 @@ function formatAcceptedPlanDecompositionDetail(details: ActivityDetails): string
+@@ -398,13 +1342,13 @@ function formatAcceptedPlanDecompositionDetail(details: ActivityDetails): string
    const newlyCreated = readStringArrayLength(details.newlyCreatedChildIssueIds);
    const reused = Math.max(0, totalChildren - newlyCreated);
    const parts: string[] = [];
@@ -160800,7 +161065,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    return summary;
  }
  
-@@ -415,14 +1357,14 @@ function formatIssueUpdatedVerb(details: ActivityDetails): string | null {
+@@ -415,14 +1359,14 @@ function formatIssueUpdatedVerb(details: ActivityDetails): string | null {
      const from = previous.status;
      const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
      return from
@@ -160819,7 +161084,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    }
    return null;
  }
-@@ -432,7 +1374,7 @@ function formatAssigneeName(details: ActivityDetails, options: ActivityFormatOpt
+@@ -432,7 +1376,7 @@ function formatAssigneeName(details: ActivityDetails, options: ActivityFormatOpt
    const agentId = details.assigneeAgentId;
    const userId = details.assigneeUserId;
    if (typeof agentId === "string" && agentId) {
@@ -160828,7 +161093,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    }
    if (typeof userId === "string" && userId) {
      return formatUserLabel(userId, options);
-@@ -450,29 +1392,29 @@ function formatIssueUpdatedAction(details: ActivityDetails, options: ActivityFor
+@@ -450,29 +1394,29 @@ function formatIssueUpdatedAction(details: ActivityDetails, options: ActivityFor
      const to = humanizeValue(details.status === "in_review" && details.externalConversationState === "waiting" ? "idle" : details.status);
      parts.push(
        from
@@ -160866,7 +161131,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  
    return parts.length > 0 ? parts.join(", ") : null;
  }
-@@ -485,38 +1427,27 @@ function formatStructuredIssueChange(input: {
+@@ -485,38 +1429,27 @@ function formatStructuredIssueChange(input: {
  }): string | null {
    const details = input.details;
    if (!details) return null;
@@ -160924,7 +161189,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  }
  
  export function formatActivityVerb(
-@@ -527,15 +1458,15 @@ export function formatActivityVerb(
+@@ -527,15 +1460,15 @@ export function formatActivityVerb(
    if (action.startsWith("tool_gateway.")) {
      const tool = formatToolLabel(details);
      const isTest = details?.source === "test";
@@ -160949,7 +161214,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    }
  
    if (action === "issue.updated") {
-@@ -545,12 +1476,12 @@ export function formatActivityVerb(
+@@ -545,12 +1478,12 @@ export function formatActivityVerb(
  
    if (action === "issue.stalled_review_decided") {
      const decision = typeof details?.action === "string" ? details.action : null;
@@ -160965,7 +161230,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  
    const structuredChange = formatStructuredIssueChange({
      action,
-@@ -560,7 +1491,7 @@ export function formatActivityVerb(
+@@ -560,7 +1493,7 @@ export function formatActivityVerb(
    });
    if (structuredChange) return structuredChange;
  
@@ -160974,7 +161239,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
  }
  
  export function formatIssueActivityAction(
-@@ -588,7 +1519,7 @@ export function formatIssueActivityAction(
+@@ -588,7 +1521,7 @@ export function formatIssueActivityAction(
  
    if (action === "issue.stalled_review_decided") {
      const decision = typeof details?.action === "string" ? details.action : null;
@@ -160983,7 +161248,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
      if (label) return label;
    }
  
-@@ -599,8 +1530,8 @@ export function formatIssueActivityAction(
+@@ -599,8 +1532,8 @@ export function formatIssueActivityAction(
      const serviceName = typeof details.serviceName === "string" && details.serviceName.trim()
        ? details.serviceName.trim()
        : null;
@@ -160994,7 +161259,7 @@ index a050f8261abfb0c80a1561c5fdea41cbf5290ba7..d5525b0805860333d537e97708224062
    }
  
    if (
-@@ -613,10 +1544,10 @@ export function formatIssueActivityAction(
+@@ -613,10 +1546,10 @@ export function formatIssueActivityAction(
      ) &&
      details
    ) {
@@ -163864,7 +164129,7 @@ index b2b83b76428b2d1eb8ea9818707f342d08774a71..497edadddc479f774a305a2e8198abf7
 +  return t(match[2] === "k" ? "nov09Display.tokensThousands" : "nov09Display.tokensMillions", { value: count });
 +}
 diff --git a/ui/src/lib/coordinator-attention.ts b/ui/src/lib/coordinator-attention.ts
-index 02cbc3a9825b07d25af88fc9fabd39c576c31284..25d33306a2a137bb7b67f63440a8b88cea3f715e 100644
+index 02cbc3a9825b07d25af88fc9fabd39c576c31284..54a791ad9408283286f31cca76fe32e82aa46faf 100644
 --- a/ui/src/lib/coordinator-attention.ts
 +++ b/ui/src/lib/coordinator-attention.ts
 @@ -1,6 +1,10 @@
@@ -163909,6 +164174,40 @@ index 02cbc3a9825b07d25af88fc9fabd39c576c31284..25d33306a2a137bb7b67f63440a8b88c
    }
    return detailLine ?? item.whyNow;
  }
+@@ -77,14 +80,14 @@ export function pendingDecisionTaskIds(items: AttentionItem[]) {
+  * it is not an outcome here.
+  */
+ export const DECISION_HISTORY_OUTCOME_OPTIONS: ReadonlyArray<{ value: DecisionHistoryOutcomeFilter; label: string }> = [
+-  { value: "accepted", label: "Approved" },
+-  { value: "answered", label: "Answered" },
+-  { value: "rejected", label: "Changes requested" },
+-  { value: "decided", label: "Decided" },
+-  { value: "withdrawn", label: "Withdrawn" },
+-  { value: "expired", label: "Expired" },
+-  { value: "issue_closed", label: "Closed with task" },
+-  { value: "cancelled", label: "Cancelled" },
++  { value: "accepted", get label() { return t("status.approved"); } },
++  { value: "answered", get label() { return t("localizationIssueDetail.ui_Answered"); } },
++  { value: "rejected", get label() { return t("nov02Root.receipt.changesRequested"); } },
++  { value: "decided", get label() { return t("nov02Root.copy30ba702eee"); } },
++  { value: "withdrawn", get label() { return t("localizationIssueDetail.ui_Withdrawn"); } },
++  { value: "expired", get label() { return t("localizationAttention.ui_Expired_1gcie36"); } },
++  { value: "issue_closed", get label() { return taskCopy("Closed with task"); } },
++  { value: "cancelled", get label() { return t("status.cancelled"); } },
+ ];
+ 
+ /**
+@@ -93,8 +96,8 @@ export const DECISION_HISTORY_OUTCOME_OPTIONS: ReadonlyArray<{ value: DecisionHi
+  * different person handled for you, and the cards that were for you.
+  */
+ export const DECISION_HISTORY_SCOPE_OPTIONS: ReadonlyArray<{ value: DecisionHistoryScope; label: string }> = [
+-  { value: "mine", label: "Handled by me or for me" },
+-  { value: "all", label: "Everyone" },
++  { value: "mine", get label() { return taskCopy("Handled by me or for me"); } },
++  { value: "all", get label() { return taskCopy("Everyone"); } },
+ ];
+ export const DEFAULT_DECISION_HISTORY_SCOPE: DecisionHistoryScope = "mine";
+ 
 @@ -105,18 +108,18 @@ export const DEFAULT_DECISION_HISTORY_SCOPE: DecisionHistoryScope = "mine";
   * item review its verdict counts. Everything else keeps the server's label.
   */
@@ -168268,7 +168567,7 @@ index 0000000000000000000000000000000000000000..e577c7a21210b554fd94c375c09d6117
 +  }
 +}
 diff --git a/ui/src/lib/routine-list-data.ts b/ui/src/lib/routine-list-data.ts
-index cd5309f01ebc68001cab8afe78d7d03b0d04aec3..9cf9d0b80c9f9db3c50e5f73f68b8edc8131bbc9 100644
+index cd5309f01ebc68001cab8afe78d7d03b0d04aec3..9030a98f0092b3573168db64990d04b916115e21 100644
 --- a/ui/src/lib/routine-list-data.ts
 +++ b/ui/src/lib/routine-list-data.ts
 @@ -1,3 +1,4 @@
@@ -168289,7 +168588,7 @@ index cd5309f01ebc68001cab8afe78d7d03b0d04aec3..9cf9d0b80c9f9db3c50e5f73f68b8edc
 +    agents: [{ id: "__none", name: tNov23("localizationRoutines.noDefaultAgentLabel") }, ...agents.map(agent => ({ id: agent.id, name: agent.name }))],
 +    responsibleUsers: [{ id: "__none", name: tNov23("nov23Beta.dynamic4203") }, ...Array.from(userById, ([id, profile]) => ({ id, name: profile.label }))],
 +    statuses: [{ id: "active", name: tNov23("localizationProjects.ui_Enabled") }, { id: "paused", name: tNov23("stable916Shell.paused") }, { id: "archived", name: tNov23("status.archived") }],
-+    origins: [...new Set(["manual", "built_in_agent_bundle", ...routines.map(routine => routine.originKind ?? "manual")])].map(id => ({ id, name: id === "manual" ? tNov23("common.dateRange.custom") : id === "built_in_agent_bundle" ? "Built-in" : id.replaceAll("_", " ") })),
++    origins: [...new Set(["manual", "built_in_agent_bundle", ...routines.map(routine => routine.originKind ?? "manual")])].map(id => ({ id, name: tNov23(`pages.routines.origin.${id}`, { defaultValue: id.replaceAll("_", " ") }) })),
    };
  }
  
@@ -170215,7 +170514,7 @@ index e31ca0abf6934865fd0a301292b0861c18c0dcb5..8720a2980d1206442ea2067552e8a5b2
  
  /**
 diff --git a/ui/src/lib/task-views.ts b/ui/src/lib/task-views.ts
-index 798d49f1e5d745b13dad38fdd16cf9d2729bbb82..b727c15daa33eecafeb9ef1b1188959ab089906f 100644
+index 798d49f1e5d745b13dad38fdd16cf9d2729bbb82..1cfd0b3ac41f9231b3c8568a944284b508a1d15d 100644
 --- a/ui/src/lib/task-views.ts
 +++ b/ui/src/lib/task-views.ts
 @@ -1,3 +1,4 @@
@@ -170235,12 +170534,13 @@ index 798d49f1e5d745b13dad38fdd16cf9d2729bbb82..b727c15daa33eecafeb9ef1b1188959a
 -      { key: "blocked", label: "Blocked", surface: "inbox", inboxTab: "blocked", hint: "Blocked tasks, grouped by blocker" },
 -      { key: "recent", label: "Recent", surface: "inbox", inboxTab: "recent", hint: "Everything you touched lately" },
 -      { key: "everything", label: "Everything", surface: "inbox", inboxTab: "all", hint: "Tasks, approvals, failed runs and join requests" },
+-      { key: "archived", label: "Archived", surface: "issues", statuses: [], hint: "Tasks archived for you" },
 +      { key: "mine", get label() { return t("oct5Core.s0288"); }, surface: "inbox", inboxTab: "mine", get hint() { return t("oct5Core.s0289"); } },
 +      { key: "unread", get label() { return t("oct5Core.s0290"); }, surface: "inbox", inboxTab: "unread", get hint() { return t("oct5Core.s0291"); } },
 +      { key: "blocked", get label() { return t("oct5Core.s0292"); }, surface: "inbox", inboxTab: "blocked", get hint() { return t("oct5Core.s0293"); } },
 +      { key: "recent", get label() { return t("oct5Core.s0294"); }, surface: "inbox", inboxTab: "recent", get hint() { return t("oct5Core.s0295"); } },
 +      { key: "everything", get label() { return t("oct5Core.s0296"); }, surface: "inbox", inboxTab: "all", get hint() { return t("oct5Core.s0297"); } },
-       { key: "archived", label: "Archived", surface: "issues", statuses: [], hint: "Tasks archived for you" },
++      { key: "archived", get label() { return t("status.archived"); }, surface: "issues", statuses: [], get hint() { return t("oct26Toolbar.archivedTasksHint"); } },
      ],
    },
    {
@@ -174040,7 +174340,7 @@ index 4b9b87d2eda5d4e618067f03eb84e853fa68b001..a0cce6b0fdabbbc28bcb7c97d5c5331b
                  </div>
                </div>
 diff --git a/ui/src/pages/AgentDetail.tsx b/ui/src/pages/AgentDetail.tsx
-index 8de653c39251043ffa0d1d0907c56c2050390260..33f8c0c9ba2c0ca7e6d882d99f2ed7d652a6a270 100644
+index 8de653c39251043ffa0d1d0907c56c2050390260..d5cb787f472309d720bb7afb2f351e16a66ed836 100644
 --- a/ui/src/pages/AgentDetail.tsx
 +++ b/ui/src/pages/AgentDetail.tsx
 @@ -1,3 +1,5 @@
@@ -174339,7 +174639,7 @@ index 8de653c39251043ffa0d1d0907c56c2050390260..33f8c0c9ba2c0ca7e6d882d99f2ed7d6
                className="flex shrink-0 items-center gap-1 rounded-sm no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
              >
                {agent.adapterType === "claude_local" || agent.adapterType === "codex_local"
-@@ -926,7 +927,7 @@ export function AgentDetail() {
+@@ -926,21 +927,21 @@ export function AgentDetail() {
              disabled={previewPending}
              onClick={() => setPreviewPhase(previewPhase === "paused" ? "resuming" : "pausing")}
            >
@@ -174348,7 +174648,11 @@ index 8de653c39251043ffa0d1d0907c56c2050390260..33f8c0c9ba2c0ca7e6d882d99f2ed7d6
            </Button>
          ) : <AgentActionButtons
            agent={currentAgent}
-@@ -937,10 +938,10 @@ export function AgentDetail() {
+           companyId={resolvedCompanyId}
+-          assignLabel="New task"
++          assignLabel={t("pages.newIssueDialog.newTask")}
+           size="default"
+           assignIcon={Paperclip}
            showChat
            showStatus={false}
            workActionsInMenu
@@ -191058,7 +191362,7 @@ index c28d94ce29ae5f65679dbd5b7f1499cf262a64c8..b60e296e4fa0dae951cf402d38df1cab
                      </div>
                    ))}
 diff --git a/ui/src/pages/InstanceExperimentalSettings.tsx b/ui/src/pages/InstanceExperimentalSettings.tsx
-index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..8ddf5a93c0ffbf41d784fe123dc93312fe3faf3b 100644
+index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..cd8b95b9345e164b116830d8772f1a920e8f6da9 100644
 --- a/ui/src/pages/InstanceExperimentalSettings.tsx
 +++ b/ui/src/pages/InstanceExperimentalSettings.tsx
 @@ -1,3 +1,8 @@
@@ -191170,7 +191474,7 @@ index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..8ddf5a93c0ffbf41d784fe123dc93312
            </div>
          </div>
        </div>
-@@ -302,18 +305,14 @@ export function InstanceExperimentalSettings() {
+@@ -302,75 +305,71 @@ export function InstanceExperimentalSettings() {
  
        <section className="space-y-3" aria-labelledby="experimental-features-heading">
          <div className="space-y-1">
@@ -191194,7 +191498,10 @@ index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..8ddf5a93c0ffbf41d784fe123dc93312
            checked={enableResponsibilities}
            onCheckedChange={(checked) => toggleMutation.mutate({ enableResponsibilities: checked })}
            disabled={toggleMutation.isPending}
-@@ -323,54 +322,54 @@ export function InstanceExperimentalSettings() {
+           settingKey="enableResponsibilities"
+           managed={managedKeys.enableResponsibilities}
+-          ariaLabel="Toggle Areas & Responsibilities dashboard experimental setting"
++          ariaLabel={t("dec07Stable.areasControl")}
          />
  
          <ExperimentalToggleCard
@@ -191265,7 +191572,7 @@ index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..8ddf5a93c0ffbf41d784fe123dc93312
            checked={enableCloudTrialInference}
            onCheckedChange={(checked) =>
              toggleMutation.mutate({ enableCloudTrialInference: checked })
-@@ -378,38 +377,38 @@ export function InstanceExperimentalSettings() {
+@@ -378,139 +377,139 @@ export function InstanceExperimentalSettings() {
            disabled={toggleMutation.isPending}
            settingKey="enableCloudTrialInference"
            managed={managedKeys.enableCloudTrialInference}
@@ -191315,7 +191622,10 @@ index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..8ddf5a93c0ffbf41d784fe123dc93312
            checked={experimentalQuery.data?.enableLegacyComposerSubmit === true}
            onCheckedChange={(checked) => toggleMutation.mutate({ enableLegacyComposerSubmit: checked })}
            disabled={toggleMutation.isPending}
-@@ -419,98 +418,98 @@ export function InstanceExperimentalSettings() {
+           settingKey="enableLegacyComposerSubmit"
+           managed={managedKeys.enableLegacyComposerSubmit}
+-          ariaLabel="Toggle Command/Ctrl+Enter to submit"
++          ariaLabel={t("localizationExperimental.commandEnterToSubmitToggle")}
          />
  
          <ExperimentalToggleCard
@@ -191442,7 +191752,7 @@ index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..8ddf5a93c0ffbf41d784fe123dc93312
            checked={enableFirstTaskPlanProposal}
            onCheckedChange={(checked) =>
              toggleMutation.mutate({ enableFirstTaskPlanProposal: checked })
-@@ -518,13 +517,13 @@ export function InstanceExperimentalSettings() {
+@@ -518,74 +517,74 @@ export function InstanceExperimentalSettings() {
            disabled={toggleMutation.isPending}
            settingKey="enableFirstTaskPlanProposal"
            managed={managedKeys.enableFirstTaskPlanProposal}
@@ -191460,7 +191770,12 @@ index b796bbde09c9f3eaa4ca4daa17131f7b7669b8db..8ddf5a93c0ffbf41d784fe123dc93312
            checked={experimentalQuery.data?.enableGoogleWorkspaceConnector === true}
            onCheckedChange={(checked) => toggleMutation.mutate({ enableGoogleWorkspaceConnector: checked })}
            disabled={toggleMutation.isPending}
-@@ -536,56 +535,56 @@ export function InstanceExperimentalSettings() {
+           settingKey="enableGoogleWorkspaceConnector"
+           managed={managedKeys.enableGoogleWorkspaceConnector}
+-          ariaLabel="Toggle Paperclip Google Workspace connector experimental setting"
++          ariaLabel={t("nov09Pages.googleWorkspaceConnectorToggle")}
+         />
+ 
  
          <ExperimentalToggleCard
            title="Grok Bot"
@@ -200056,7 +200371,7 @@ index 70ddf4754674f8a2e0973e4a1d6052dea9a37102..951c374906d4bd7dda42fd5aed71a3af
            onReloadLatest={() => void reloadLatest()}
            onCreateSecret={options.createSecret}
 diff --git a/ui/src/pages/Routines.production.tsx b/ui/src/pages/Routines.production.tsx
-index fcb2e7c12756a92422f1f24f098510b0b0ffcee0..74f4f9e55bd12da5dcf87a84f9a23b9225690da0 100644
+index fcb2e7c12756a92422f1f24f098510b0b0ffcee0..1c04f465d7e29aaaa15460722ae50ad3d24e0032 100644
 --- a/ui/src/pages/Routines.production.tsx
 +++ b/ui/src/pages/Routines.production.tsx
 @@ -1,3 +1,6 @@
@@ -200239,7 +200554,15 @@ index fcb2e7c12756a92422f1f24f098510b0b0ffcee0..74f4f9e55bd12da5dcf87a84f9a23b92
          body: describeError(mutationError, { action: "start the routine run" }).body,
          tone: "error",
        });
-@@ -471,16 +477,16 @@ export function Routines() {
+@@ -464,23 +470,23 @@ export function Routines() {
+   );
+   const liveIssueIds = useMemo(() => collectLiveIssueIds(liveRuns, routineExecutionIssues), [liveRuns, routineExecutionIssues]);
+   const userById = useMemo(() => buildCompanyUserProfileMap(companyMembers?.users), [companyMembers]);
+-  const filterOptions = useMemo(() => buildRoutineFilterOptions({ projects: projects ?? [], agents: agents ?? [], userById, routines: routines ?? [] }), [projects, agents, userById, routines]);
++  const filterOptions = useMemo(() => buildRoutineFilterOptions({ projects: projects ?? [], agents: agents ?? [], userById, routines: routines ?? [] }), [projects, agents, userById, routines, t]);
+   const { visibleRoutines, sortedRoutines, railFolderResult } = useMemo(
+     () => selectRoutineRows(routines ?? [], routineViewState, routineFolders, folderSelection),
+     [routines, routineViewState, routineFolders, folderSelection],
    );
    const routineSections = useMemo(
      () => buildRoutineSections(sortedRoutines, routineViewState.groupBy, projectById, agentById, folderById),
@@ -200283,6 +200606,15 @@ index fcb2e7c12756a92422f1f24f098510b0b0ffcee0..74f4f9e55bd12da5dcf87a84f9a23b92
          tone: "warn",
        });
        return;
+@@ -559,7 +565,7 @@ export function Routines() {
+   }
+ 
+   if (!selectedCompanyId) {
+-    return <EmptyState placement="upper" icon={Repeat} message="Select a company to view routines." />;
++    return <EmptyState placement="upper" icon={Repeat} message={t("localizationRoutines.selectCompanyLegacy")} />;
+   }
+ 
+   // Keep loaded routines on screen through a failed refetch; only a real
 @@ -571,7 +577,7 @@ export function Routines() {
    const emptyList = activeTab === "routines" && sortedRoutines.length === 0;
    return (
@@ -200369,15 +200701,21 @@ index fcb2e7c12756a92422f1f24f098510b0b0ffcee0..74f4f9e55bd12da5dcf87a84f9a23b92
            {selectMode ? (
              <BulkBar
                selectedCount={selectedRoutineIds.length}
-@@ -700,7 +706,7 @@ export function Routines() {
+@@ -700,11 +706,11 @@ export function Routines() {
              />
            ) : null}
            {visibleRoutines.length === 0 && !routineViewState.statuses.length ? (
 -            <EmptyState placement="upper" message="No active routines." action="New routine" onAction={openCreateRoutine} />
-+            <EmptyState placement="upper" message={translateUi("dec07Ui.noActiveRoutines")} action="New routine" onAction={openCreateRoutine} />
++            <EmptyState placement="upper" message={translateUi("dec07Ui.noActiveRoutines")} action={t("pages.routines.newRoutine")} onAction={openCreateRoutine} />
            ) : sortedRoutines.length === 0 ? (
              <EmptyState placement="upper"
-               message={query.trim() ? "No routines match your search." : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? "No routines match this view." : "This folder is empty."}
+-              message={query.trim() ? "No routines match your search." : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? "No routines match this view." : "This folder is empty."}
+-              action={folderSelection !== "all" ? "New routine in this folder" : undefined}
++              message={query.trim() ? t("pages.routines.noRoutinesMatchSearch") : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? t("pages.routines.noRoutinesMatchView") : t("pages.routines.folderEmpty")}
++              action={folderSelection !== "all" ? t("pages.routines.newRoutineInFolder") : undefined}
+               onAction={openCreateRoutine}
+             />
+           ) : (
 @@ -731,7 +737,7 @@ export function Routines() {
                        />
                      ) : null}
@@ -200440,7 +200778,7 @@ index fcb2e7c12756a92422f1f24f098510b0b0ffcee0..74f4f9e55bd12da5dcf87a84f9a23b92
    );
  }
 diff --git a/ui/src/pages/Routines.tsx b/ui/src/pages/Routines.tsx
-index 14e4d6670b78a6bccd20f4f5930d1f4eb2ec3fb0..f5ec4bd8d318e232c51f3d771273afd6a52a1efe 100644
+index 14e4d6670b78a6bccd20f4f5930d1f4eb2ec3fb0..f1dcd926c3736e69dc63e180ae7039760563f130 100644
 --- a/ui/src/pages/Routines.tsx
 +++ b/ui/src/pages/Routines.tsx
 @@ -1,3 +1,6 @@
@@ -200623,6 +200961,15 @@ index 14e4d6670b78a6bccd20f4f5930d1f4eb2ec3fb0..f5ec4bd8d318e232c51f3d771273afd6
          body: describeError(mutationError, { action: "start the routine run" }).body,
          tone: "error",
        });
+@@ -450,7 +456,7 @@ export function Routines() {
+     [routineFolders],
+   );
+   const userById = useMemo(() => buildCompanyUserProfileMap(companyMembers?.users), [companyMembers]);
+-  const filterOptions = useMemo(() => buildRoutineFilterOptions({ projects: projects ?? [], agents: agents ?? [], userById, routines: routines ?? [] }), [projects, agents, userById, routines]);
++  const filterOptions = useMemo(() => buildRoutineFilterOptions({ projects: projects ?? [], agents: agents ?? [], userById, routines: routines ?? [] }), [projects, agents, userById, routines, t]);
+   const { visibleRoutines, sortedRoutines, railFolderResult } = useMemo(
+     () => selectRoutineRows(routines ?? [], routineViewState, routineFolders, folderSelection),
+     [routines, routineViewState, routineFolders, folderSelection],
 @@ -460,8 +466,8 @@ export function Routines() {
      [liveRuns, routineExecutionIssues],
    );
@@ -200654,6 +201001,15 @@ index 14e4d6670b78a6bccd20f4f5930d1f4eb2ec3fb0..f5ec4bd8d318e232c51f3d771273afd6
          tone: "warn",
        });
        return;
+@@ -530,7 +536,7 @@ export function Routines() {
+   }
+ 
+   if (!selectedCompanyId) {
+-    return <EmptyState placement="upper" icon={Repeat} message="Select an organization to view routines." />;
++    return <EmptyState placement="upper" icon={Repeat} message={t("pages.routines.selectCompany")} />;
+   }
+ 
+   if (streamlinedUiEnabled && legacyRunsRequested) {
 @@ -550,15 +556,11 @@ export function Routines() {
        <div className="min-w-0 max-w-full space-y-6">
          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -200704,6 +201060,15 @@ index 14e4d6670b78a6bccd20f4f5930d1f4eb2ec3fb0..f5ec4bd8d318e232c51f3d771273afd6
              ]}
            />
          </Tabs>
+@@ -623,7 +625,7 @@ export function Routines() {
+           <FolderChip
+             result={railFolderResult}
+             selection={folderSelection}
+-            allLabel="All routines"
++            allLabel={t("pages.routines.allRoutines")}
+             onClick={() => setMobileFoldersOpen(true)}
+           />
+         </div>
 @@ -641,19 +643,19 @@ export function Routines() {
        {routinesView.kind === "error" ? (
          <QueryErrorState
@@ -200738,7 +201103,7 @@ index 14e4d6670b78a6bccd20f4f5930d1f4eb2ec3fb0..f5ec4bd8d318e232c51f3d771273afd6
                loading={foldersLoading}
                onSelect={setFolderSelection}
                onCreate={() => openCreateFolder()}
-@@ -679,12 +681,12 @@ export function Routines() {
+@@ -679,16 +681,16 @@ export function Routines() {
            {routineViewState.groupBy === "folder" && routineFolders && !hasRoutineFolders && !foldersLoading && visibleRoutines.length > 0 ? (
              <AllUnfiledBanner
                storageKey={`paperclip:routines-folder-nudge:${selectedCompanyId ?? "none"}`}
@@ -200749,10 +201114,16 @@ index 14e4d6670b78a6bccd20f4f5930d1f4eb2ec3fb0..f5ec4bd8d318e232c51f3d771273afd6
            ) : null}
            {visibleRoutines.length === 0 && !routineViewState.statuses.length ? (
 -            <EmptyState placement="upper" message="No active routines." action="New routine" onAction={openCreateRoutine} />
-+            <EmptyState placement="upper" message={translateUi("dec07Ui.noActiveRoutines")} action="New routine" onAction={openCreateRoutine} />
++            <EmptyState placement="upper" message={translateUi("dec07Ui.noActiveRoutines")} action={t("pages.routines.newRoutine")} onAction={openCreateRoutine} />
            ) : sortedRoutines.length === 0 ? (
              <EmptyState placement="upper"
-               message={query.trim() ? "No routines match your search." : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? "No routines match this view." : "This folder is empty."}
+-              message={query.trim() ? "No routines match your search." : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? "No routines match this view." : "This folder is empty."}
+-              action={folderSelection !== "all" ? "New routine in this folder" : undefined}
++              message={query.trim() ? t("pages.routines.noRoutinesMatchSearch") : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? t("pages.routines.noRoutinesMatchView") : t("pages.routines.folderEmpty")}
++              action={folderSelection !== "all" ? t("pages.routines.newRoutineInFolder") : undefined}
+               onAction={openCreateRoutine}
+             />
+           ) : (
 @@ -716,7 +718,7 @@ export function Routines() {
                        />
                      ) : null}
@@ -201192,7 +201563,7 @@ index 1cf48fedcf3708605407a7600e7a1c80b0c3588e..6b895fc9d762606975c3e8b354f49148
      const health: SecretProviderHealthResponse = {
        providers: [
 diff --git a/ui/src/pages/Secrets.tsx b/ui/src/pages/Secrets.tsx
-index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af870ce85c 100644
+index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..beddeeb108f9d2c5ed052af9840e7fad749109be 100644
 --- a/ui/src/pages/Secrets.tsx
 +++ b/ui/src/pages/Secrets.tsx
 @@ -1,3 +1,7 @@
@@ -202079,26 +202450,29 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                    onRetry={() => {
                      secretsView.retry();
                      userDefinitionsView.retry();
-@@ -2376,7 +2383,7 @@ export function Secrets() {
+@@ -2376,9 +2383,9 @@ export function Secrets() {
                !(showFolderView && folderPath) ? (
                <EmptyState placement="upper"
                  icon={KeyRound}
 -                title="No secrets yet"
+-                message={"Add an API key or token once,\nthen choose which agents can use it."}
+-                action="New secret"
 +                title={translateUi("nov16.connections.secret115")}
-                 message={"Add an API key or token once,\nthen choose which agents can use it."}
-                 action="New secret"
++                message={t("nov16.connections.secret116")}
++                action={t("pages.secrets.actions.newSecret")}
                  onAction={openCreateSecret}
-@@ -2392,8 +2399,7 @@ export function Secrets() {
+               />
+             ) : (
+@@ -2392,7 +2399,7 @@ export function Secrets() {
                    </div>
                  ) : searching ? (
                    <div className="mb-3 text-xs text-muted-foreground">
 -                    {filteredRows.length} {filteredRows.length === 1 ? "match" : "matches"} across all folders
--                  </div>
-+                    {filteredRows.length} {filteredRows.length === 1 ? "match" : "matches"}{" "}{t("pages.secrets.searchResults.acrossAllFolders")}</div>
++                    {t("pages.secrets.searchResults.matchesAcrossFolders", { count: filteredRows.length })}
+                   </div>
                  ) : null}
                  {noTeamRows ? (
-                   secretsListLoading ? (
-@@ -2405,27 +2411,27 @@ export function Secrets() {
+@@ -2405,27 +2412,27 @@ export function Secrets() {
                    ) : showFolderView && folderPath && activeSecretFilterCount === 0 ? (
                      <EmptyState placement="upper"
                        icon={FolderOpen}
@@ -202132,7 +202506,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        className="hidden min-w-0 @min-[40rem]:block"
                        data-testid="secrets-table-view"
                      >
-@@ -2433,11 +2439,11 @@ export function Secrets() {
+@@ -2433,11 +2440,11 @@ export function Secrets() {
                          role="row"
                          className="grid grid-cols-(--gtc-54) items-center gap-3 border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground"
                        >
@@ -202149,7 +202523,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        </div>
                        <div role="rowgroup">
                          {showUpRow ? renderUpRow("table") : null}
-@@ -2453,7 +2459,7 @@ export function Secrets() {
+@@ -2453,7 +2460,7 @@ export function Secrets() {
                    </>
                  )}
                  {showManagedSection && !secretsListLoading ? (
@@ -202158,7 +202532,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                      <button
                        type="button"
                        className="flex w-full items-center gap-2 border-b border-border px-3 py-2.5 text-left hover:bg-accent/40"
-@@ -2467,11 +2473,9 @@ export function Secrets() {
+@@ -2467,11 +2474,9 @@ export function Secrets() {
                          )}
                          aria-hidden
                        />
@@ -202172,7 +202546,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                      </button>
                      {managedExpanded
                        ? managedGroups.map(({ group, rows }) => (
-@@ -2571,17 +2575,17 @@ export function Secrets() {
+@@ -2571,17 +2576,17 @@ export function Secrets() {
                    ) : null}
                  </SheetTitle>
                  <SheetDescription className="sr-only">
@@ -202193,7 +202567,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                      onClick={() => copySecretKey(selectedSecret.key)}
                    >
                      <Copy />
-@@ -2594,14 +2598,13 @@ export function Secrets() {
+@@ -2594,14 +2599,13 @@ export function Secrets() {
                    </Button>
                    <DropdownMenu>
                      <DropdownMenuTrigger asChild>
@@ -202210,7 +202584,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        <DropdownMenuSeparator />
                        <DropdownMenuItem
                          disabled={statusMutation.isPending}
-@@ -2617,7 +2620,7 @@ export function Secrets() {
+@@ -2617,7 +2621,7 @@ export function Secrets() {
                          ) : (
                            <CheckCircle2 className="h-4 w-4" />
                          )}
@@ -202219,7 +202593,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        </DropdownMenuItem>
                        <DropdownMenuItem
                          disabled={statusMutation.isPending}
-@@ -2633,12 +2636,11 @@ export function Secrets() {
+@@ -2633,12 +2637,11 @@ export function Secrets() {
                          ) : (
                            <Archive className="h-4 w-4" />
                          )}
@@ -202234,7 +202608,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                      </DropdownMenuContent>
                    </DropdownMenu>
                  </div>
-@@ -2647,8 +2649,8 @@ export function Secrets() {
+@@ -2647,8 +2650,8 @@ export function Secrets() {
                  {selectedSecret.status !== "active" ? (
                    <p className="text-sm text-muted-foreground">
                      {selectedSecret.status === "disabled"
@@ -202245,7 +202619,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                    </p>
                  ) : null}
                  <AgentAccessSection
-@@ -2656,11 +2658,11 @@ export function Secrets() {
+@@ -2656,11 +2659,11 @@ export function Secrets() {
                    reference={selectedSecretAccessReference!}
                  />
                  {otherSecretUses.length > 0 ? (
@@ -202259,7 +202633,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                    <SecretDetailsTab
                      secret={selectedSecret}
                      providers={providers}
-@@ -2675,7 +2677,7 @@ export function Secrets() {
+@@ -2675,7 +2678,7 @@ export function Secrets() {
                      }
                    />
                  </DetailSection>
@@ -202268,7 +202642,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                    <SecretEventsTab
                      loading={eventsQuery.isPending}
                      events={eventsQuery.data ?? []}
-@@ -2696,18 +2698,17 @@ export function Secrets() {
+@@ -2696,18 +2699,17 @@ export function Secrets() {
                      </span>
                    ) : null}
                  </SheetTitle>
@@ -202290,7 +202664,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                      onClick={() => copySecretKey(selectedDefinition.key)}
                    >
                      <Copy />
-@@ -2725,21 +2726,19 @@ export function Secrets() {
+@@ -2725,21 +2727,19 @@ export function Secrets() {
                      disabled={selectedDefinition.status !== "active"}
                    >
                      <KeyRound className="mr-1 h-3.5 w-3.5" />
@@ -202316,7 +202690,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        <DropdownMenuSeparator />
                        <DropdownMenuItem
                          disabled={definitionStatusMutation.isPending}
-@@ -2755,7 +2754,7 @@ export function Secrets() {
+@@ -2755,7 +2755,7 @@ export function Secrets() {
                          ) : (
                            <CheckCircle2 className="h-4 w-4" />
                          )}
@@ -202325,7 +202699,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        </DropdownMenuItem>
                        <DropdownMenuItem
                          disabled={definitionStatusMutation.isPending}
-@@ -2771,12 +2770,11 @@ export function Secrets() {
+@@ -2771,12 +2771,11 @@ export function Secrets() {
                          ) : (
                            <Archive className="h-4 w-4" />
                          )}
@@ -202340,7 +202714,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                      </DropdownMenuContent>
                    </DropdownMenu>
                  </div>
-@@ -2785,21 +2783,21 @@ export function Secrets() {
+@@ -2785,21 +2784,21 @@ export function Secrets() {
                  {selectedDefinition.status !== "active" ? (
                    <p className="text-sm text-muted-foreground">
                      {selectedDefinition.status === "disabled"
@@ -202366,7 +202740,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                    <UserSecretDetailsTab definition={selectedDefinition} />
                  </DetailSection>
                </div>
-@@ -2844,9 +2842,9 @@ export function Secrets() {
+@@ -2844,9 +2843,9 @@ export function Secrets() {
        >
          <DialogContent className="max-h-(--sz-calc-18) overflow-y-auto p-4 sm:max-w-lg sm:p-6">
            <DialogHeader>
@@ -202378,7 +202752,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
              </DialogDescription>
            </DialogHeader>
            <form
-@@ -2858,7 +2856,7 @@ export function Secrets() {
+@@ -2858,7 +2857,7 @@ export function Secrets() {
              }}
            >
              <div className="flex flex-col gap-1.5">
@@ -202387,7 +202761,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                <div className="flex items-center gap-2">
                  {createNamePrefix && !editingDefinition ? (
                    <span
-@@ -2870,7 +2868,7 @@ export function Secrets() {
+@@ -2870,7 +2869,7 @@ export function Secrets() {
                      <button
                        type="button"
                        className="shrink-0 rounded-sm hover:text-foreground"
@@ -202396,7 +202770,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        onClick={() => setCreateNamePrefix(null)}
                      >
                        <X className="h-3.5 w-3.5" />
-@@ -2882,7 +2880,7 @@ export function Secrets() {
+@@ -2882,7 +2881,7 @@ export function Secrets() {
                    value={createLeafName}
                    onChange={(event) => setCreateName(`${createNamePrefix && !editingDefinition ? createNamePrefix : ""}${event.target.value}`)}
                    onPaste={splitPastedAssignment}
@@ -202405,7 +202779,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                    autoComplete="off"
                    spellCheck={false}
                    aria-invalid={createAttempted && Boolean(createNameError)}
-@@ -2898,20 +2896,19 @@ export function Secrets() {
+@@ -2898,20 +2897,19 @@ export function Secrets() {
                  {createAttempted && createNameError ? (
                    createNameError
                  ) : createEnvKey && createEnvKey !== createLeafName.trim() ? (
@@ -202430,7 +202804,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                  <RadioCardGroup
                    ariaLabel="Who provides the value"
                    className="grid-cols-1 sm:grid-cols-2"
-@@ -2932,14 +2929,14 @@ export function Secrets() {
+@@ -2932,14 +2930,14 @@ export function Secrets() {
                    options={[
                      {
                        value: "company",
@@ -202449,7 +202823,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                        icon: <Users className="h-4 w-4" />,
                      },
                    ]}
-@@ -2949,7 +2946,7 @@ export function Secrets() {
+@@ -2949,7 +2947,7 @@ export function Secrets() {
  
              {secretValueProvider === "company" && createMode === "managed" ? (
                <div className="flex flex-col gap-1.5">
@@ -202458,7 +202832,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                  <div className="relative">
                    <Textarea
                      id="new-secret-value"
-@@ -2972,7 +2969,7 @@ export function Secrets() {
+@@ -2972,7 +2970,7 @@ export function Secrets() {
                      variant="ghost"
                      size="icon-xs"
                      className="absolute right-2 top-2"
@@ -202467,7 +202841,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                      aria-pressed={createValueVisible}
                      onClick={() => setCreateValueVisible((current) => !current)}
                    >
-@@ -2987,12 +2984,11 @@ export function Secrets() {
+@@ -2987,12 +2985,11 @@ export function Secrets() {
                    {createAttempted && createValueError
                      ? createValueError
                      : createVaultOptions.length > 1
@@ -202483,7 +202857,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                    </p>
                  ) : null}
                  {createCanLink ? (
-@@ -3000,17 +2996,14 @@ export function Secrets() {
+@@ -3000,17 +2997,14 @@ export function Secrets() {
                      type="button"
                      className="self-start text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
                      onClick={() => setCreateMode("external")}
@@ -202503,7 +202877,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                  </label>
                  <Input
                    id="new-secret-ref"
-@@ -3032,22 +3025,19 @@ export function Secrets() {
+@@ -3032,22 +3026,19 @@ export function Secrets() {
                  >
                    {createAttempted && createValueError
                      ? createValueError
@@ -202529,7 +202903,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                  </label>
                  <Textarea
                    id="new-secret-usage-guidance"
-@@ -3055,18 +3045,16 @@ export function Secrets() {
+@@ -3055,18 +3046,16 @@ export function Secrets() {
                    onChange={(event) =>
                      setCreateForm((current) => ({ ...current, usageGuidance: event.target.value }))
                    }
@@ -202551,7 +202925,15 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                  <select
                    id="new-secret-vault"
                    className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm outline-none aria-invalid:border-destructive"
-@@ -3095,10 +3083,8 @@ export function Secrets() {
+@@ -3088,17 +3077,14 @@ export function Secrets() {
+                   )}
+                   {createVaultOptions.map((option) => (
+                     <option key={option.value} value={option.value}>
+-                      {option.label}
+-                      {option.blockReason ? " — unavailable" : ""}
++                      {option.blockReason ? t("pages.secrets.common.unavailableVaultOption", { label: option.label }) : option.label}
+                     </option>
+                   ))}
                  </select>
                  {createProviderBlockReason ? (
                    <p id="new-secret-vault-hint" className="text-xs text-destructive" role="alert">
@@ -203146,7 +203528,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
                  </DropdownMenuItem>
                );
              })}
-@@ -3871,9 +3822,9 @@ export function ProviderVaultsTab({
+@@ -3871,13 +3822,13 @@ export function ProviderVaultsTab({
            <div className="flex min-w-0 flex-1 flex-col gap-1">
              <div className="flex flex-wrap items-center gap-2">
                <span className="text-sm font-medium">Paperclip</span>
@@ -203158,6 +203540,11 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
            </div>
            {secretCounts ? (
              <span className="shrink-0 pt-0.5 text-sm tabular-nums text-muted-foreground">
+-              {builtInCount} {builtInCount === 1 ? "secret" : "secrets"}
++              {t("pages.secrets.path.secretCount", { count: builtInCount })}
+             </span>
+           ) : null}
+           <span className="h-9 w-9 shrink-0" aria-hidden />
 @@ -3932,6 +3883,7 @@ function ProviderVaultCard({
    onHealthCheck: () => void;
    onImportSecrets: () => void;
@@ -203205,7 +203592,7 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
              </p>
              {details?.guidance?.length ? (
                <ul className="list-disc pl-9 text-xs">
-@@ -3985,11 +3935,11 @@ function ProviderVaultCard({
+@@ -3985,16 +3935,16 @@ function ProviderVaultCard({
              ) : (
                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
              )}
@@ -203219,6 +203606,12 @@ index 9e9eb5d89b216114ea141ae7f7023bc32d6f5e3d..cb9d22e34a375203c825de46e4ff65af
          )}
        </div>
        {secretCount !== null ? (
+         <span className="shrink-0 pt-0.5 text-sm tabular-nums text-muted-foreground">
+-          {secretCount} {secretCount === 1 ? "secret" : "secrets"}
++          {t("pages.secrets.path.secretCount", { count: secretCount })}
+         </span>
+       ) : null}
+       <DropdownMenu>
 @@ -4003,7 +3953,7 @@ function ProviderVaultCard({
              variant="ghost"
              size="icon-sm"
@@ -232875,10 +233268,10 @@ index bcdabad433dbc180f30a291b9be8b747a2e204a6..b8afbd1b578cb7d537eacc2703d84fd3
          <RoutineActivityRow key={event.id} event={event} />
        ))}
 diff --git a/ui/src/pages/audit/audit-navigation.ts b/ui/src/pages/audit/audit-navigation.ts
-index c5a71eb645710cf0b0e68a9c201c135edd6261f3..45e4390d7f1a1ecca352dc69b4bd6065d79872df 100644
+index c5a71eb645710cf0b0e68a9c201c135edd6261f3..58a1791dc8740dd3a886635da1155a46804f2cf2 100644
 --- a/ui/src/pages/audit/audit-navigation.ts
 +++ b/ui/src/pages/audit/audit-navigation.ts
-@@ -1,5 +1,11 @@
+@@ -1,16 +1,22 @@
 +import { t } from "@/i18n";
 +
  export type AuditSection = "activity" | "runs" | "costs" | "budgets" | "timeline" | "commentary";
@@ -232890,21 +233283,56 @@ index c5a71eb645710cf0b0e68a9c201c135edd6261f3..45e4390d7f1a1ecca352dc69b4bd6065
  export const AUDIT_SECTIONS: ReadonlyArray<{
    value: AuditSection;
    label: string;
+   href: string;
+ }> = [
+-  { value: "activity", label: "Activity", href: "/activity" },
+-  { value: "runs", label: "Runs", href: "/activity/runs" },
+-  { value: "commentary", label: "Commentary", href: "/activity/commentary" },
+-  { value: "costs", label: "Costs", href: "/activity/costs" },
+-  { value: "budgets", label: "Budgets", href: "/activity/budgets" },
+-  { value: "timeline", label: "Timeline", href: "/activity/timeline" },
++  { value: "activity", get label() { return auditSectionLabel("activity"); }, href: "/activity" },
++  { value: "runs", get label() { return auditSectionLabel("runs"); }, href: "/activity/runs" },
++  { value: "commentary", get label() { return auditSectionLabel("commentary"); }, href: "/activity/commentary" },
++  { value: "costs", get label() { return auditSectionLabel("costs"); }, href: "/activity/costs" },
++  { value: "budgets", get label() { return auditSectionLabel("budgets"); }, href: "/activity/budgets" },
++  { value: "timeline", get label() { return auditSectionLabel("timeline"); }, href: "/activity/timeline" },
+ ];
+ 
+ export interface AuditLinkScope {
 diff --git a/ui/src/pages/audit/localization.test.ts b/ui/src/pages/audit/localization.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..0f620869f7d1b5c609e5a412cf0820feb545261c
+index 0000000000000000000000000000000000000000..c68f19877cc1a285a425aba26cd83c58b563dd51
 --- /dev/null
 +++ b/ui/src/pages/audit/localization.test.ts
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,69 @@
 +import { afterEach, describe, expect, it } from "vitest";
 +import { i18n, t } from "@/i18n";
-+import { formatActivityVerb, formatIssueActivityAction } from "@/lib/activity-format";
++import { formatActivityEntityLabel, formatActivityVerb, formatIssueActivityAction } from "@/lib/activity-format";
 +import { describeRunRetryState } from "@/lib/runRetryState";
 +import { formatVisibleDurationMinutes } from "@/components/timeline/WorkTimelineChart";
++import { AUDIT_SECTIONS } from "./audit-navigation";
 +
 +afterEach(() => { void i18n.changeLanguage("en"); });
 +
 +describe("Russian activity and finance localization", () => {
++  it("localizes the audit tabs and named events without changing route or event identifiers", async () => {
++    const permissionRevoked = "permission.grant_removed";
++    await i18n.changeLanguage("ru");
++    expect(AUDIT_SECTIONS.map(({ label }) => label)).toEqual([
++      "Активность", "Запуски", "Отзывы агентов", "Расходы", "Бюджеты", "Хронология",
++    ]);
++    expect(AUDIT_SECTIONS.map(({ href }) => href)).toEqual([
++      "/activity", "/activity/runs", "/activity/commentary", "/activity/costs", "/activity/budgets", "/activity/timeline",
++    ]);
++    expect(formatActivityEntityLabel("user_preference")).toBe("настройка пользователя");
++    expect(formatActivityVerb(permissionRevoked)).toBe("отзыв разрешения");
++    await i18n.changeLanguage("en");
++    expect(AUDIT_SECTIONS[0]?.label).toBe("Activity");
++    expect(formatActivityEntityLabel("user_preference")).toBe("user preference");
++    expect(formatActivityVerb(permissionRevoked)).toBe("permission grant removed");
++  });
++
 +  it.each([
 +    [1, "1 запуск", "1 провайдер", "1 неделя"],
 +    [2, "2 запуска", "2 провайдера", "2 недели"],
