@@ -1,10 +1,12 @@
 # Paperclip Localizations
 
+> **Кандидат beta.** Тег `v2026.12.23.1-beta.1` готовится в отдельной ветке. Для установки сейчас доступна [опубликованная beta v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2).
+
 **Русский** · [English](README.en.md)
 
 > **Совместимость stable из примера установки:** пакет `v2026.12.22.1` предназначен для Paperclip `v2026.1214.0` на коммите `39ab339c76103f7731d7c6a9e81910985f3516a5`. Скачивайте готовый пакет по закреплённому тегу, а не рабочую ветку. Не применяйте старый патч к новой версии Paperclip. [Проверки и ограничения](verification/v2026.12.22.1.md). Установка патча не развёртывает приложение автоматически.
 
-[![Проверки](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) · [Каналы и проверки](docs/RELEASES.md)
+[![Проверки](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1-beta.1) · [Каналы и проверки](docs/RELEASES.md)
 
 ![Paperclip Localizations — переводы интерфейса Paperclip](assets/cover.png)
 
@@ -12,12 +14,12 @@
 
 ## Выбрать канал
 
-Оба выпуска устраняют ошибку, из-за которой после перезагрузки страницы «Обзор» окно «Настройка» открывалось в организациях с задачами и без агентов. Для Paperclip `v2026.1214.0` используйте stable `v2026.12.22.1`. Для тестовой сборки на указанном снимке master используйте beta `v2026.12.22.1-beta.2`.
+Исправление, вошедшее в оба предыдущих выпуска, устраняет ошибку, из-за которой после перезагрузки страницы «Обзор» окно «Настройка» открывалось в организациях с задачами и без агентов. Для Paperclip `v2026.1214.0` используйте stable `v2026.12.22.1`. Для тестовой сборки на указанном снимке master используйте beta `v2026.12.23.1-beta.1`.
 
 | Канал локализации | Совместимая версия Paperclip | Когда выбирать |
 | --- | --- | --- |
 | [Stable — v2026.12.22.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) | Официальный стабильный выпуск **v2026.1214.0**, коммит `39ab339` | Для этой стабильной версии. Английский и русский интерфейс. |
-| [Beta — v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) | Проверенный снимок **master**, коммит `0d568864` | Для отдельной тестовой сборки на указанном коммите master и проверки новых языковых каталогов. |
+| [Beta — v2026.12.23.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1-beta.1) | Проверенный снимок **master**, коммит `0d568864` | Для отдельной тестовой сборки на указанном коммите master и проверки новых языковых каталогов. |
 
 **Stable и beta — разные патчи для разных исходников.** Beta не подходит к стабильному выпуску и не обновляется автоматически вместе с master. `Latest` в GitHub Releases относится только к stable. Номер релиза локализации не совпадает с номером Paperclip.
 
@@ -59,13 +61,13 @@ node apply.mjs --repo /absolute/path/to/paperclip-localized --apply
 
 Целевой worktree должен быть чистым и точно соответствовать `baseCommit` из `manifest.json` скачанного пакета. Установщик работает без сети: он проверяет и изменяет исходники. Установку зависимостей, работу с базой данных, запуск и развёртывание выполняйте в привычном порядке.
 
-Условия сборки, результаты проверок и ограничения описаны в [отчёте stable](verification/v2026.12.22.1.md) и [отчёте beta](verification/v2026.12.22.1-beta.2.md).
+Условия сборки, результаты проверок и ограничения описаны в [отчёте stable](verification/v2026.12.22.1.md) и [отчёте beta](verification/v2026.12.23.1-beta.1.md).
 
 Попытка повторно применить патч или выполнить `--check` после его применения завершится отказом. Для проверки установленного патча используйте `--reverse --check`; для снятия — `--reverse --apply`. Подробности и порядок обновления — в [инструкции](docs/INSTALL.ru.md#обновление-и-снятие-патча).
 
 ## Совместимость и границы перевода
 
-Поддерживаемая ревизия указана в `manifest.json` выбранного релиза. Сверьте [манифест stable](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1/manifest.json) или [манифест beta](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.2/manifest.json). Для обновления работающего экземпляра сначала подготовьте резервную копию и отдельную сборку. Не понижайте его версию ради применения патча.
+Поддерживаемая ревизия указана в `manifest.json` выбранного релиза. Сверьте [манифест stable](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1/manifest.json) или [манифест beta](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.23.1-beta.1/manifest.json). Для обновления работающего экземпляра сначала подготовьте резервную копию и отдельную сборку. Не понижайте его версию ради применения патча.
 
 Перевод охватывает включённые в релиз каталоги и проверенные изменения интерфейса. Наличие перевода в каталоге само по себе не доказывает, что любой динамический экран полностью переведён. Пользовательский контент, ответы агентов, журналы и исходные диагностические сообщения провайдеров могут оставаться на языке источника.
 

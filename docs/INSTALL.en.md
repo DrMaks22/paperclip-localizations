@@ -24,12 +24,12 @@ In `manifest.json`, verify `kitVersion` (`v2026.12.22.1`) and `baseCommit` (`39a
 
 ### Download the beta archive
 
-Beta `v2026.12.22.1-beta.2` is for a separate Paperclip test build at `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`. Download the ZIP and its `.zip.sha256` file from the [release page](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) into a fresh directory. Run these commands from that directory:
+Beta `v2026.12.23.1-beta.1` is for a separate Paperclip test build at `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`. Download the ZIP and its `.zip.sha256` file from the [release page](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1-beta.1) into a fresh directory. Run these commands from that directory:
 
 ```bash
-shasum -a 256 -c paperclip-localizations-v2026.12.22.1-beta.2.zip.sha256 &&
-unzip paperclip-localizations-v2026.12.22.1-beta.2.zip &&
-cd paperclip-localizations-v2026.12.22.1-beta.2 &&
+shasum -a 256 -c paperclip-localizations-v2026.12.23.1-beta.1.zip.sha256 &&
+unzip paperclip-localizations-v2026.12.23.1-beta.1.zip &&
+cd paperclip-localizations-v2026.12.23.1-beta.1 &&
 shasum -a 256 -c SHA256SUMS
 ```
 
@@ -50,7 +50,7 @@ The installer requires an exact commit match and a clean working tree. Unsupport
 
 The installer works offline and changes source files only. After applying the patch, check the build conditions below. Then install dependencies, run tests and type checking, and build the app according to the **pinned Paperclip revision's** instructions. Review the main screens using test data. Use a separate test environment for beta. Deployment to a running instance is a separate step.
 
-See the [stable report](../verification/v2026.12.22.1.md) and [beta report](../verification/v2026.12.22.1-beta.2.md) for build conditions and verification results. The beta base has an upstream workspace and lockfile mismatch. Its build verification used a temporary regenerated lockfile in an isolated checkout.
+See the [stable report](../verification/v2026.12.22.1.md) and [beta report](../verification/v2026.12.23.1-beta.1.md) for build conditions and verification results. The beta base has an upstream workspace and lockfile mismatch. Its build verification used a temporary regenerated lockfile in an isolated checkout.
 
 ## Select Russian
 

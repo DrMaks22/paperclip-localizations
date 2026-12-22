@@ -2281,6 +2281,10 @@
       "unknownPrefix": "unknown"
     },
     "routines": {
+      "origin": {
+        "manual": "Custom",
+        "built_in_agent_bundle": "Built-in"
+      },
       "unknownFolder": "Unknown folder",
       "unfiled": "Unfiled",
       "noProject": "No project",
@@ -2363,6 +2367,8 @@
       "noRoutinesMatchView": "No routines match this view.",
       "folderEmpty": "This folder is empty.",
       "newRoutineInFolder": "New routine in this folder",
+      "showFolders": "Show folders",
+      "hideFolders": "Hide folders",
       "routineMoved": "Routine moved",
       "movedRoutineToFolder": "Moved \"{{title}}\" to {{folder}}.",
       "movedRoutineToUnfiled": "Moved \"{{title}}\" to Unfiled.",
@@ -2641,6 +2647,8 @@
         "organization": "Organization",
         "secret": "Secret",
         "unknownVault": "Unknown vault",
+        "unavailableVaultLabel": "{{label}} — unavailable",
+        "defaultVaultLabel": "{{label}} · default",
         "userSecret": "User secret",
         "vault": "Vault"
       },
@@ -3105,6 +3113,8 @@
       },
       "searchResults": {
         "acrossAllFolders": "across all folders",
+        "matchesAcrossAllFolders_one": "{{count}} match across all folders",
+        "matchesAcrossAllFolders_other": "{{count}} matches across all folders",
         "matches_one": "{{count}} match",
         "matches_few": "{{count}} matches",
         "matches_many": "{{count}} matches",
@@ -5479,6 +5489,7 @@
     "entity_company_skill": "company skill",
     "entity_execution_workspace": "execution workspace",
     "entity_instance": "instance",
+    "entity_user_preference": "user preference",
     "entity_responsibility": "responsibility",
     "entity_responsibility_area": "responsibility area",
     "entity_responsibility_dashboard_version": "responsibility dashboard version"
@@ -14362,6 +14373,27 @@
     "caseField_description": "description"
   },
   "localizationAgentManagement": {
+    "pinnedSkillSummary": "{{count}} pinned · {{total}} in library",
+    "enabledSkillSummary": "{{count}} of {{total}} enabled",
+    "searchFullSkillDescriptions": "search full skill descriptions",
+    "skillLimitExceeded": "Skill limit exceeded",
+    "pinnedSkillWarning_one": "{{count}} skill pinned (recommended ≤ {{limit}})",
+    "pinnedSkillWarning_other": "{{count}} skills pinned (recommended ≤ {{limit}})",
+    "enabledSkillWarning_one": "{{count}} skill enabled (recommended ≤ {{limit}})",
+    "enabledSkillWarning_other": "{{count}} skills enabled (recommended ≤ {{limit}})",
+    "unpinAllToLibrary": "Unpin all to library",
+    "pinnedSkillsPerformanceNote": "Pinning many always-on skills slows startup and crowds the prompt. Unpinned library skills remain discoverable on demand via search_skills.",
+    "enabledSkillsPerformanceNote": "Enabling many skills at once slows startup and can crowd or truncate the agent's prompt.",
+    "loadAgentSkills": "load agent skills",
+    "loadOrganizationSkills": "load organization skills",
+    "pinnedAlwaysOn": "Pinned (always-on)",
+    "pinnedSkillsDescription": "Loaded into every run's prompt. Keep this small (≤{{limit}}) for fast startup and sharp context.",
+    "noPinnedSkillsMatch": "No pinned skills match your search.",
+    "noPinnedSkillsYet": "No skills pinned yet. This agent can still discover library skills on demand.",
+    "libraryOnDemand": "Library (on-demand)",
+    "libraryOnDemandDescription": "Already discoverable on demand via search_skills — pin only what this agent needs on every run.",
+    "noLibrarySkillsMatch": "No library skills match your search.",
+    "allLibrarySkillsPinned": "Every library skill is pinned on this agent.",
     "agentView25": "Agent view",
     "selectACompanyToViewAgents29": "Select a company to view agents.",
     "keptInWorkspace32": "Kept in workspace",
@@ -15168,6 +15200,9 @@
     "updated": "updated {{time}}",
     "updatedSentence": "Updated {{time}}",
     "subtasksTotal": "{{count}} total",
+    "browseRelatedTasks": "{{count}} related, or browse all tasks",
+    "browseAllTasks": "Browse all tasks",
+    "recentlyUpdatedTasks": "Recently updated tasks",
     "plan": "Plan",
     "source_Title": "Title",
     "source_Description": "Description",
@@ -15962,6 +15997,7 @@
     "selectProject": "Project"
   },
   "localizationActivityEvents": {
+    "permission_grant_removed": "permission grant removed",
     "agent_identity_created": "agent identity created",
     "ai_connection_pool_deleted": "ai connection pool deleted",
     "ai_connection_pool_saved": "ai connection pool saved",
@@ -17870,6 +17906,7 @@
     "cancelledByOperator": "Inspect the stopped run and send a new message to continue."
   },
   "sep13Connections": {
+    "legacyDescriptionUntilSaved": "This agent keeps its current authentication until you choose a managed connection and save.",
     "claudeSubscription": "Claude subscription",
     "chatgptSubscription": "ChatGPT subscription",
     "grokSubscription": "Grok subscription",
@@ -23863,6 +23900,7 @@
     "computerPreparationRetryFailed": "Could not retry computer preparation.",
     "conversationDocuments": "Conversation documents",
     "conversationMessages": "Conversation messages",
+    "taskConversationMessages": "Task conversation messages",
     "coordinatorDescription": "Try the new Chat, Tasks, and Needs You workspace. This changes your interface across companies on this instance.",
     "coordinatorDisabledByDefault": "Off by default. Turn it off to return to the classic workspace. Your work and your teammates’ settings stay the same.",
     "coordinatorWorkspace": "Coordinator workspace",
@@ -24562,6 +24600,7 @@
     "commandEnterSubmit": "Command/Ctrl+Enter to Submit",
     "commandEnterSubmitHint": "Restore the previous keyboard shortcut for task replies and new tasks: Command/Ctrl+Enter submits, and Enter adds a new line.",
     "googleWorkspaceConnector": "Google Workspace connector (Paperclip)",
+    "toggleGoogleWorkspaceConnector": "Toggle Paperclip Google Workspace connector experimental setting",
     "googleWorkspaceConnectorHint": "Show the built-in Google Workspace connector for Gmail, Drive, and Calendar while Google verification is pending.",
     "loadingConversation": "Loading conversation",
     "joinRequestPermission": "You do not have permission to review join requests for this organization.",
@@ -27672,6 +27711,11 @@
     "hostedRedirect": "<providerLink>Sign in to {{provider}}</providerLink> then paste the redirect URL below"
   },
   "dec07Ui": {
+    "filterDecisions": "Filter decisions",
+    "filterDecisionsCount": "Filter decisions ({{count}})",
+    "searchAgentsPlaceholder": "Search agents...",
+    "searchProjectsPlaceholder": "Search projects...",
+    "searchAssigneesPlaceholder": "Search assignees...",
     "thisSignInExpiredRetrySigningIn": "This sign-in expired. Retry signing in to get a new code.",
     "signInDidnTFinishTrySigning": "Sign-in didn’t finish. Try signing in again.",
     "yourSetupIsSaved": "Your setup is saved.",
