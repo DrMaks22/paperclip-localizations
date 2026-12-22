@@ -43801,6 +43801,36 @@ index fda6b23ce94901f8fde02cc42b254eacb9620597..4ee1e4a17d131f4e17dace190d1c47f4
          </div>
        )}
      </>
+diff --git a/ui/src/components/OnboardingWizard.free-inference.test.tsx b/ui/src/components/OnboardingWizard.free-inference.test.tsx
+index 4065863dd10398ec80a9372a6455d0c984e94167..d55e77f3fea799d274343f7c5dd9bb805d42a9c2 100644
+--- a/ui/src/components/OnboardingWizard.free-inference.test.tsx
++++ b/ui/src/components/OnboardingWizard.free-inference.test.tsx
+@@ -143,6 +143,7 @@ afterEach(() => {
+   container?.remove();
+   container = null;
+   document.body.innerHTML = "";
++  vi.unstubAllGlobals();
+ });
+ 
+ describe("OnboardingWizard Step 3 early setup draft gating", () => {
+@@ -188,7 +189,8 @@ describe("OnboardingWizard Step 3 early setup draft gating", () => {
+     expect(document.body.textContent).toContain("Start chatting");
+   });
+ 
+-  it("creates the Step 3 setup draft once baseline resolves", async () => {
++  it("creates the Step 3 setup draft on HTTP without crypto.randomUUID", async () => {
++    vi.stubGlobal("crypto", { getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto) });
+     mockAuthGetSession.mockResolvedValue({
+       session: { id: "s1", userId: "u1" },
+       user: { id: "u1", email: "founder@example.com", name: "Founder" },
+@@ -220,6 +222,7 @@ describe("OnboardingWizard Step 3 early setup draft gating", () => {
+     expect(mockAgentsCreate).toHaveBeenCalledWith(
+       "company-1",
+       expect.objectContaining({
++        setupId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/),
+         metadata: { setupAdapterPending: true },
+         onboardingFirstAgent: true,
+       }),
 diff --git a/ui/src/components/OnboardingWizard.test.tsx b/ui/src/components/OnboardingWizard.test.tsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..07b2a6c8fdef2d2b57fb0334ad768743c593d7dd
@@ -111574,6 +111604,112 @@ index c5f5c800bd77c73c297b15fa6cfdaf5c73028a66..8af3e1895905ed3498a770a8fc881819
      {children}
    </ChatReadContext.Provider>;
  }
+diff --git a/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx b/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx
+index fe81dd249fd60d8a8f55a08ada19e97482fa63ba..a42abfbdf4eb503b96eb5e7a690b03db013c9267 100644
+--- a/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx
++++ b/ui/src/hooks/useAgentlessOnboardingAutoOpen.test.tsx
+@@ -12,9 +12,17 @@ import { resetOnboardingOffers } from "@/lib/onboarding-auto-open";
+ import { ONBOARDING_AGENT_STEP } from "@/lib/onboarding-route";
+ import { useAgentlessOnboardingAutoOpen } from "./useAgentlessOnboardingAutoOpen";
+ 
+-const fixture = vi.hoisted(() => ({ agents: vi.fn(), openOnboarding: vi.fn(), pathname: "/PAP/responsibilities" }));
++const fixture = vi.hoisted(() => ({
++  agents: vi.fn(),
++  openOnboarding: vi.fn(),
++  pathname: "/PAP/responsibilities",
++  issueCounter: 0,
++}));
+ vi.mock("@/api/agents", () => ({ agentsApi: { list: fixture.agents } }));
+-vi.mock("@/context/CompanyContext", () => ({ useCompany: () => ({ selectedCompanyId: "company-1" }) }));
++vi.mock("@/context/CompanyContext", () => ({ useCompany: () => ({
++  selectedCompanyId: "company-1",
++  selectedCompany: { id: "company-1", issueCounter: fixture.issueCounter },
++}) }));
+ vi.mock("@/context/DialogContext", () => ({ useDialogActions: () => ({ openOnboarding: fixture.openOnboarding }) }));
+ vi.mock("@/lib/router", () => ({ useLocation: () => ({ pathname: fixture.pathname }) }));
+ (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+@@ -42,6 +50,7 @@ let sentEvents: OnboardingTelemetryEventInput[] = [];
+ 
+ beforeEach(() => {
+   vi.clearAllMocks();
++  fixture.issueCounter = 0;
+   resetOnboardingOffers();
+   sentEvents = [];
+   setOnboardingTelemetrySenderForTest((event) => sentEvents.push(event));
+@@ -90,4 +99,12 @@ describe("useAgentlessOnboardingAutoOpen", () => {
+     ]);
+     await unmount();
+   });
++
++  it("leaves an existing company's home open when it has tasks but no agents", async () => {
++    fixture.issueCounter = 10;
++    fixture.agents.mockResolvedValue([]);
++    const unmount = await mount();
++    expect(fixture.openOnboarding).not.toHaveBeenCalled();
++    await unmount();
++  });
+ });
+diff --git a/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts b/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts
+index 20ca773202ed657ed4f2085f1287663c8eeb92a6..d7c29d8828acec9ec9c7c09a294210c807b44323 100644
+--- a/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts
++++ b/ui/src/hooks/useAgentlessOnboardingAutoOpen.ts
+@@ -16,14 +16,9 @@ import { onboardingDraftStorage } from "@/lib/onboarding-state";
+ import { queryKeys } from "@/lib/queryKeys";
+ 
+ /**
+- * Opens the onboarding wizard once for a company with no agent, from whichever
+- * page is the company home (Dashboard, or Responsibilities when that
+- * experiment is on).
+- *
+- * A company with no agent cannot do anything — no runs, no tasks. This also
+- * closes the gap a Cloud-provisioned stack falls into: Cloud creates the
+- * company before the tenant boots, so the companyless redirect never fires and
+- * a seeded customer lands on the home page straight out of signup.
++ * Offers the first-agent wizard on the home page of a new company. An existing
++ * company can have work even when it has no agents, so leave its dashboard or
++ * Responsibilities page open and let the user launch setup manually.
+  *
+  * Opened as the dialog rather than navigated to: the wizard is mounted
+  * globally, so there is no route to race and no redirect to loop. The company
+@@ -35,9 +30,11 @@ import { queryKeys } from "@/lib/queryKeys";
+  * Shares the agents list query with the page, so it adds no request.
+  */
+ export function useAgentlessOnboardingAutoOpen() {
+-  const { selectedCompanyId } = useCompany();
++  const { selectedCompany, selectedCompanyId } = useCompany();
+   const { openOnboarding } = useDialogActions();
+   const location = useLocation();
++  const firstRunCompany = selectedCompany?.id === selectedCompanyId
++    && selectedCompany?.issueCounter === 0;
+   // `isFetching` is read alongside the data: a cached list is served while its
+   // refetch runs, and an empty one from before the first hire must not pass
+   // for the company's current state.
+@@ -47,7 +44,7 @@ export function useAgentlessOnboardingAutoOpen() {
+     enabled: !!selectedCompanyId,
+   });
+ 
+-  const onboardingOptions = selectedCompanyId
++  const onboardingOptions = firstRunCompany && selectedCompanyId
+     ? dashboardOnboardingOptions(selectedCompanyId, agents, onboardingDraftStorage.read())
+     : null;
+   const onboardingInitialStep = onboardingOptions?.initialStep;
+@@ -62,7 +59,7 @@ export function useAgentlessOnboardingAutoOpen() {
+   // same lifetime as `claimOnboardingOffer` so remounts never falsely report
+   // `willAutoOpen: true` after the offer was already claimed.
+   useEffect(() => {
+-    if (!selectedCompanyId || agents === undefined || agentsRefreshing) return;
++    if (!firstRunCompany || !selectedCompanyId || agents === undefined || agentsRefreshing) return;
+     const alreadyOffered = hasClaimedOnboardingOffer(selectedCompanyId);
+     const canOpen = Boolean(shouldOpenOnboarding && onboardingInitialStep);
+     const willAutoOpen = canOpen && !alreadyOffered && claimOnboardingOffer(selectedCompanyId);
+@@ -93,6 +90,7 @@ export function useAgentlessOnboardingAutoOpen() {
+       openOnboarding({ companyId: selectedCompanyId, initialStep: onboardingInitialStep });
+     }
+   }, [
++    firstRunCompany,
+     selectedCompanyId,
+     agents,
+     agentsRefreshing,
 diff --git a/ui/src/hooks/useAttentionViews.ts b/ui/src/hooks/useAttentionViews.ts
 index 27977e2fecc0e304da71aade8f21dfbc272b840e..8895e74964a25ea884f40ba8740ea7135b6ac55f 100644
 --- a/ui/src/hooks/useAttentionViews.ts
