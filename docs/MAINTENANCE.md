@@ -79,6 +79,8 @@ The builder uses a disposable clone, applies the source-hashed foundation, verif
 
 This is integration work, not a change to `manifest.baseCommit`. Start a separate source integration branch from the public `localizationSourceCommit` recorded in `source-lock.json`, then merge the exact chosen upstream commit. Reconcile that branch with the current community catalogs and foundation so community-only fixes are not lost. Resolve conflicts while retaining upstream behavior; inventory new UI strings and canonical dynamic labels, translate and independently review them, then commit the clean integration. Keep the community runtime overlays separate from this foundation.
 
+When updating either base, keep the setup wizard regression tests. On plain HTTP, reload the Russian dashboard of a company with existing tasks and no agents and check that it opens without the wizard. Verify that manual setup in that company and automatic first-agent setup in a new company still work.
+
 Export the reviewed integration with explicit full object IDs and the intended new tag:
 
 ```bash
