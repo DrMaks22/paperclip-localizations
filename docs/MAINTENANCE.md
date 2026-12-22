@@ -1,6 +1,6 @@
 # Maintenance and releases
 
-The December 22 prerelease `v2026.12.22.1-beta.1` targets Paperclip master `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377` with `community-json`. It requires a fresh checkout at that revision. [Beta verification](../verification/v2026.12.22.1-beta.1.md).
+The December 22 prerelease `v2026.12.22.1-beta.2` targets Paperclip master `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377` with `community-json`. It requires a fresh checkout at that revision. [Beta verification](../verification/v2026.12.22.1-beta.2.md).
 
 The December 7 candidate `v2026.12.7.1-beta.1` targeted master `cd12dda9ba957c63898cc30af87259dce677e726`. [Historical verification](../verification/v2026.12.7.1-beta.1.md).
 
@@ -18,7 +18,7 @@ This independent distribution follows Paperclip upstream while keeping compatibi
 
 ## Release channels and naming
 
-- **Stable:** an exact official non-prerelease Paperclip tag. Localization [v2026.12.21.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.21.1) targets `v2026.1214.0`, commit `39ab339c76103f7731d7c6a9e81910985f3516a5`. Localization tags use `vYYYY.M.D.N`. After completing the release gate, publish with `--prerelease=false --latest`. Prepare stable work in isolation from beta; the existing review base is `release/stable-2026.916.1`. Never merge the stable payload into `main`. The immutable localization tag preserves completed work, so a remote working branch is not required after publication.
+- **Stable:** an exact official non-prerelease Paperclip tag. Localization [v2026.12.22.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) targets `v2026.1214.0`, commit `39ab339c76103f7731d7c6a9e81910985f3516a5`. Localization tags use `vYYYY.M.D.N`. After completing the release gate, publish with `--prerelease=false --latest`. Prepare stable work in isolation from beta; the existing review base is `release/stable-2026.916.1`. Never merge the stable payload into `main`. The immutable localization tag preserves completed work, so a remote working branch is not required after publication.
 - **Beta:** an explicitly reviewed commit from Paperclip master. Localization tags use `vYYYY.M.D.N-beta.N`, for example `v2026.11.24.1-beta.1`. Publish with `--prerelease --latest=false`. `main` is the beta development branch. A green CI run does not turn a master snapshot into a stable Paperclip release.
 
 `source-lock.json` requires `releaseChannel`, `upstreamRef`, and `runtimeProfile`; the builder copies these into `manifest.json` and rejects inconsistent channel/tag/ref metadata. `channels.json` records the selected release in each channel. It is an index, not permission to widen compatibility. The prepublication check resolves the official stable tag to the locked Git commit and refuses upstream prereleases. Tag suffixes, GitHub prerelease flags, titles, README instructions and manifest metadata must agree.
