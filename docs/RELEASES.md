@@ -12,6 +12,12 @@
 
 Предыдущий stable [v2026.10.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.13.1) предназначен для Paperclip `v2026.1012.0`; его тег и файлы неизменны. The previous stable targets only that official version; its tag and assets are unchanged.
 
+## Кандидат beta / Beta candidate
+
+`v2026.12.22.1-beta.2` исправляет запуск мастера настройки на той же основе master. [Результаты проверок](../verification/v2026.12.22.1-beta.2.md).
+
+`v2026.12.22.1-beta.2` fixes setup wizard startup on the same master revision. [Verification report](../verification/v2026.12.22.1-beta.2.md).
+
 ## Русский
 
 `v2026.12.21.1` обновляет русскую локализацию для официального Paperclip v2026.1214.0; `v2026.12.22.1-beta.1` — для отдельного проверенного снимка master. Вертикальный переключатель сохранён. Более ранний stable [v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) остаётся доступен для Paperclip v2026.1023.0; более ранний beta [v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) — для своей основы master. Их теги и файлы неизменны. Патчи не накладываются друг на друга.
