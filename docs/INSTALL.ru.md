@@ -24,12 +24,12 @@ shasum -a 256 -c SHA256SUMS
 
 ### Скачать архив beta
 
-Beta `v2026.12.22.1-beta.2` предназначена для отдельной тестовой сборки Paperclip на коммите `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`. Со [страницы релиза](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) скачайте ZIP и его файл `.zip.sha256` в новый каталог. В этом каталоге выполните команды:
+Beta `v2026.12.23.1-beta.1` предназначена для отдельной тестовой сборки Paperclip на коммите `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377`. Со [страницы релиза](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1-beta.1) скачайте ZIP и его файл `.zip.sha256` в новый каталог. В этом каталоге выполните команды:
 
 ```bash
-shasum -a 256 -c paperclip-localizations-v2026.12.22.1-beta.2.zip.sha256 &&
-unzip paperclip-localizations-v2026.12.22.1-beta.2.zip &&
-cd paperclip-localizations-v2026.12.22.1-beta.2 &&
+shasum -a 256 -c paperclip-localizations-v2026.12.23.1-beta.1.zip.sha256 &&
+unzip paperclip-localizations-v2026.12.23.1-beta.1.zip &&
+cd paperclip-localizations-v2026.12.23.1-beta.1 &&
 shasum -a 256 -c SHA256SUMS
 ```
 
@@ -50,7 +50,7 @@ node apply.mjs --repo /absolute/path/to/paperclip-localized --apply
 
 Установщик работает без сети и изменяет только исходники. После применения проверьте условия сборки ниже. Затем установите зависимости, выполните тесты и проверку типов и соберите приложение по инструкции **закреплённой ревизии Paperclip**. Проверьте основные экраны на тестовых данных. Для beta используйте отдельную тестовую среду. Развёртывание действующего экземпляра выполняется отдельно.
 
-Условия сборки и результаты приведены в [отчёте stable](../verification/v2026.12.22.1.md) и [отчёте beta](../verification/v2026.12.22.1-beta.2.md). На коммите Paperclip для beta файл блокировки зависимостей не соответствует настройкам рабочего пространства. Для проверки сборки файл пересоздали в изолированной копии исходников.
+Условия сборки и результаты приведены в [отчёте stable](../verification/v2026.12.22.1.md) и [отчёте beta](../verification/v2026.12.23.1-beta.1.md). На коммите Paperclip для beta файл блокировки зависимостей не соответствует настройкам рабочего пространства. Для проверки сборки файл пересоздали в изолированной копии исходников.
 
 ## Выбрать русский язык
 

@@ -1,10 +1,12 @@
 # Paperclip Localizations
 
+> **Beta candidate.** The `v2026.12.23.1-beta.1` tag is being prepared in a separate branch. Use [the published v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) for installations today.
+
 [Русский](README.md) · **English**
 
 > **Compatibility of the stable installation example:** package `v2026.12.22.1` targets Paperclip `v2026.1214.0` at `39ab339c76103f7731d7c6a9e81910985f3516a5`. Download the finalized package from its pinned tag, not a working branch. Do not apply an older patch to newer Paperclip source. See [checks and limitations](verification/v2026.12.22.1.md). Applying the patch does not deploy the application.
 
-[![Checks](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) · [Channels and verification](docs/RELEASES.md)
+[![Checks](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml/badge.svg)](https://github.com/DrMaks22/paperclip-localizations/actions/workflows/ci.yml) · [Stable](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) · [Beta](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1-beta.1) · [Channels and verification](docs/RELEASES.md)
 
 ![Paperclip Localizations — community translations for Paperclip](assets/cover.png)
 
@@ -12,12 +14,12 @@ An independent community project for translating the [Paperclip](https://github.
 
 ## Choose a channel
 
-Both releases fix the setup dialog opening on dashboard reload in a company with tasks and no agents. Use stable `v2026.12.22.1` for Paperclip `v2026.1214.0`, and beta `v2026.12.22.1-beta.2` for a test build at the pinned master snapshot.
+The beta candidate closes untranslated UI paths in settings, tasks, chats, and integration controls while retaining the setup dialog fix. Use stable `v2026.12.22.1` for Paperclip `v2026.1214.0`, and beta `v2026.12.23.1-beta.1` for a test build at the pinned master snapshot.
 
 | Localization channel | Compatible Paperclip version | Intended use |
 | --- | --- | --- |
 | [Stable — v2026.12.22.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1) | Official stable release **v2026.1214.0**, commit `39ab339` | For that stable version. English and Russian UI. |
-| [Beta — v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) | Reviewed **master snapshot**, commit `0d568864` | Prerelease for testing development code and new language catalogs. |
+| [Beta — v2026.12.23.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1-beta.1) | Reviewed **master snapshot**, commit `0d568864` | Prerelease for testing development code and new language catalogs. |
 
 **Stable and beta are different patches for different source revisions.** Beta does not target the stable release and does not automatically follow master. GitHub Releases reserves `Latest` for stable. Localization version numbers are separate from Paperclip's version numbers.
 
@@ -59,13 +61,13 @@ node apply.mjs --repo /absolute/path/to/paperclip-localized --apply
 
 The target worktree must be clean and match the `baseCommit` in the downloaded package's `manifest.json` exactly. The installer works offline: it checks and changes source files. Dependencies, the database, startup, and deployment remain part of your normal workflow.
 
-See the [stable report](verification/v2026.12.22.1.md) and [beta report](verification/v2026.12.22.1-beta.2.md) for the build conditions and verification results for each channel.
+See the [stable report](verification/v2026.12.22.1.md) and [beta report](verification/v2026.12.23.1-beta.1.md) for the build conditions and verification results for each channel.
 
 A repeated forward application or `--check` after application will refuse to proceed. Use `--reverse --check` to verify the installed patch, and `--reverse --apply` to remove it. See the [guide](docs/INSTALL.en.md#updating-and-removing-the-patch) for details and the update sequence.
 
 ## Compatibility and translation scope
 
-The selected release's `manifest.json` identifies the supported revision. Check the [stable manifest](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1/manifest.json) or the [beta manifest](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.2/manifest.json). Before updating an existing instance, prepare a backup and a separate build. Do not downgrade it to make the patch apply.
+The selected release's `manifest.json` identifies the supported revision. Check the [stable manifest](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1/manifest.json) or the [beta manifest](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.23.1-beta.1/manifest.json). Before updating an existing instance, prepare a backup and a separate build. Do not downgrade it to make the patch apply.
 
 The translation covers the catalogs and reviewed interface changes included in the release. A translated catalog alone does not establish that every dynamic screen is fully translated. User content, agent responses, logs, and raw provider diagnostics may remain in their original language.
 
