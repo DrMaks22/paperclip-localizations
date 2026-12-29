@@ -373,7 +373,11 @@
       "yearToDate": "С начала года",
       "allTime": "За всё время",
       "custom": "Произвольный период"
-    }
+    },
+    "mobileChatUnread_one": "Чат, {{count}} непрочитанный диалог",
+    "mobileChatUnread_few": "Чат, {{count}} непрочитанных диалога",
+    "mobileChatUnread_many": "Чат, {{count}} непрочитанных диалогов",
+    "mobileChatUnread_other": "Чат, {{count}} непрочитанного диалога"
   },
   "command": {
     "placeholder": "Поиск задач, агентов, проектов…",
@@ -456,7 +460,8 @@
     "endpoint_removed": "Подключение удалено",
     "validating": "Проверка",
     "resolving": "Выполнение действия",
-    "monitoring": "Мониторинг"
+    "monitoring": "Мониторинг",
+    "interrupted": "Прерван"
   },
   "priority": {
     "critical": "Критический",
@@ -1377,7 +1382,7 @@
     "profile": {
       "changePhoto": "Изменить фото",
       "clickAvatarToUpload": "Нажмите на аватар, чтобы загрузить новое изображение.",
-      "description": "Настройте отображение учётной записи в боковой панели и других разделах панели управления.",
+      "description": "Настройте отображение учётной записи в Paperclip.",
       "displayName": "Отображаемое имя",
       "displayNameHint": "Показывается внизу боковой панели и рядом с вашими комментариями.",
       "email": "Электронная почта",
@@ -5061,7 +5066,89 @@
     "entity_responsibility": "зона ответственности",
     "entity_responsibility_area": "направление",
     "entity_responsibility_dashboard_version": "версия панели зон ответственности",
-    "entity_user_preference": "настройка пользователя"
+    "entity_user_preference": "настройка пользователя",
+    "agentRun": "Запуск агента",
+    "taskRunColumn": "Задача / запуск",
+    "runTimeColumn": "Длительность",
+    "runWhenColumn": "Когда",
+    "entity_adapter_auth_session": "сессия авторизации адаптера",
+    "entity_agent_api_key": "ключ API агента",
+    "entity_agent_commentary": "отзыв агента",
+    "entity_agent_wakeup_request": "запрос на запуск агента",
+    "entity_ai_subscription": "подписка на ИИ",
+    "entity_announcement": "объявление",
+    "entity_asset": "ресурс",
+    "entity_attention_source": "источник уведомлений",
+    "entity_billing_invoice": "счёт",
+    "entity_budget_incident": "событие контроля бюджета",
+    "entity_channel": "канал",
+    "entity_chat_action": "действие в чате",
+    "entity_chat_endpoint": "подключение чата",
+    "entity_chat_publication": "публикация в чате",
+    "entity_company_membership": "участие в организации",
+    "entity_company_schema": "схема организации",
+    "entity_company_secret_proposal": "предложение по настройке секрета организации",
+    "entity_company_skill_comment": "комментарий к навыку",
+    "entity_company_skill_policy": "правила использования навыка",
+    "entity_company_skill_source": "источник навыка",
+    "entity_company_skill_test_input": "входные данные проверки навыка",
+    "entity_company_skill_test_run": "запуск проверки навыка",
+    "entity_company_skill_test_run_template": "шаблон запуска проверки навыка",
+    "entity_company_skill_version": "версия навыка",
+    "entity_connection_grant": "разрешение на подключение",
+    "entity_connector_instance": "экземпляр коннектора",
+    "entity_decision": "решение",
+    "entity_decision_queue": "очередь на рассмотрение",
+    "entity_decision_training_example": "пример для обучения принятию решений",
+    "entity_decision_training_export": "экспорт данных для обучения принятию решений",
+    "entity_environment": "среда",
+    "entity_environment_lease": "выделение среды",
+    "entity_external_object": "внешний объект",
+    "entity_finance_event": "финансовое событие",
+    "entity_folder": "папка",
+    "entity_instance_settings": "настройки экземпляра",
+    "entity_invite": "приглашение",
+    "entity_issue_access_grant": "разрешение на доступ к задаче",
+    "entity_issue_recovery_action": "действие по восстановлению задачи",
+    "entity_join_request": "запрос на вступление",
+    "entity_label": "метка",
+    "entity_managed_agent_profile": "профиль управляемого агента",
+    "entity_mcp_connection": "подключение MCP",
+    "entity_mcp_subscription": "подписка MCP",
+    "entity_ownership_record": "запись о владельце",
+    "entity_plugin": "плагин",
+    "entity_principal_permission_grants": "разрешения пользователя или агента",
+    "entity_remote_agent_profile": "профиль удалённого агента",
+    "entity_routine_run": "запуск регламента",
+    "entity_routine_trigger": "триггер регламента",
+    "entity_scheduled_board_post": "запланированная публикация",
+    "entity_secret": "секрет",
+    "entity_secret_provider_config": "настройки поставщика секретов",
+    "entity_secret_provider_config_discovery": "обнаружение настроек поставщика секретов",
+    "entity_slack_manager_grant": "разрешение на управление Slack",
+    "entity_smoke_lab": "лаборатория smoke-тестов",
+    "entity_smoke_run": "запуск smoke-теста",
+    "entity_smoke_run_step": "шаг smoke-теста",
+    "entity_status_card": "карточка состояния",
+    "entity_summary_slot": "блок сводки",
+    "entity_tailscale_connection": "подключение Tailscale",
+    "entity_tool_connection_import": "импорт подключения инструмента",
+    "entity_tool_example": "пример использования инструмента",
+    "entity_tool_mcp_gateway": "шлюз MCP для инструментов",
+    "entity_tool_mcp_skill": "навык MCP для инструментов",
+    "entity_tool_policy": "правила использования инструментов",
+    "entity_tool_profile": "профиль инструментов",
+    "entity_tool_profile_binding": "привязка профиля инструментов",
+    "entity_tool_profile_entry": "запись профиля инструментов",
+    "entity_tool_runtime_slot": "слот запуска инструмента",
+    "entity_tool_stdio_command_template": "шаблон команды для инструмента stdio",
+    "entity_user": "пользователь",
+    "entity_user_inbox_agent_policy": "правила работы агента с входящими пользователя",
+    "entity_user_secret_definition": "определение секрета пользователя",
+    "entity_voice_inbound_call": "входящий голосовой звонок",
+    "entity_voice_session": "голосовая сессия",
+    "entity_workspace_operation": "операция с рабочей областью",
+    "entity_workspace_runtime_service": "служба среды выполнения рабочей области"
   },
   "localizationRoutines": {
     "routine": "Регламент",
@@ -5382,7 +5469,8 @@
     "companyWide": "Во всей компании",
     "companyWideHelp": "Любая активность в компании служит основанием для запуска.",
     "selectCompanyLegacy": "Выберите организацию, чтобы просмотреть регламенты.",
-    "noRunsYet": "Запусков пока нет"
+    "noRunsYet": "Запусков пока нет",
+    "runSource_heartbeat": "запуск агента"
   },
   "localizationIssueLists": {
     "searchTasksPlaceholder": "Поиск задач…",
@@ -16492,7 +16580,21 @@
     "tool_connection_content_deletion_started": "начато удаление сохранённых данных подключения",
     "tool_connection_dedicated_account_shared": "агентам предоставлен доступ к выделенному аккаунту",
     "tool_connection_installs_updated": "обновлён список установок подключения",
-    "permission_grant_removed": "отзыв разрешения"
+    "permission_grant_removed": "отзыв разрешения",
+    "agent_computer_file_uploaded": "Загрузка файла на компьютер агента",
+    "agent_environment_moved": "Перенос агента в другую среду",
+    "agent_setup_progress_oauth_client_submitted": "Отправка данных клиента OAuth",
+    "ai_connection_settings_updated": "Обновление настроек подключения к ИИ",
+    "chat_photon_external_owner_retry": "Повторная попытка восстановить внешнее подключение Photon",
+    "chat_telegram_identity_discovered": "Определение учётной записи Telegram",
+    "label_updated": "Обновление метки",
+    "native_controller_source_evidence_preserved": "Сохранение данных исходного контроллера выполнения",
+    "native_harness_backup_preserved": "Сохранение резервной копии среды выполнения",
+    "native_harness_backup_source_gone_recorded": "Регистрация отсутствия источника резервной копии среды выполнения",
+    "native_harness_filesystem_independence_verified": "Подтверждение независимости файловой системы среды выполнения",
+    "native_runtime_skill_assets_preserved": "Сохранение файлов навыков среды выполнения",
+    "project_skills_import_requested": "Запрос на импорт навыков в проект",
+    "voice_inbound_allowlist_approved": "Входящий звонок разрешён по списку доступа"
   },
   "localizationMembership": {
     "join": "Показать",
@@ -16521,14 +16623,18 @@
     "last30days": "Исследуйте, что люди действительно говорят о любой теме за последние 30 дней. Собирайте публикации и показатели вовлечённости из Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub и других веб-источников.",
     "prepare_mcp_integration": "Подготавливайте интеграции MCP и внешних сервисов: исследуйте источники и указывайте ссылки на них, создавайте пул-реквест с материалами, получайте от человека одобрение конкретной ревизии и для каждого одобренного подключения готовьте отдельный пул-реквест коннектора Paperclip на согласование. Используйте этот навык для исследования и внедрения новых интеграций, а не для разработки коннекторов в обход установленных инструкций.",
     "paperclip": "Для задач и периодических запусков под управлением Paperclip: изучение контекста задачи, передача документов и файлов, обновление сведений о завершении работы и блокировках, координация и делегирование работы, соблюдение правил управления компанией. Включает операции API контура управления для назначений, комментариев, согласований и регламентов.",
-    "paperclip_board": "Управляйте организацией в Paperclip через чат с правами члена совета. Используйте для первоначальной настройки, управления организацией и агентами, согласований, контроля задач и расходов, проверки результатов работы и помощи в поиске нужных разделов веб-интерфейса Paperclip.",
+    "paperclip_board": "Управляйте организацией Paperclip из чата от имени пользователя. Навык помогает с начальной настройкой, управлением организацией и агентами, согласованиями, контролем задач и расходов. С ним можно проверять результаты работы и находить нужные разделы интерфейса.",
     "paperclip_converting_plans_to_tasks": "Определите, нужно ли делегировать работу в Paperclip, назначьте исполнителей для необходимых задач и укажите реальные зависимости между ними. Используйте навык для перехода от согласованного плана к выполнению работы.",
     "paperclip_create_agent": "Создавайте агентов в Paperclip с соблюдением правил найма. Используйте для изучения настроек адаптеров, сравнения конфигураций агентов, подготовки промпта и настроек нового агента и отправки заявки на найм.",
     "para_memory_files": "Используйте файлы, организованные по системе PARA, как долговременную память: сохраняйте, находите, упорядочивайте и поддерживайте знания между сеансами. Используйте их для хранения фактов, ежедневных заметок, записей о сущностях, еженедельных обобщений, неявных привычек пользователя и сведений о планах, а также для обращения к сохранённым знаниям.",
     "bundledSource": "Встроенные навыки Paperclip",
     "bundledAuthor": "Paperclip",
     "complain": "Самостоятельно отправьте короткую жалобу в свободной форме на инструменты агента или сам процесс работы. Передайте непосредственную реакцию, не сглаживая формулировки. Отправьте её по собственной инициативе, без запроса разрешения, предварительного показа или уведомления, а затем продолжайте основную задачу.",
-    "suggestion_box": "Предложите конкретное улучшение, заметив в работе агента существенную трудность, с которой могут столкнуться и другие агенты. Отправьте предложение по собственной инициативе, без запроса разрешения, предварительного показа или уведомления, а затем продолжайте основную задачу."
+    "suggestion_box": "Предложите конкретное улучшение, заметив в работе агента существенную трудность, с которой могут столкнуться и другие агенты. Отправьте предложение по собственной инициативе, без запроса разрешения, предварительного показа или уведомления, а затем продолжайте основную задачу.",
+    "agentmail": "Через назначенный ящик AgentMail читайте задачи, поступившие по почте, и проверяйте доставку. Отправляйте письма и отвечайте на них по явной команде. Навык добавляется автоматически при назначении ящика.",
+    "slack": "В переписке Slack, задачах Paperclip и регламентах используйте назначенного бота Slack, чтобы читать общие обсуждения и работать вместе с коллегами.",
+    "paperclip_lite": "Координируйте работу в каналах, очередях и задачах Paperclip через утилиту `pc`. Навык помогает внешним агентам, таким как Claude Code, Codex, OpenCode и Gemini, читать обсуждения, публиковать обновления, брать задачи из общей очереди, продлевать и завершать аренду с защитой от устаревших действий и ждать событий.",
+    "first_task": "Помогите пользователю с первой задачей в Paperclip, если в её описании указано «/first-task». Разберите первый ответ, уточните цель и предложите план или одну задачу. Прежде чем нанимать агентов или приступать к работе, дождитесь согласия пользователя."
   },
   "localizationPhaseSummary": {
     "readFiles_one": "Прочитан {{count}} файл",
@@ -29240,7 +29346,10 @@
     "savedGoogleSignInDeleted": "Paperclip удалил сохранённые данные входа в Google.",
     "addAgentToWorkspace": "Добавить {{agent}} в {{workspace}}",
     "antigravityRedirect": "Завершите вход в окне Antigravity и вернитесь сюда. Если браузер открыт на другом компьютере и страница перенаправления на <code>{{host}}</code> не загружается, скопируйте полный URL из адресной строки и вставьте его ниже.",
-    "claimEpoch": "номер захвата {{epoch}}"
+    "claimEpoch": "номер захвата {{epoch}}",
+    "runHistoryTaskCompleted": "Задача выполнена",
+    "runHistoryRecoveryResolved": "Восстановление завершено",
+    "runHistoryRunRecorded": "Запуск зарегистрирован"
   },
   "dec07Plural": {
     "changedFiles_one": "Изменён {{count}} файл",
@@ -29444,7 +29553,8 @@
     "agentCount_one": "{{count}} агента",
     "agentCount_few": "{{count}} агентов",
     "agentCount_many": "{{count}} агентов",
-    "agentCount_other": "{{count}} агентов"
+    "agentCount_other": "{{count}} агентов",
+    "inboxForTeammate": "Для коллеги"
   },
   "dec21Stable": {
     "connection": {
@@ -30321,5 +30431,100 @@
     "configureConsent": "Настроить экран согласия OAuth и разрешения",
     "createClient": "Создать веб-клиент OAuth 2.0",
     "sendClient": "Передать параметры клиента OAuth в Paperclip"
+  },
+  "stableUiAudit": {
+    "artifacts": {
+      "layout": "Вид артефактов",
+      "grid": "Сетка",
+      "compact": "Компактная сетка"
+    },
+    "account": {
+      "localWorkspace": "Локальная рабочая область"
+    }
+  },
+  "dec29PluginManifest": {
+    "boxd": {
+      "name": "Провайдер песочниц boxd",
+      "description": "Плагин запускает среды Paperclip в микро-ВМ boxd. Для повторно используемых сред поддерживаются приостановка и возобновление микро-ВМ.",
+      "driverName": "Машина boxd"
+    },
+    "cloudflare": {
+      "name": "Провайдер песочниц Cloudflare",
+      "description": "Официальный плагин Paperclip для создания песочниц Cloudflare через мост на базе Worker, развёрнутый администратором.",
+      "driverName": "Песочница Cloudflare"
+    },
+    "createos": {
+      "name": "Провайдер песочниц CreateOS",
+      "description": "Запускает агентов Paperclip в песочницах CreateOS.",
+      "driverName": "Песочница CreateOS"
+    },
+    "daytona": {
+      "name": "Провайдер песочниц Daytona",
+      "description": "Официальный плагин Paperclip, который создаёт песочницы Daytona для использования в качестве сред выполнения.",
+      "driverName": "Песочница Daytona"
+    },
+    "e2b": {
+      "name": "Провайдер песочниц E2B",
+      "description": "Официальный плагин Paperclip, который создаёт облачные песочницы E2B для использования в качестве сред выполнения.",
+      "driverName": "Облачная песочница E2B"
+    },
+    "exeDev": {
+      "name": "Провайдер песочниц exe.dev",
+      "description": "Создаёт виртуальные машины exe.dev для выполнения задач в Paperclip.",
+      "driverName": "ВМ exe.dev"
+    },
+    "kubernetes": {
+      "name": "Песочница Kubernetes (альфа)",
+      "description": "Официальный плагин Paperclip для песочниц Kubernetes на базе kubernetes-sigs/agent-sandbox (v1alpha1). В альфа-версии возможны несовместимые изменения по мере развития CRD. Если в кластере нет agent-sandbox, плагин использует стабильный режим заданий batch/v1."
+    },
+    "modal": {
+      "name": "Провайдер песочниц Modal",
+      "description": "Официальный плагин Paperclip, который создаёт песочницы Modal для использования в качестве сред выполнения.",
+      "driverName": "Песочница Modal"
+    },
+    "novita": {
+      "name": "Провайдер песочниц Novita",
+      "description": "Создаёт среды Novita Agent Sandbox для запуска агентов Paperclip.",
+      "driverName": "Песочница Novita"
+    },
+    "fakeSandbox": {
+      "name": "Тестовый провайдер песочниц",
+      "description": "Официальный детерминированный плагин для проверки интеграции провайдеров песочниц с Paperclip без внешней инфраструктуры.",
+      "driverName": "Тестовый провайдер песочниц"
+    },
+    "workspaceDiff": {
+      "name": "Изменения в рабочей области",
+      "description": "Добавляет вкладку «Изменения» в рабочие области запусков и проектов. Плагин определяет изменения в Git локально и отображает их через @pierre/diffs."
+    },
+    "llmWiki": {
+      "name": "Вики для LLM",
+      "description": "Плагин локальной вики для LLM. Поддерживает загрузку источников, просмотр страниц, запросы, проверку и обслуживание вики.",
+      "folderName": "Корневая папка вики",
+      "folderDescription": "В локальной папке организации хранятся исходные материалы, страницы вики, сводки проектов Paperclip в wiki/projects/ и файлы AGENTS.md, IDEA.md, wiki/index.md и wiki/log.md."
+    },
+    "authoringSmoke": {
+      "name": "Пример проверки разработки плагинов",
+      "description": "Плагин Paperclip"
+    },
+    "orchestrationSmoke": {
+      "name": "Пример проверки оркестрации плагинов",
+      "description": "Официальный тестовый плагин, который проверяет возможности оркестрации через API плагинов Paperclip."
+    },
+    "helloWorld": {
+      "name": "Виджет Hello World (пример)",
+      "description": "Учебный плагин интерфейса, который добавляет простой виджет Hello World на панель Paperclip."
+    },
+    "fileBrowser": {
+      "name": "Обозреватель файлов (пример)",
+      "description": "Плагин добавляет ссылку «Файлы» под каждым проектом на боковой панели и вкладку с обозревателем и редактором файлов на странице проекта. Под комментариями он показывает ссылки на упомянутые файлы и добавляет в контекстное меню комментария действие для их открытия."
+    },
+    "kitchenSink": {
+      "name": "Пример возможностей плагинов",
+      "description": "Демонстрирует возможности API плагинов Paperclip. В примере есть компоненты интерфейса, действия моста, события, задания, вебхуки, инструменты, доступ к локальной рабочей области и диагностика среды выполнения."
+    },
+    "categoryUi": "Интерфейс"
+  },
+  "dec29PluginMarketplace": {
+    "otherCategory": "Другое"
   }
 }

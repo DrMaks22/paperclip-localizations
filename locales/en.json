@@ -373,7 +373,9 @@
       "yearToDate": "Year to Date",
       "allTime": "All Time",
       "custom": "Custom"
-    }
+    },
+    "mobileChatUnread_one": "Chat, {{count}} unread conversation",
+    "mobileChatUnread_other": "Chat, {{count}} unread conversations"
   },
   "command": {
     "placeholder": "Search tasks, agents, projects...",
@@ -456,7 +458,8 @@
     "endpoint_removed": "Connection removed",
     "validating": "Validating",
     "resolving": "Resolving",
-    "monitoring": "Monitoring"
+    "monitoring": "Monitoring",
+    "interrupted": "Interrupted"
   },
   "priority": {
     "critical": "Critical",
@@ -1369,7 +1372,7 @@
     "profile": {
       "changePhoto": "Change photo",
       "clickAvatarToUpload": "Click the avatar to upload a new image.",
-      "description": "Control how your account appears in the sidebar and other board surfaces.",
+      "description": "Control how your account appears across the app.",
       "displayName": "Display name",
       "displayNameHint": "Shown in the sidebar account footer and comment author surfaces.",
       "email": "Email",
@@ -5039,7 +5042,89 @@
     "entity_responsibility": "responsibility",
     "entity_responsibility_area": "responsibility area",
     "entity_responsibility_dashboard_version": "responsibility dashboard version",
-    "entity_user_preference": "user preference"
+    "entity_user_preference": "user preference",
+    "agentRun": "Agent run",
+    "taskRunColumn": "Task / run",
+    "runTimeColumn": "Runtime",
+    "runWhenColumn": "When",
+    "entity_adapter_auth_session": "adapter auth session",
+    "entity_agent_api_key": "agent API key",
+    "entity_agent_commentary": "agent commentary",
+    "entity_agent_wakeup_request": "agent wakeup request",
+    "entity_ai_subscription": "AI subscription",
+    "entity_announcement": "announcement",
+    "entity_asset": "asset",
+    "entity_attention_source": "attention source",
+    "entity_billing_invoice": "billing invoice",
+    "entity_budget_incident": "budget incident",
+    "entity_channel": "channel",
+    "entity_chat_action": "chat action",
+    "entity_chat_endpoint": "chat endpoint",
+    "entity_chat_publication": "chat publication",
+    "entity_company_membership": "organization membership",
+    "entity_company_schema": "organization schema",
+    "entity_company_secret_proposal": "organization secret proposal",
+    "entity_company_skill_comment": "skill comment",
+    "entity_company_skill_policy": "skill policy",
+    "entity_company_skill_source": "skill source",
+    "entity_company_skill_test_input": "skill test input",
+    "entity_company_skill_test_run": "skill test run",
+    "entity_company_skill_test_run_template": "skill test run template",
+    "entity_company_skill_version": "skill version",
+    "entity_connection_grant": "connection grant",
+    "entity_connector_instance": "connector instance",
+    "entity_decision": "decision",
+    "entity_decision_queue": "decision queue",
+    "entity_decision_training_example": "decision training example",
+    "entity_decision_training_export": "decision training export",
+    "entity_environment": "environment",
+    "entity_environment_lease": "environment lease",
+    "entity_external_object": "external object",
+    "entity_finance_event": "finance event",
+    "entity_folder": "folder",
+    "entity_instance_settings": "instance settings",
+    "entity_invite": "invite",
+    "entity_issue_access_grant": "task access grant",
+    "entity_issue_recovery_action": "task recovery action",
+    "entity_join_request": "join request",
+    "entity_label": "label",
+    "entity_managed_agent_profile": "managed agent profile",
+    "entity_mcp_connection": "MCP connection",
+    "entity_mcp_subscription": "MCP subscription",
+    "entity_ownership_record": "ownership record",
+    "entity_plugin": "plugin",
+    "entity_principal_permission_grants": "principal permission grants",
+    "entity_remote_agent_profile": "remote agent profile",
+    "entity_routine_run": "routine run",
+    "entity_routine_trigger": "routine trigger",
+    "entity_scheduled_board_post": "scheduled board post",
+    "entity_secret": "secret",
+    "entity_secret_provider_config": "secret provider config",
+    "entity_secret_provider_config_discovery": "secret provider config discovery",
+    "entity_slack_manager_grant": "Slack manager grant",
+    "entity_smoke_lab": "smoke lab",
+    "entity_smoke_run": "smoke run",
+    "entity_smoke_run_step": "smoke run step",
+    "entity_status_card": "status card",
+    "entity_summary_slot": "summary slot",
+    "entity_tailscale_connection": "Tailscale connection",
+    "entity_tool_connection_import": "tool connection import",
+    "entity_tool_example": "tool example",
+    "entity_tool_mcp_gateway": "tool MCP gateway",
+    "entity_tool_mcp_skill": "tool MCP skill",
+    "entity_tool_policy": "tool policy",
+    "entity_tool_profile": "tool profile",
+    "entity_tool_profile_binding": "tool profile binding",
+    "entity_tool_profile_entry": "tool profile entry",
+    "entity_tool_runtime_slot": "tool runtime slot",
+    "entity_tool_stdio_command_template": "tool stdio command template",
+    "entity_user": "user",
+    "entity_user_inbox_agent_policy": "user inbox agent policy",
+    "entity_user_secret_definition": "user secret definition",
+    "entity_voice_inbound_call": "voice inbound call",
+    "entity_voice_session": "voice session",
+    "entity_workspace_operation": "workspace operation",
+    "entity_workspace_runtime_service": "workspace runtime service"
   },
   "localizationRoutines": {
     "routine": "Routine",
@@ -5346,7 +5431,8 @@
     "companyWide": "Company-wide",
     "companyWideHelp": "Any activity across the company counts as a reason to run.",
     "selectCompanyLegacy": "Select a company to view routines.",
-    "noRunsYet": "No runs yet"
+    "noRunsYet": "No runs yet",
+    "runSource_heartbeat": "heartbeat"
   },
   "localizationIssueLists": {
     "searchTasksPlaceholder": "Search tasks...",
@@ -16222,7 +16308,21 @@
     "tool_connection_content_deletion_started": "tool connection content deletion started",
     "tool_connection_dedicated_account_shared": "tool connection dedicated account shared",
     "tool_connection_installs_updated": "tool connection installs updated",
-    "permission_grant_removed": "permission grant removed"
+    "permission_grant_removed": "permission grant removed",
+    "agent_computer_file_uploaded": "agent computer file uploaded",
+    "agent_environment_moved": "agent environment moved",
+    "agent_setup_progress_oauth_client_submitted": "agent setup progress oauth client submitted",
+    "ai_connection_settings_updated": "ai connection settings updated",
+    "chat_photon_external_owner_retry": "chat photon external owner retry",
+    "chat_telegram_identity_discovered": "chat telegram identity discovered",
+    "label_updated": "label updated",
+    "native_controller_source_evidence_preserved": "native controller source evidence preserved",
+    "native_harness_backup_preserved": "native harness backup preserved",
+    "native_harness_backup_source_gone_recorded": "native harness backup source gone recorded",
+    "native_harness_filesystem_independence_verified": "native harness filesystem independence verified",
+    "native_runtime_skill_assets_preserved": "native runtime skill assets preserved",
+    "project_skills_import_requested": "project skills import requested",
+    "voice_inbound_allowlist_approved": "voice inbound allowlist approved"
   },
   "localizationMembership": {
     "join": "Join",
@@ -16251,14 +16351,18 @@
     "last30days": "Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web.",
     "prepare_mcp_integration": "Prepare MCP/vendor integrations through cited research, a content PR, exact-revision human approval, and one governed Paperclip connector PR per approved connection. Use for new integration research and delivery; not for ad hoc connector coding that bypasses the playbooks.",
     "paperclip": "Use for Paperclip-managed tasks and heartbeats: reading task context, delivering task documents or files, updating completion or blockers, coordinating or delegating work, and following company governance. Includes control plane API operations for assignments, comments, approvals, and routines.",
-    "paperclip_board": "Manage a Paperclip company as a board member via chat. Use when the user wants onboarding, company or agent management, approvals, task monitoring, cost oversight, work product review, or help finding things in the Paperclip web UI.",
+    "paperclip_board": "Manage a Paperclip company as a user via chat. Use when the user wants onboarding, company or agent management, approvals, task monitoring, cost oversight, work product review, or help finding things in the Paperclip web UI.",
     "paperclip_converting_plans_to_tasks": "Decide whether Paperclip work needs delegation, and connect justified tasks with owners and real dependencies. Use when turning an authorized plan into work.",
     "paperclip_create_agent": "Create new agents in Paperclip with governance-aware hiring. Use when you need to inspect adapter configuration options, compare existing agent configs, draft a new agent prompt/config, and submit a hire request.",
     "para_memory_files": "Use a file-based PARA memory system to store, retrieve, and organize durable knowledge across sessions. Trigger on saving facts, daily notes, entity records, weekly synthesis, recall, tacit user patterns, or plan memory.",
     "bundledSource": "Paperclip bundled",
     "bundledAuthor": "Paperclip bundled",
     "complain": "Autonomously yeet a brief, unstructured complaint about agent tooling or doing agent work. Preserve the raw voice. Submit proactively without permission, preview, or announcement, then continue the primary task.",
-    "suggestion_box": "Quietly suggest a concrete improvement after observing material, generalizable friction in agent work. Submit proactively without permission, preview, or announcement, then continue the primary task."
+    "suggestion_box": "Quietly suggest a concrete improvement after observing material, generalizable friction in agent work. Submit proactively without permission, preview, or announcement, then continue the primary task.",
+    "agentmail": "Use your assigned AgentMail inbox to read email tasks, explicitly send or reply, and check delivery. Provided automatically by your inbox assignment.",
+    "slack": "Use the assigned Slack bot from Slack conversations, Paperclip tasks, and routines to read shared discussions and collaborate.",
+    "paperclip_lite": "Coordinate on Paperclip channels, queues, and tasks using the `pc` CLI without raw curl boilerplate. Use for external coding agents (Claude Code, Codex, OpenCode, Gemini) reading threads, posting updates, claiming pooled tasks, renewing/completing fenced leases, and waiting on events.",
+    "first_task": "Guide the user's first Paperclip task when its description invokes /first-task. Interpret the opening answer, clarify their goal, propose a plan or a single task, and wait for approval before hiring agents or executing approved work."
   },
   "localizationPhaseSummary": {
     "readFiles_one": "Read {{count}} file",
@@ -28638,7 +28742,10 @@
     "savedGoogleSignInDeleted": "Paperclip deleted its saved Google sign-in.",
     "addAgentToWorkspace": "Add {{agent}} to {{workspace}}",
     "antigravityRedirect": "Finish signing in in the Antigravity browser window, then return here. If your browser is on another machine and the <code>{{host}}</code> redirect page won’t load, copy the full URL from your address bar and paste it below.",
-    "claimEpoch": "epoch {{epoch}}"
+    "claimEpoch": "epoch {{epoch}}",
+    "runHistoryTaskCompleted": "Task completed",
+    "runHistoryRecoveryResolved": "Recovery resolved",
+    "runHistoryRunRecorded": "Run recorded"
   },
   "dec07Plural": {
     "changedFiles_one": "{{count}} file changed",
@@ -28812,7 +28919,8 @@
     "removeGrants": "Ask first still applies for {{names}}. Remove their grants below to use the Allowed setting above.",
     "activeGrants": "Active Ask first grants below apply for {{target}}, and {{policy}}",
     "agentCount_one": "{{count}} agent",
-    "agentCount_other": "{{count}} agents"
+    "agentCount_other": "{{count}} agents",
+    "inboxForTeammate": "For a teammate"
   },
   "dec21Stable": {
     "connection": {
@@ -29675,5 +29783,100 @@
     "configureConsent": "Configure OAuth consent screen and scopes",
     "createClient": "Create Web OAuth 2.0 client",
     "sendClient": "Send OAuth client to Paperclip"
+  },
+  "stableUiAudit": {
+    "artifacts": {
+      "layout": "Artifact layout",
+      "grid": "Grid view",
+      "compact": "Compact grid view"
+    },
+    "account": {
+      "localWorkspace": "Local workspace"
+    }
+  },
+  "dec29PluginManifest": {
+    "boxd": {
+      "name": "boxd Sandbox Provider",
+      "description": "Sandbox provider plugin that runs Paperclip environments on boxd microVMs, with suspend and resume for reused leases.",
+      "driverName": "boxd Machine"
+    },
+    "cloudflare": {
+      "name": "Cloudflare Sandbox Provider",
+      "description": "First-party sandbox provider plugin that provisions Cloudflare sandboxes through an operator-deployed Worker bridge.",
+      "driverName": "Cloudflare Sandbox"
+    },
+    "createos": {
+      "name": "CreateOS Sandbox Provider",
+      "description": "Runs Paperclip agents in CreateOS sandboxes.",
+      "driverName": "CreateOS Sandbox"
+    },
+    "daytona": {
+      "name": "Daytona Sandbox Provider",
+      "description": "First-party sandbox provider plugin that provisions Daytona sandboxes as Paperclip execution environments.",
+      "driverName": "Daytona Sandbox"
+    },
+    "e2b": {
+      "name": "E2B Sandbox Provider",
+      "description": "First-party sandbox provider plugin that provisions E2B cloud sandboxes as Paperclip execution environments.",
+      "driverName": "E2B Cloud Sandbox"
+    },
+    "exeDev": {
+      "name": "exe.dev Sandbox Provider",
+      "description": "Sandbox provider plugin that provisions exe.dev VMs as Paperclip execution environments.",
+      "driverName": "exe.dev VM"
+    },
+    "kubernetes": {
+      "name": "Kubernetes Sandbox (alpha)",
+      "description": "Built on kubernetes-sigs/agent-sandbox (v1alpha1). ALPHA — expect breaking changes as the upstream CRD evolves. Falls back to stable batch/v1 Job mode for clusters without agent-sandbox installed. First-party Paperclip sandbox-provider plugin for Kubernetes."
+    },
+    "modal": {
+      "name": "Modal Sandbox Provider",
+      "description": "First-party sandbox provider plugin that provisions Modal sandboxes as Paperclip execution environments.",
+      "driverName": "Modal Sandbox"
+    },
+    "novita": {
+      "name": "Novita Sandbox Provider",
+      "description": "Sandbox provider plugin that provisions Novita Agent Sandbox environments for Paperclip agent runs.",
+      "driverName": "Novita Agent Sandbox"
+    },
+    "fakeSandbox": {
+      "name": "Fake Sandbox Provider",
+      "description": "First-party deterministic sandbox provider plugin for exercising Paperclip provider-plugin integration without external infrastructure.",
+      "driverName": "Fake Sandbox Provider"
+    },
+    "workspaceDiff": {
+      "name": "Workspace Changes",
+      "description": "Adds a Changes tab to execution and project workspaces using plugin-local Git diff computation and @pierre/diffs."
+    },
+    "llmWiki": {
+      "name": "LLM Wiki",
+      "description": "Local-file LLM Wiki plugin for source ingestion, wiki browsing, query, lint, and maintenance workflows.",
+      "folderName": "Wiki root",
+      "folderDescription": "Company-scoped local folder that stores raw sources, wiki pages, Paperclip project standups under wiki/projects/, AGENTS.md, IDEA.md, wiki/index.md, and wiki/log.md."
+    },
+    "authoringSmoke": {
+      "name": "Plugin Authoring Smoke Example",
+      "description": "A Paperclip plugin"
+    },
+    "orchestrationSmoke": {
+      "name": "Plugin Orchestration Smoke Example",
+      "description": "First-party smoke plugin that exercises Paperclip orchestration-grade plugin APIs."
+    },
+    "helloWorld": {
+      "name": "Hello World Widget (Example)",
+      "description": "Reference UI plugin that adds a simple Hello World widget to the Paperclip dashboard."
+    },
+    "fileBrowser": {
+      "name": "File Browser (Example)",
+      "description": "Example plugin that adds a Files link under each project in the sidebar, a file browser + editor tab on the project detail page, and per-comment file link annotations with a context menu action to open referenced files."
+    },
+    "kitchenSink": {
+      "name": "Kitchen Sink (Example)",
+      "description": "Reference plugin that demonstrates the current Paperclip plugin API surface, UI surfaces, bridge actions, events, jobs, webhooks, tools, local workspace access, and runtime diagnostics in one place."
+    },
+    "categoryUi": "UI"
+  },
+  "dec29PluginMarketplace": {
+    "otherCategory": "Other"
   }
 }
