@@ -1,7 +1,5 @@
 # Installation
 
-> **Stable candidate for Paperclip `v2026.1221.0`.** The commands with tag `v2026.12.30.1` apply after publication. [Stable v2026.12.29.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1) is available for current installations.
-
 > **Stable v2026.12.30.1** targets only Paperclip `v2026.1221.0` at `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Verify the exact commit and checksums first. See [checks and limitations](../verification/v2026.12.30.1.md).
 
 [Overview](../README.en.md) · [Русский](INSTALL.ru.md) · [Install with an agent](AGENT-INSTALL.md)

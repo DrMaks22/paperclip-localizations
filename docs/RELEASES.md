@@ -2,9 +2,9 @@
 
 [Русская главная](../README.md) · [English overview](../README.en.md)
 
-> **Stable:** [v2026.12.29.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1), Paperclip v2026.1221.0, Latest. **Beta:** [v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2), проверенный снимок master / reviewed master snapshot, Pre-release.
+> **Stable:** [v2026.12.30.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1), Paperclip v2026.1221.0, Latest. **Beta:** [v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2), проверенный снимок master / reviewed master snapshot, Pre-release.
 
-> Опубликованный пакет stable / Published stable package: `v2026.12.29.1` для / for Paperclip `v2026.1221.0`. [Проверки и ограничения / Checks and limitations](../verification/v2026.12.29.1.md).
+> Опубликованный пакет stable / Published stable package: `v2026.12.30.1` для / for Paperclip `v2026.1221.0`. [Проверки и ограничения / Checks and limitations](../verification/v2026.12.30.1.md).
 
 Опубликованные теги и файлы, включая [v2026.9.17.1 для Paperclip v2026.916.0](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.17.1), сохраняются неизменными. Published tags and assets, including that previous stable, remain immutable. Рабочая ветка не заменяет релиз; её можно удалить только после разрешённой публикации и [проверки сохранности результата](MAINTENANCE.md#after-publication-close-completed-branches). A working branch is not a release; remove it only after an approved publication and those preservation checks.
 
@@ -12,30 +12,24 @@
 
 Предыдущий stable [v2026.10.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.13.1) предназначен для Paperclip `v2026.1012.0`; его тег и файлы неизменны. The previous stable targets only that official version; its tag and assets are unchanged.
 
-## Кандидат stable / Stable candidate
-
-`v2026.12.30.1` закрывает пропуски перевода в разделах «Входящие», «Чат», «Плагины» и других экранах официального Paperclip `v2026.1221.0`. [Отчёт о проверке](../verification/v2026.12.30.1.md).
-
-`v2026.12.30.1` fixes missing UI translations on the same official Paperclip commit and keeps the `pinned-en-ru` profile. [Verification report](../verification/v2026.12.30.1.md).
-
 ## Русский
 
-`v2026.12.29.1` обновляет русскую локализацию для официального Paperclip v2026.1221.0; `v2026.12.22.1-beta.2` — для отдельного проверенного снимка master. Вертикальный переключатель сохранён. Более ранний stable [v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) остаётся доступен для Paperclip v2026.1023.0; более ранний beta [v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) — для своей основы master. Их теги и файлы неизменны. Патчи не накладываются друг на друга.
+`v2026.12.30.1` обновляет русскую локализацию для официального Paperclip v2026.1221.0; `v2026.12.22.1-beta.2` — для отдельного проверенного снимка master. Вертикальный переключатель сохранён. Более ранний stable [v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) остаётся доступен для Paperclip v2026.1023.0; более ранний beta [v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) — для своей основы master. Их теги и файлы неизменны. Патчи не накладываются друг на друга.
 
-У локализации два независимых канала. Номер нашего релиза обозначает выпуск пакета перевода, а не версию самого Paperclip. Stable `v2026.12.29.1` предназначен для официального выпуска Paperclip `v2026.1221.0`. Beta `v2026.12.22.1-beta.2` обновлена для проверенного снимка master от 21 декабря 2026 года.
+У локализации два независимых канала. Номер нашего релиза обозначает выпуск пакета перевода, а не версию самого Paperclip. Stable `v2026.12.30.1` предназначен для официального выпуска Paperclip `v2026.1221.0`. Beta `v2026.12.22.1-beta.2` обновлена для проверенного снимка master от 21 декабря 2026 года.
 
 | | Stable | Beta |
 | --- | --- | --- |
-| Релиз локализации | [v2026.12.29.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1) | [v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) |
+| Релиз локализации | [v2026.12.30.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1) | [v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) |
 | Основа Paperclip | [Официальный стабильный v2026.1221.0](https://github.com/paperclipai/paperclip/releases/tag/v2026.1221.0) | Снимок master от 21 декабря 2026 года |
 | Точный коммит Paperclip | `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7` | `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377` |
 | Метка GitHub | `Latest` | `Pre-release`, не `Latest` |
 | Языки | Английский и русский, профиль `pinned-en-ru` | Английский и русский; подключение новых проверенных JSON-каталогов |
-| Проверки | [Отчёт stable: результаты и ограничения](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.29.1/verification/v2026.12.29.1.md) | [Отчёт beta](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.2/verification/v2026.12.22.1-beta.2.md) |
+| Проверки | [Отчёт stable: результаты и ограничения](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.30.1/verification/v2026.12.30.1.md) | [Отчёт beta](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.2/verification/v2026.12.22.1-beta.2.md) |
 
-Для Paperclip `v2026.1221.0` выбирайте stable `v2026.12.29.1`. Для Paperclip `v2026.1117.0` доступен [stable v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1). Для Paperclip `v2026.1005.0` остаётся доступен неизменяемый [stable v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [stable v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Для отдельной тестовой сборки на указанном в таблице коммите master выбирайте beta. Перед развёртыванием проверьте выбранный канал в своей среде: ошибки возможны в обоих. Обозначение beta связано с предварительной версией Paperclip и не означает, что русский перевод выполнен хуже.
+Для Paperclip `v2026.1221.0` выбирайте stable `v2026.12.30.1`. Для Paperclip `v2026.1117.0` доступен [stable v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1). Для Paperclip `v2026.1005.0` остаётся доступен неизменяемый [stable v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [stable v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Для отдельной тестовой сборки на указанном в таблице коммите master выбирайте beta. Перед развёртыванием проверьте выбранный канал в своей среде: ошибки возможны в обоих. Обозначение beta связано с предварительной версией Paperclip и не означает, что русский перевод выполнен хуже.
 
-У этой официальной базы проверена установка с неизменённым lockfile и отключёнными lifecycle-скриптами. [Отчёт](../verification/v2026.12.29.1.md) отдельно описывает результаты и ограничения локализации.
+У этой официальной базы проверена установка с неизменённым lockfile и отключёнными lifecycle-скриптами. [Отчёт](../verification/v2026.12.30.1.md) отдельно описывает результаты и ограничения локализации.
 
 На коммите Paperclip для beta файл блокировки зависимостей не соответствует настройкам рабочего пространства. Для проверки сборки файл пересоздали в изолированной копии исходников. [Отчёт beta](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.2/verification/v2026.12.22.1-beta.2.md).
 
@@ -81,16 +75,16 @@ Stable обновляется для официальных стабильных
 
 ## English
 
-`v2026.12.29.1` updates Russian localization for official Paperclip v2026.1221.0; `v2026.12.22.1-beta.2` targets a separately reviewed master snapshot. The vertical selector is retained. Earlier [stable v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) remains available for Paperclip v2026.1023.0; earlier [beta v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) retains its own master base. Their tags and assets remain immutable. Do not stack patches.
+`v2026.12.30.1` updates Russian localization for official Paperclip v2026.1221.0; `v2026.12.22.1-beta.2` targets a separately reviewed master snapshot. The vertical selector is retained. Earlier [stable v2026.11.3.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1) remains available for Paperclip v2026.1023.0; earlier [beta v2026.11.3.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.3.1-beta.1) retains its own master base. Their tags and assets remain immutable. Do not stack patches.
 
-The two channels target different Paperclip source revisions. Our release number identifies the localization package, not the Paperclip version. Stable `v2026.12.29.1` targets the official Paperclip `v2026.1221.0` release. Beta `v2026.12.22.1-beta.2` targets the master snapshot from December 21, 2026.
+The two channels target different Paperclip source revisions. Our release number identifies the localization package, not the Paperclip version. Stable `v2026.12.30.1` targets the official Paperclip `v2026.1221.0` release. Beta `v2026.12.22.1-beta.2` targets the master snapshot from December 21, 2026.
 
-- **[Stable `v2026.12.29.1`](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1):** official Paperclip [`v2026.1221.0`](https://github.com/paperclipai/paperclip/releases/tag/v2026.1221.0), exact commit `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. GitHub marks this release as Latest. English/Russian UI with the `pinned-en-ru` profile. [Stable verification results and limitations](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.29.1/verification/v2026.12.29.1.md).
+- **[Stable `v2026.12.30.1`](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1):** official Paperclip [`v2026.1221.0`](https://github.com/paperclipai/paperclip/releases/tag/v2026.1221.0), exact commit `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. GitHub marks this release as Latest. English/Russian UI with the `pinned-en-ru` profile. [Stable verification results and limitations](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.30.1/verification/v2026.12.30.1.md).
 - **Beta `v2026.12.22.1-beta.2`:** master snapshot `0d5688646ae9d519eff5c88e8dd3fc0f7a64e377` from 2026-12-21. GitHub `Pre-release`. English/Russian UI and registration of additional reviewed JSON catalogs. [Beta verification](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.2/verification/v2026.12.22.1-beta.2.md).
 
-Choose stable `v2026.12.29.1` for Paperclip `v2026.1221.0`. For Paperclip `v2026.1117.0`, use [stable v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1). The immutable [stable v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2) remains available for Paperclip `v2026.1005.0`, and [stable v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1) for `v2026.831.1`. Choose beta only for a separate test build of the pinned master snapshot. Both require validation in your deployment environment. Beta identifies the development channel, not automatically inferior translation quality. Neither channel guarantees defect-free operation or compatibility with a newer commit.
+Choose stable `v2026.12.30.1` for Paperclip `v2026.1221.0`. For Paperclip `v2026.1117.0`, use [stable v2026.11.23.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.11.23.1). The immutable [stable v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2) remains available for Paperclip `v2026.1005.0`, and [stable v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1) for `v2026.831.1`. Choose beta only for a separate test build of the pinned master snapshot. Both require validation in your deployment environment. Beta identifies the development channel, not automatically inferior translation quality. Neither channel guarantees defect-free operation or compatibility with a newer commit.
 
-The official base passed frozen-lockfile installation with lifecycle scripts disabled. The [report](../verification/v2026.12.29.1.md) records localization verification and its limits separately.
+The official base passed frozen-lockfile installation with lifecycle scripts disabled. The [report](../verification/v2026.12.30.1.md) records localization verification and its limits separately.
 
 The beta base has a mismatch between Paperclip's workspace settings and its lockfile. Build verification used a temporary regenerated lockfile in an isolated checkout. [Beta report](https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.22.1-beta.2/verification/v2026.12.22.1-beta.2.md).
 

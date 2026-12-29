@@ -1,7 +1,5 @@
 # Paperclip Localizations
 
-> **Stable candidate for Paperclip `v2026.1221.0`.** The commands with tag `v2026.12.30.1` apply after publication. [Stable v2026.12.29.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1) is available for current installations.
-
 [Русский](README.md) · **English**
 
 > **Compatibility of the stable installation example:** package `v2026.12.30.1` targets Paperclip `v2026.1221.0` at `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Download the finalized package from its pinned tag, not a working branch. Do not apply an older patch to newer Paperclip source. See [checks and limitations](verification/v2026.12.30.1.md). Applying the patch does not deploy the application.
@@ -37,7 +35,9 @@ stable release v2026.12.30.1 for Paperclip v2026.1221.0.
 My original Paperclip Git repository is at
 /absolute/path/to/paperclip. Read and follow this release's instructions:
 https://github.com/DrMaks22/paperclip-localizations/blob/v2026.12.30.1/docs/AGENT-INSTALL.md
-First review the source, manifest.json, checksums, and compatibility.
+Download the ZIP and its checksum from the pinned release's Assets:
+https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1
+Review the source, manifest.json, checksums, and compatibility.
 Prepare a separate worktree at manifest.baseCommit, check and apply the patch,
 run the necessary build checks, and report the result.
 Deploying to an existing instance requires a separate instruction.

@@ -1,7 +1,5 @@
 # Установка
 
-> **Кандидат stable для Paperclip `v2026.1221.0`.** Команды с тегом `v2026.12.30.1` рассчитаны на публикацию. Для текущей установки доступен [stable v2026.12.29.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1).
-
 > **Stable v2026.12.30.1** предназначен только для Paperclip `v2026.1221.0` на коммите `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Сначала проверьте точный коммит и контрольные суммы. [Проверки и ограничения](../verification/v2026.12.30.1.md).
 
 [Главная](../README.md) · [English](INSTALL.en.md) · [Установка с агентом](AGENT-INSTALL.md)
