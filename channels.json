@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "stable": {
     "releaseChannel": "stable",
-    "releaseTag": "v2026.12.23.1",
-    "upstreamRef": "v2026.1214.0",
-    "baseCommit": "39ab339c76103f7731d7c6a9e81910985f3516a5",
+    "releaseTag": "v2026.12.29.1",
+    "upstreamRef": "v2026.1221.0",
+    "baseCommit": "f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7",
     "runtimeProfile": "pinned-en-ru"
   },
   "beta": {
