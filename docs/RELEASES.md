@@ -1,12 +1,14 @@
 # Stable и beta / Stable and beta
 
-> **Кандидат beta / Beta candidate.** Для установки доступна / Use [v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) до публикации кандидата / until the candidate is published.
-
 [Русская главная](../README.md) · [English overview](../README.en.md)
 
 > **Stable:** [v2026.12.30.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1), Paperclip v2026.1221.0, Latest. **Beta:** [v2026.12.23.1-beta.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.23.1-beta.1), проверенный снимок master / reviewed master snapshot, Pre-release.
 
 > Пакет stable / Stable package: `v2026.12.30.1` для / for Paperclip `v2026.1221.0`. [Проверки и ограничения / Checks and limitations](../verification/v2026.12.30.1.md).
+
+У одной версии Paperclip может быть несколько выпусков локализации. Для Paperclip `v2026.1221.0` выбирайте [Stable v2026.12.30.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1) с исправлениями перевода. [Stable v2026.12.29.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1) остаётся доступен для воспроизведения предыдущей сборки.
+
+One Paperclip version can have several localization releases. For Paperclip `v2026.1221.0`, use [Stable v2026.12.30.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1) for the translation fixes. [Stable v2026.12.29.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.29.1) remains available to reproduce an earlier build.
 
 Опубликованные теги и файлы, включая [v2026.9.17.1 для Paperclip v2026.916.0](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.17.1), сохраняются неизменными. Published tags and assets, including that previous stable, remain immutable. Рабочая ветка не заменяет релиз; её можно удалить только после разрешённой публикации и [проверки сохранности результата](MAINTENANCE.md#after-publication-close-completed-branches). A working branch is not a release; remove it only after an approved publication and those preservation checks.
 

@@ -1,7 +1,5 @@
 # Paperclip Localizations
 
-> **Beta candidate.** The `v2026.12.23.1-beta.1` tag is being prepared in a separate branch. Use [the published v2026.12.22.1-beta.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.22.1-beta.2) for installations today.
-
 [Русский](README.md) · **English**
 
 > **Compatibility of the stable installation example:** package `v2026.12.30.1` targets Paperclip `v2026.1221.0` at `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Download the finalized package from its pinned tag, not a working branch. Do not apply an older patch to newer Paperclip source. See [checks and limitations](verification/v2026.12.30.1.md). Applying the patch does not deploy the application.
