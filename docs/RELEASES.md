@@ -39,7 +39,7 @@ One Paperclip version can have several localization releases. For Paperclip `v20
 
 Новый коммит master не становится поддерживаемым только потому, что появился на GitHub. Установщик принимает только исходники на коммите `baseCommit`, указанном в `manifest.json` выбранного релиза. Если текущий экземпляр новее или отличается от этой базы, не понижайте его версию ради локализации. Подготовьте совместимый выпуск или дождитесь его. Переход между каналами — отдельное обновление приложения с учётом базы данных, а не обычное переключение языка.
 
-В каждом архиве находятся собственные manifest, патч, установщик, каталоги и контрольные суммы. Не смешивайте файлы stable и beta. `channels.json` помогает выбрать релиз, но совместимость проверяется по manifest именно скачанного релиза. `main` — ветка разработки beta. Ветка проверки stable сохраняет историческое имя `release/stable-2026.916.1`; оно не обозначает совместимость текущего пакета. Для установки используйте закреплённый тег и его manifest, а не изменяемую ветку.
+В каждом архиве находятся собственные manifest, патч, установщик, каталоги и контрольные суммы. `channels.json` помогает выбрать релиз. Точный коммит Paperclip указан в manifest скачанного релиза. В `main` ведётся разработка beta. Для проверки следующего stable создаётся временная ветка от опубликованного тега. Для установки используйте пакет закреплённого релиза.
 
 Перевод относится к строкам интерфейса, включённым в патч. Полный перевод каждого динамического экрана не гарантируется. Пользовательский контент, ответы агентов, журналы и исходные диагностические сообщения провайдеров сохраняются на языке источника.
 
@@ -95,7 +95,7 @@ The beta base has a mismatch between Paperclip's workspace settings and its lock
 
 The installer accepts only its own `manifest.baseCommit`. Never downgrade a running instance to fit a patch. Switching channels is an application upgrade decision, including database compatibility; it is not merely changing the UI language. Each archive contains its own manifest, patch, installer, catalogs and checksums. Do not mix channel files. `channels.json` is a release-selection index, not an override of the downloaded manifest.
 
-`main` tracks beta development. The stable review branch retains the historical name `release/stable-2026.916.1`; its name does not define the current package's compatibility. Install immutable release tags and check their manifests, not moving branches.
+`main` tracks beta development. Stable reviews use a temporary branch based on the published stable tag. Install the package from its pinned release and verify the compatible Paperclip commit in its manifest.
 
 Translation covers the interface strings included in the patch; it does not guarantee complete translation of every dynamic screen. User content, agent responses, logs, and raw provider diagnostics remain in their source language.
 
