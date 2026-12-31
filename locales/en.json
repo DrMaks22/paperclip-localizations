@@ -4188,6 +4188,12 @@
       "progress": "Recovery in progress · {{attempt}}/{{maxAttempts}}"
     }
   },
+  "chatAndTasks": {
+    "connectIdentity": "Connect an agent identity from Connectors.",
+    "taskUpdate": "Task update",
+    "sentToConversation": "The update was published to the connected conversation.",
+    "signInAi": "Sign in to AI account"
+  },
   "localizationSettings": {
     "generalUpdateFailed": "Failed to update general settings.",
     "generalLoadFailed": "Failed to load general settings.",
@@ -4196,8 +4202,8 @@
     "topicRetention": "backup retention",
     "topicSharing": "data sharing",
     "signOutFailed": "Failed to sign out.",
-    "trustedMode": "Local trusted mode is optimized for a local operator. Browser requests run as local board context and no sign-in is required.",
-    "publicMode": "Authenticated public mode requires sign-in for board access and is intended for public URLs.",
+    "trustedMode": "Local trusted mode is optimized for a local operator. Browser requests run as the local user and no sign-in is required.",
+    "publicMode": "Authenticated public mode requires sign-in for user access and is intended for public URLs.",
     "privateMode": "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments.",
     "ready": "Ready",
     "notReady": "Not ready",

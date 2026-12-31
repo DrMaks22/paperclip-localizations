@@ -1,7 +1,7 @@
 # Установка
 
 
-> **Stable v2026.12.31.1** предназначен только для Paperclip `v2026.1221.0` на коммите `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Сначала проверьте точный коммит и контрольные суммы. [Проверки и ограничения](../verification/v2026.12.31.1.md).
+> **Stable v2026.12.31.2** предназначен только для Paperclip `v2026.1221.0` на коммите `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Сначала проверьте точный коммит и контрольные суммы. [Проверки и ограничения](../verification/v2026.12.31.2.md).
 
 [Главная](../README.md) · [English](INSTALL.en.md) · [Установка с агентом](AGENT-INSTALL.md)
 
@@ -9,10 +9,10 @@
 
 ## Получить и проверить релиз
 
-Сначала выберите [stable или beta](RELEASES.md). Храните пакет локализации **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.31.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.31.1) для Paperclip `v2026.1221.0`. Для Paperclip `v2026.1005.0` используйте [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Следуйте инструкции выбранного релиза. Для beta [скачайте отдельный архив](#скачать-архив-beta).
+Сначала выберите [stable или beta](RELEASES.md). Храните пакет локализации **за пределами** исходного репозитория Paperclip. В примере закреплён stable [v2026.12.31.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.31.2) для Paperclip `v2026.1221.0`. Для Paperclip `v2026.1005.0` используйте [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2), а для `v2026.831.1` — [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Следуйте инструкции выбранного релиза. Для beta [скачайте отдельный архив](#скачать-архив-beta).
 
 ```bash
-git clone --branch v2026.12.31.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git &&
+git clone --branch v2026.12.31.2 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git &&
 cd paperclip-localizations &&
 node --version &&
 shasum -a 256 -c SHA256SUMS
@@ -20,7 +20,7 @@ shasum -a 256 -c SHA256SUMS
 
 В Linux вместо `shasum -a 256` можно использовать `sha256sum`. Проверьте происхождение релиза, прочитайте `manifest.json`, `apply.mjs` и `paperclip-localizations.patch` перед запуском. Контрольные суммы помогают обнаружить повреждение файлов, но сами по себе не подтверждают, что автору можно доверять.
 
-В `manifest.json` сверьте `kitVersion` (`v2026.12.31.1`) и `baseCommit` (`f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`). Проверьте значения `stable` в `releaseChannel`, `v2026.1221.0` в `upstreamRef` и `pinned-en-ru` в `runtimeProfile`.
+В `manifest.json` сверьте `kitVersion` (`v2026.12.31.2`) и `baseCommit` (`f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`). Проверьте значения `stable` в `releaseChannel`, `v2026.1221.0` в `upstreamRef` и `pinned-en-ru` в `runtimeProfile`.
 
 ### Скачать архив beta
 
@@ -50,7 +50,7 @@ node apply.mjs --repo /absolute/path/to/paperclip-localized --apply
 
 Установщик работает без сети и изменяет только исходники. После применения проверьте условия сборки ниже. Затем установите зависимости, выполните тесты и проверку типов и соберите приложение по инструкции **закреплённой ревизии Paperclip**. Проверьте основные экраны на тестовых данных. Для beta используйте отдельную тестовую среду. Развёртывание действующего экземпляра выполняется отдельно.
 
-Условия сборки и результаты приведены в [отчёте stable](../verification/v2026.12.31.1.md) и [отчёте beta](../verification/v2026.12.23.1-beta.1.md). На коммите Paperclip для beta файл блокировки зависимостей не соответствует настройкам рабочего пространства. Для проверки сборки файл пересоздали в изолированной копии исходников.
+Условия сборки и результаты приведены в [отчёте stable](../verification/v2026.12.31.2.md) и [отчёте beta](../verification/v2026.12.23.1-beta.1.md). На коммите Paperclip для beta файл блокировки зависимостей не соответствует настройкам рабочего пространства. Для проверки сборки файл пересоздали в изолированной копии исходников.
 
 ## Выбрать русский язык
 

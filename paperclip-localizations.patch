@@ -5157,16 +5157,17 @@ index fa599b9ddb28e6f354e2226c178757a7b0eb5a70..679e96f87c9eebac5f6f2696f6386f90
            </DialogFooter>
          </DialogContent>
 diff --git a/ui/src/components/AgentChatPicker.tsx b/ui/src/components/AgentChatPicker.tsx
-index b53f342203f0bb7061c18cb447c0397a8c039a8f..9807330a45c28f4f99fd83f455f234e282b132a2 100644
+index b53f342203f0bb7061c18cb447c0397a8c039a8f..9657edf32e2a090052ff5eee2c08f0474a76f7db 100644
 --- a/ui/src/components/AgentChatPicker.tsx
 +++ b/ui/src/components/AgentChatPicker.tsx
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,6 @@
  import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 +import { useTranslation, t } from "@/i18n";
++import { agentRoleLabel } from "@/lib/entity-labels";
  import type { Agent } from "@paperclipai/shared";
  import { AgentAvatar } from "@/components/AgentAvatar";
  import { Button } from "@/components/ui/button";
-@@ -21,13 +22,14 @@ export interface AgentChatPickerProps {
+@@ -21,13 +23,14 @@ export interface AgentChatPickerProps {
  }
  
  export function AgentChatPicker({ open, onOpenChange, trigger, ...props }: AgentChatPickerProps) {
@@ -5183,7 +5184,7 @@ index b53f342203f0bb7061c18cb447c0397a8c039a8f..9807330a45c28f4f99fd83f455f234e2
          </div>
          {/* The dialog unmounts its content on close, so each search starts empty. */}
          <AgentChatPickerResults key={String(open)} {...props} onComplete={() => onOpenChange(false)} />
-@@ -44,9 +46,10 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
+@@ -44,9 +47,10 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
      mounted.current = true;
      return () => { mounted.current = false; selection.current?.abort(); };
    }, []);
@@ -5195,7 +5196,7 @@ index b53f342203f0bb7061c18cb447c0397a8c039a8f..9807330a45c28f4f99fd83f455f234e2
    async function selectAgent(agent: Agent) {
      if (openingId) return;
      setOpeningId(agent.id);
-@@ -57,7 +60,7 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
+@@ -57,7 +61,7 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
        await onSelect(agent, request.signal);
        if (mounted.current) onComplete();
      } catch (error) {
@@ -5204,7 +5205,7 @@ index b53f342203f0bb7061c18cb447c0397a8c039a8f..9807330a45c28f4f99fd83f455f234e2
      } finally {
        setOpeningId(null);
      }
-@@ -65,29 +68,29 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
+@@ -65,29 +69,29 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
    return (
      <Command>
        <CommandInput
@@ -5245,9 +5246,21 @@ index b53f342203f0bb7061c18cb447c0397a8c039a8f..9807330a45c28f4f99fd83f455f234e2
              </div>
            </CommandEmpty>
            <CommandGroup>
-@@ -107,11 +110,11 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
+@@ -97,7 +101,7 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
+                 <CommandItem
+                   key={agent.id}
+                   value={agent.id}
+-                  keywords={[agent.name, agent.title ?? "", agent.role]}
++                  keywords={[agent.name, agent.title ?? "", agent.role, agentRoleLabel(agent.role)]}
+                   onSelect={() => { void selectAgent(agent); }}
+                   disabled={openingId !== null}
+                   className="gap-3 px-3 py-3"
+@@ -105,13 +109,13 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error,
+                   {renderAgentIcon ? renderAgentIcon(agent) : <AgentAvatar agent={agent} size={32} />}
+                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                      <span className="truncate font-medium">{agent.name}</span>
-                     <span className="truncate text-xs text-muted-foreground">{agent.title ?? agent.role}</span>
+-                    <span className="truncate text-xs text-muted-foreground">{agent.title ?? agent.role}</span>
++                    <span className="truncate text-xs text-muted-foreground">{agent.title ?? agentRoleLabel(agent.role)}</span>
                    </span>
 -                  {unreadCount > 0 && <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground">{unreadCount}</Badge>}
 -                  {existingChatAgentIds && <span className="shrink-0 text-xs text-muted-foreground">{existingIds.has(agent.id) ? "Open chat" : "New chat"}</span>}
@@ -8110,8 +8123,57 @@ index ffef28a8ead1dc7dce08bc198bb620914cfaeac0..37b1f751ed2afcd89bb8259227f455f0
        groups={groups}
      />
    );
+diff --git a/ui/src/components/AgentConversationSidebar.test.tsx b/ui/src/components/AgentConversationSidebar.test.tsx
+index 68924fa2e0282e1d05a61399ec9bfb7a538dfb0d..c640d4edd1be15821774eef6975325a023168ca4 100644
+--- a/ui/src/components/AgentConversationSidebar.test.tsx
++++ b/ui/src/components/AgentConversationSidebar.test.tsx
+@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
+ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import type { Agent } from "@paperclipai/shared";
++import { setLocale } from "@/i18n";
+ import { AgentConversationSidebar } from "./AgentConversationSidebar";
+ 
+ (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+@@ -52,6 +53,7 @@ describe("AgentConversationSidebar row kebab menu", () => {
+       root?.unmount();
+     });
+     root = null;
++    setLocale("en");
+     container.remove();
+     document.body.innerHTML = "";
+     vi.clearAllMocks();
+@@ -92,6 +94,28 @@ describe("AgentConversationSidebar row kebab menu", () => {
+     });
+   }
+ 
++  it("updates accessible chat labels, unread counts and the menu when switching locale", async () => {
++    renderSidebar({ unreadMessageCounts: new Map([["agent-1", 22]]) });
++    const chat = container.querySelector('a[aria-label="Open chat with Antigravity"]');
++    const menu = container.querySelector<HTMLButtonElement>('button[aria-label="More actions for Antigravity"]');
++    expect(chat).toBeTruthy();
++    expect(menu).toBeTruthy();
++    await act(async () => setLocale("ru"));
++    expect(chat?.getAttribute("aria-label")).toBe("Открыть чат с Antigravity");
++    expect(menu?.title).toBe("Другие действия для Antigravity");
++    expect(menu?.getAttribute("aria-label")).toBe(menu?.title);
++    expect(container.querySelector('[aria-label="22 непрочитанных сообщения от Antigravity"]')).toBeTruthy();
++    act(() => {
++      menu!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0 }));
++      menu!.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, button: 0 }));
++    });
++    const action = document.querySelector('[role="menu"] [role="menuitem"]');
++    expect(action?.textContent).toBe("Настроить агента «Antigravity»");
++    await act(async () => setLocale("en"));
++    expect(action?.textContent).toBe("Configure Antigravity");
++    expect(menu?.title).toBe("More actions for Antigravity");
++  });
++
+   function openMenu(agentName: string) {
+     const trigger = container.querySelector<HTMLButtonElement>(`button[aria-label="More actions for ${agentName}"]`);
+     expect(trigger).toBeTruthy();
 diff --git a/ui/src/components/AgentConversationSidebar.tsx b/ui/src/components/AgentConversationSidebar.tsx
-index efc068d3e365fd05c0db4b41b599a1cb3e4a20c3..04b45e2782ef1a7f552328fd490a91a0f5c89c05 100644
+index efc068d3e365fd05c0db4b41b599a1cb3e4a20c3..e577fc27aa223dcbb2e1a10bb3aa9921dbb20aa1 100644
 --- a/ui/src/components/AgentConversationSidebar.tsx
 +++ b/ui/src/components/AgentConversationSidebar.tsx
 @@ -1,4 +1,8 @@
@@ -8184,7 +8246,7 @@ index efc068d3e365fd05c0db4b41b599a1cb3e4a20c3..04b45e2782ef1a7f552328fd490a91a0
    const byId = new Map(matching.map(agent => [agent.id, agent]));
    const pins = pinnedAgentIds.flatMap(id => {
      const agent = byId.get(id);
-@@ -149,30 +157,30 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+@@ -149,35 +157,36 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
      searchRef.current?.focus();
    }
    return <aside aria-labelledby={headingId} className="flex h-full min-h-0 flex-col border-r border-border bg-background">
@@ -8224,7 +8286,56 @@ index efc068d3e365fd05c0db4b41b599a1cb3e4a20c3..04b45e2782ef1a7f552328fd490a91a0
          <SortablePinnedList keys={visiblePinnedIds} onReorder={onReorderPins}>
          {visible.map(agent => {
            const unreadCount = unreadMessageCounts?.get(agent.id) ?? 0;
-@@ -246,20 +254,20 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+           const canReorder = pinnedIds.has(agent.id) && !!onReorderPins;
+           const menuOpen = openMenuAgentId === agent.id;
++          const actionsLabel = t("oct5Core.sourceActions", { name: agent.name });
+           const routeRef = encodeURIComponent(agent.status === "terminated" ? agent.id : agentRouteRef(agent));
+           const configureHref = agentDetailHref(routeRef, "runtime");
+           return <SortablePinnedRow key={agent.id} id={agent.id} label={agent.name} disabled={!canReorder} className={contactRowClassName}
+@@ -192,7 +201,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+                   : "group-hover/agent-pin:bg-accent/60 group-focus-within/agent-pin:bg-accent/60 group-data-[menu-open=true]/agent-pin:bg-accent/60",
+               )}>
+                 <Link to={`/chats/${routeRef}`}
+-                  aria-label={`Open chat with ${agent.name}`}
++                  aria-label={t("dec07Ui.openChatWith", { value1: agent.name })}
+                   aria-current={activeId === agent.id ? "page" : undefined}
+                   title={`${agent.name}${agent.title ? ` · ${agent.title}` : ""}`}
+                   onClick={event => { if (onSelect) { event.preventDefault(); onSelect(agent); } }}
+@@ -201,10 +210,10 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+                 </Link>
+                 <span className="agent-pin-text pointer-events-none relative flex min-w-0 flex-1 flex-col gap-0.5">
+                   <span className="truncate text-sm font-medium">{agent.name}</span>
+-                  <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? "Terminated" : agent.title ?? agent.role}</span>
++                  <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? t("stable916Shell.terminated") : agent.title ?? roleLabel(agent.role)}</span>
+                 </span>
+-                {unreadCount > 0 ? <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-9 pointer-coarse:top-1.5 pointer-coarse:z-10 pointer-coarse:h-4 pointer-coarse:min-w-4 pointer-coarse:px-1 pointer-coarse:py-0 pointer-coarse:text-(length:--text-nano) pointer-coarse:leading-none pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100">{unreadCount}</Badge>
+-                  : unreadIds.has(agent.id) && <span role="img" aria-label={`Unread messages from ${agent.name}`} className="size-2 shrink-0 rounded-full bg-primary transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-11 pointer-coarse:top-2.5 pointer-coarse:z-10 pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100" />}
++                {unreadCount > 0 ? <Badge variant="ghost" aria-label={t("nov09Core.unreadFrom", { count: unreadCount, name: agent.name })} className="shrink-0 bg-primary font-mono tabular-nums text-primary-foreground transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-9 pointer-coarse:top-1.5 pointer-coarse:z-10 pointer-coarse:h-4 pointer-coarse:min-w-4 pointer-coarse:px-1 pointer-coarse:py-0 pointer-coarse:text-(length:--text-nano) pointer-coarse:leading-none pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100">{unreadCount}</Badge>
++                  : unreadIds.has(agent.id) && <span role="img" aria-label={t("nov09Core.unreadFrom", { name: agent.name })} className="size-2 shrink-0 rounded-full bg-primary transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-11 pointer-coarse:top-2.5 pointer-coarse:z-10 pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100" />}
+               </div>
+               <div className="agent-contact-actions pointer-events-none absolute inset-y-1 right-2 pointer-coarse:right-1 flex items-center rounded-md opacity-0 transition-opacity group-hover/agent-pin:pointer-events-auto group-hover/agent-pin:opacity-100 group-focus-within/agent-pin:pointer-events-auto group-focus-within/agent-pin:opacity-100 group-data-[menu-open=true]/agent-pin:pointer-events-auto group-data-[menu-open=true]/agent-pin:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100">
+                 <DropdownMenu
+@@ -216,8 +225,8 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+                   <DropdownMenuTrigger asChild>
+                     <button
+                       type="button"
+-                      aria-label={`More actions for ${agent.name}`}
+-                      title={`More actions for ${agent.name}`}
++                      aria-label={actionsLabel}
++                      title={actionsLabel}
+                       onClick={event => event.stopPropagation()}
+                       className="flex size-8 pointer-coarse:size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground"
+                     >
+@@ -233,7 +242,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
+                         }}
+                       >
+                         <Settings2 aria-hidden="true" className="size-4" />
+-                        <span className="truncate">Configure {agent.name}</span>
++                        <span className="truncate">{t("sep12Screens.configureAgent", { name: agent.name })}</span>
+                       </Link>
+                     </DropdownMenuItem>
+                   </DropdownMenuContent>
+@@ -246,20 +255,20 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
          })}
          </SortablePinnedList>
        </nav> : !agents.length && (historyLoading || historyError) ? null : <div className="flex flex-col items-start gap-2 px-2 py-6">
@@ -9598,7 +9709,7 @@ index 7cec3dab4ccbf38ffc279a219b60cc48d68cfec2..c5356fed55ae42567b1e8d6b0c14c7f9
            ))}
          </div>
 diff --git a/ui/src/components/AppConnectionSidebar.tsx b/ui/src/components/AppConnectionSidebar.tsx
-index 404c276f6d9801b9cb910a60982e16ced168a8a4..7d09efc07c5e88a3b128751acc6c9675ce86af72 100644
+index 404c276f6d9801b9cb910a60982e16ced168a8a4..06664324608bfaa92c01c00405fd35676cf30042 100644
 --- a/ui/src/components/AppConnectionSidebar.tsx
 +++ b/ui/src/components/AppConnectionSidebar.tsx
 @@ -1,4 +1,6 @@
@@ -9617,6 +9728,21 @@ index 404c276f6d9801b9cb910a60982e16ced168a8a4..7d09efc07c5e88a3b128751acc6c9675
    const logoEntry = galleryEntryFor(
      (galleryQuery.data?.apps ?? []) as AppGalleryDisplayEntry[],
      connection,
+@@ -88,12 +90,12 @@ function useAppDetailNavigation(props: AppDetailSidebarProps) {
+     .map((tab) => ({
+       key: tab.key,
+       to: tabHref(props, tab.key),
+-      label: poolPluginKey ? "Settings" : tab.label,
++      label: poolPluginKey ? t("nav.settings") : tab.label,
+       icon: tab.icon,
+       end: true,
+       badge: tab.key === "review" && reviewCount > 0 ? reviewCount : undefined,
+       badgeTone: "danger" as const,
+-      badgeLabel: "needing review",
++      badgeLabel: t("dec07Ui.needingReview"),
+     }));
+ 
+   return {
 @@ -106,6 +108,7 @@ function useAppDetailNavigation(props: AppDetailSidebarProps) {
  }
  
@@ -14537,18 +14663,19 @@ index 83b1c01eb5775a508b864c9f7d1aa592f2244d71..fd51f48bf58f451ac1170640d51405a5
        </div>
      </section>
 diff --git a/ui/src/components/CommandPalette.tsx b/ui/src/components/CommandPalette.tsx
-index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b193a01b3 100644
+index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..a42409b74933f1a9aa1676cfd7fb8f74416a6523 100644
 --- a/ui/src/components/CommandPalette.tsx
 +++ b/ui/src/components/CommandPalette.tsx
-@@ -44,6 +44,7 @@ import {
+@@ -44,6 +44,8 @@ import {
    parseSearchQuery,
    type SearchQueryParserContext,
  } from "../lib/search-query-parser";
 +import { useTranslation } from "@/i18n";
++import { agentRoleLabel } from "@/lib/entity-labels";
  import { companyProjectsQuery } from "@/lib/company-projects-query";
  
  const SEARCH_ALL_VALUE = "__paperclip-search-all__";
-@@ -92,6 +93,7 @@ function scoreProjectMatch(name: string, description: string, q: string): number
+@@ -92,6 +94,7 @@ function scoreProjectMatch(name: string, description: string, q: string): number
  }
  
  export function CommandPalette() {
@@ -14556,7 +14683,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
    const [open, setOpen] = useState(false);
    const [query, setQuery] = useState("");
    const navigate = useNavigate();
-@@ -226,7 +228,7 @@ export function CommandPalette() {
+@@ -226,7 +229,7 @@ export function CommandPalette() {
          if (v && isMobile) setSidebarOpen(false);
        }}>
        <CommandInput
@@ -14565,7 +14692,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
          value={query}
          onValueChange={setQuery}
          onKeyDown={(event) => {
-@@ -245,17 +247,18 @@ export function CommandPalette() {
+@@ -245,17 +248,18 @@ export function CommandPalette() {
          <CommandEmpty>
            {showSearchAll ? (
              <span>
@@ -14588,7 +14715,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
              <CommandItem
                value={`${SEARCH_ALL_VALUE} ${searchQuery}`}
                onSelect={goFullSearch}
-@@ -264,10 +267,11 @@ export function CommandPalette() {
+@@ -264,10 +268,11 @@ export function CommandPalette() {
              >
                <Search className="mr-2 h-4 w-4" />
                <span className="flex-1 truncate">
@@ -14602,7 +14729,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
                  <kbd className="rounded border border-border bg-background px-1 py-0.5 text-(length:--text-nano)">↵</kbd>
                </span>
              </CommandItem>
-@@ -276,7 +280,7 @@ export function CommandPalette() {
+@@ -276,7 +281,7 @@ export function CommandPalette() {
  
          {showSearchAll ? <CommandSeparator /> : null}
  
@@ -14611,7 +14738,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
            {SEARCH_OPERATOR_QUICK_FILTERS.map((chip) => (
              <CommandItem
                key={chip}
-@@ -294,7 +298,7 @@ export function CommandPalette() {
+@@ -294,7 +299,7 @@ export function CommandPalette() {
  
          {showPromotedProjects && (
            <>
@@ -14620,7 +14747,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
                {matchedProjects.map((project) => (
                  <CommandItem
                    key={project.id}
-@@ -316,7 +320,7 @@ export function CommandPalette() {
+@@ -316,7 +321,7 @@ export function CommandPalette() {
            </>
          )}
  
@@ -14629,7 +14756,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
            <CommandItem
              onSelect={() => {
                setOpen(false);
-@@ -324,7 +328,7 @@ export function CommandPalette() {
+@@ -324,7 +329,7 @@ export function CommandPalette() {
              }}
            >
              <SquarePen className="mr-2 h-4 w-4" />
@@ -14638,7 +14765,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
              <span className="ml-auto text-xs text-muted-foreground">C</span>
            </CommandItem>
            {onIssueDetail && fileViewerEnabled && (
-@@ -335,7 +339,7 @@ export function CommandPalette() {
+@@ -335,7 +340,7 @@ export function CommandPalette() {
                }}
              >
                <FileCode2 className="mr-2 h-4 w-4" />
@@ -14647,7 +14774,7 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
                <span className="ml-auto text-xs text-muted-foreground">g f</span>
              </CommandItem>
            )}
-@@ -346,63 +350,63 @@ export function CommandPalette() {
+@@ -346,63 +351,63 @@ export function CommandPalette() {
              }}
            >
              <Plus className="mr-2 h-4 w-4" />
@@ -14724,16 +14851,23 @@ index fe0dedec857bcbfa95c428f1a19ff83f42dd3714..15208ba530ae64a5552d1ff93292e65b
                {visibleIssues.slice(0, taskLimit).map((issue) => (
                  <CommandItem
                    key={issue.id}
-@@ -431,7 +435,7 @@ export function CommandPalette() {
+@@ -431,12 +436,12 @@ export function CommandPalette() {
          {agents.length > 0 && (
            <>
              <CommandSeparator />
 -            <CommandGroup heading="Agents">
 +            <CommandGroup heading={t("nav.agents")}>
                {agents.slice(0, 10).map((agent) => (
-                 <CommandItem key={agent.id} onSelect={() => go(agentUrl(agent))}>
+-                <CommandItem key={agent.id} onSelect={() => go(agentUrl(agent))}>
++                <CommandItem key={agent.id} keywords={[agent.role]} onSelect={() => go(agentUrl(agent))}>
                    <Bot className="mr-2 h-4 w-4" />
-@@ -446,7 +450,7 @@ export function CommandPalette() {
+                   {agent.name}
+-                  <span className="text-xs text-muted-foreground ml-2">{agent.role}</span>
++                  <span className="text-xs text-muted-foreground ml-2">{agentRoleLabel(agent.role)}</span>
+                 </CommandItem>
+               ))}
+             </CommandGroup>
+@@ -446,7 +451,7 @@ export function CommandPalette() {
          {projects.length > 0 && !showSearchAll && (
            <>
              <CommandSeparator />
@@ -20057,7 +20191,7 @@ index 71e7489a5a2c140879db11a1fffce0de5d6f71d5..1944abcc6a912c1cea32ffa5bee4aaad
          )}
        </div>
 diff --git a/ui/src/components/ExecutionBlockerNotice.tsx b/ui/src/components/ExecutionBlockerNotice.tsx
-index 31c5859d7a14b9cb1b5d0f3c0d046763529fcab2..3e9bb49a539aca106a7237ec29057b9193143678 100644
+index 31c5859d7a14b9cb1b5d0f3c0d046763529fcab2..7c8c945a735767823f846e2625ac13c5871e2b3d 100644
 --- a/ui/src/components/ExecutionBlockerNotice.tsx
 +++ b/ui/src/components/ExecutionBlockerNotice.tsx
 @@ -1,5 +1,11 @@
@@ -20115,6 +20249,19 @@ index 31c5859d7a14b9cb1b5d0f3c0d046763529fcab2..3e9bb49a539aca106a7237ec29057b91
  };
  
  function signInGuidanceText(preconfiguredHome: boolean | undefined, canRetry: boolean): string {
+@@ -50,10 +57,10 @@ function signInGuidanceText(preconfiguredHome: boolean | undefined, canRetry: bo
+ function SignInActionButton({ preconfiguredHome, agentConfigHref }: { preconfiguredHome?: boolean; agentConfigHref?: string }) {
+   if (preconfiguredHome) {
+     return agentConfigHref
+-      ? <Button variant="outline" size="sm" asChild><Link to={agentConfigHref}>Agent configuration</Link></Button>
++      ? <Button variant="outline" size="sm" asChild><Link to={agentConfigHref}>{t("nov02Core.config033")}</Link></Button>
+       : null;
+   }
+-  return <Button variant="outline" size="sm" asChild><Link to="/apps">Sign in to AI account</Link></Button>;
++  return <Button variant="outline" size="sm" asChild><Link to="/apps">{t("chatAndTasks.signInAi")}</Link></Button>;
+ }
+ 
+ /** One ordinary interruption surface. Technical records remain in diagnostics. */
 @@ -73,16 +80,18 @@ export function ExecutionBlockerNotice({ presentation, canRetry, onRetry, optimi
    preconfiguredHome?: boolean;
    projectName?: string;
@@ -28249,7 +28396,7 @@ index 414e911f67573408866bba1385b72292fd48b8d2..5e706a69400ba846298f4fd6e12569ee
      </div>
    </>;
 diff --git a/ui/src/components/IssueFiltersPopover.tsx b/ui/src/components/IssueFiltersPopover.tsx
-index 9e51e607ac4f312d84f99421db99d9a163f05c1c..6063bc93dcf499985d8e63d89efe381650506261 100644
+index 9e51e607ac4f312d84f99421db99d9a163f05c1c..249831ef9fb4c3b7912fac5b4cf5de488b4a9a23 100644
 --- a/ui/src/components/IssueFiltersPopover.tsx
 +++ b/ui/src/components/IssueFiltersPopover.tsx
 @@ -1,4 +1,7 @@
@@ -28269,7 +28416,7 @@ index 9e51e607ac4f312d84f99421db99d9a163f05c1c..6063bc93dcf499985d8e63d89efe3816
  import type { InboxApprovalFilter, InboxCategoryFilter } from "../lib/inbox";
  import { cn } from "../lib/utils";
  import { IssueFilterPanel } from "./IssueFilterPanel";
-@@ -68,12 +71,12 @@ type InboxScopeFilters = {
+@@ -68,17 +71,17 @@ type InboxScopeFilters = {
  };
  
  const INBOX_CATEGORY_OPTIONS: ReadonlyArray<[InboxCategoryFilter, string]> = [
@@ -28288,6 +28435,13 @@ index 9e51e607ac4f312d84f99421db99d9a163f05c1c..6063bc93dcf499985d8e63d89efe3816
  ];
  
  const INBOX_APPROVAL_STATUS_OPTIONS: ReadonlyArray<[InboxApprovalFilter, string]> = [
+-  ["actionable", "Needs action"],
+-  ["resolved", "Resolved (history)"],
++  ["actionable", "localizationFilters.approvalActionable"],
++  ["resolved", "dec07Ui.resolvedHistory"],
+ ];
+ 
+ const SEARCHABLE_FILTER_THRESHOLD = 6;
 @@ -98,8 +101,8 @@ function FilterOptionSearch({
        <Input
          value={value}
@@ -34440,7 +34594,7 @@ index fe721c04062e6b3037f86544a9e2d5bd97979f3f..5b52e7dc9c88874f5cb2044d67ace153
              </div>
            </dl>
 diff --git a/ui/src/components/IssuesList.tsx b/ui/src/components/IssuesList.tsx
-index 56e59113b9d7a8488c63308a0ef0c296227fae54..3821de4998e1b38b04bf6e98c561d953edcbe3a3 100644
+index 56e59113b9d7a8488c63308a0ef0c296227fae54..f3c381d0faa5d78a7b821ee3abdfd0b30a70ba86 100644
 --- a/ui/src/components/IssuesList.tsx
 +++ b/ui/src/components/IssuesList.tsx
 @@ -1,3 +1,5 @@
@@ -34706,7 +34860,7 @@ index 56e59113b9d7a8488c63308a0ef0c296227fae54..3821de4998e1b38b04bf6e98c561d953
        options.set(`user:${currentUserId}`, {
          id: `user:${currentUserId}`,
 -        label: currentUserId === "local-board" ? "Local user" : "Me",
-+        label: currentUserId === "local-board" ? "Local user" : t("pages.pipelines.me"),
++        label: currentUserId === "local-board" ? t("dec21Connectors.localUser") : t("pages.pipelines.me"),
          kind: "user",
          searchText: currentUserId === "local-board" ? "board me human local-board" : `me user human ${currentUserId}`,
        });
@@ -36143,7 +36297,7 @@ index 53b05e99d28206129c9629be7fad988ebe7e1e8a..0969269c0b3ef915a5cc46bdade80b01
                <button
                  type="button"
 diff --git a/ui/src/components/LegacyIssuesList.tsx b/ui/src/components/LegacyIssuesList.tsx
-index d22f4b385678af74c53eb30383882a52d0b79ac9..5f658aa92c9be2ccd86c2173ea22eb4bbee107f0 100644
+index d22f4b385678af74c53eb30383882a52d0b79ac9..b5d5b36bac4e4562ea6d3ada67f141a8c9118af4 100644
 --- a/ui/src/components/LegacyIssuesList.tsx
 +++ b/ui/src/components/LegacyIssuesList.tsx
 @@ -1,3 +1,4 @@
@@ -36379,7 +36533,7 @@ index d22f4b385678af74c53eb30383882a52d0b79ac9..5f658aa92c9be2ccd86c2173ea22eb4b
        options.set(`user:${currentUserId}`, {
          id: `user:${currentUserId}`,
 -        label: currentUserId === "local-board" ? "Local user" : "Me",
-+        label: currentUserId === "local-board" ? "Local user" : t("filter.me"),
++        label: currentUserId === "local-board" ? t("dec21Connectors.localUser") : t("filter.me"),
          kind: "user",
          searchText: currentUserId === "local-board" ? "board me human local-board" : `me user human ${currentUserId}`,
        });
@@ -38424,17 +38578,18 @@ index f842015452155730bc01343a48ba19a19592669f..fb81bce4ff95705db0d6a3f65a0b2edd
          </div>
        </DialogContent>
 diff --git a/ui/src/components/NewIssueDialog.tsx b/ui/src/components/NewIssueDialog.tsx
-index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f600c82f3 100644
+index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2596ff472fcbf376b1caf4a6dcf68d0034ae4658 100644
 --- a/ui/src/components/NewIssueDialog.tsx
 +++ b/ui/src/components/NewIssueDialog.tsx
-@@ -1,3 +1,6 @@
+@@ -1,3 +1,7 @@
 +import { LocalizedUiError } from "../lib/localized-ui-error";
 +import { t as tNov16 } from "@/i18n";
 +import { t, i18n, useTranslation } from "@/i18n";
++import { agentRoleLabel } from "@/lib/entity-labels";
  import { companyProjectsQuery } from "@/lib/company-projects-query";
  import { usePrimaryAgentPresentation } from "./primary-agent/PrimaryAgentPresentation";
  import { useWorkspaceIsolationControls } from "@/hooks/useWorkspaceIsolationControls";
-@@ -32,7 +35,7 @@ import { buildExecutionPolicy } from "../lib/issue-execution-policy";
+@@ -32,7 +36,7 @@ import { buildExecutionPolicy } from "../lib/issue-execution-policy";
  import { createUuid } from "../lib/uuid";
  import { isIssueWorkMode, nextWorkMode } from "../lib/work-mode-meta";
  import { useToastActions } from "../context/ToastContext";
@@ -38443,7 +38598,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
  import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
  import { Button } from "@/components/ui/button";
  import { Paperclip, FileText, Flag, PauseCircle, ListTree, X, ShieldAlert, Folder, ChevronDown, Lock } from "lucide-react";
-@@ -80,10 +83,11 @@ function isPendingCreate(value: unknown): value is PendingCreate {
+@@ -80,10 +84,11 @@ function isPendingCreate(value: unknown): value is PendingCreate {
  }
  
  /** Thrown before sending a restored create whose staged files are gone from memory. */
@@ -38458,7 +38613,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
      );
      this.name = "StagedFilesMissingError";
    }
-@@ -97,7 +101,13 @@ class StagedFilesMissingError extends Error {
+@@ -97,7 +102,13 @@ class StagedFilesMissingError extends Error {
  const CREATE_AWAITING_FILES_KEY = "paperclip:issue-draft:create-awaiting-files";
  
  function stagedFilesMissingDescription(names: string[]): ErrorDescription {
@@ -38473,7 +38628,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
  }
  
  /** Identifies a staged file across reselection from disk, unlike its per-staging `id`. */
-@@ -261,7 +271,7 @@ export async function addStagedFilesToIssue(input: {
+@@ -261,7 +272,7 @@ export async function addStagedFilesToIssue(input: {
            const reader = new FileReader();
            reader.onload = () => resolve(reader.result as ArrayBuffer);
            reader.onerror = () => reject(reader.error);
@@ -38482,7 +38637,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
            reader.readAsArrayBuffer(stagedFile.file);
          });
          const digest = await crypto.subtle.digest("SHA-256", bytes);
-@@ -377,9 +387,10 @@ function createUniqueDocumentKey(baseKey: string, stagedFiles: StagedIssueFile[]
+@@ -377,9 +388,10 @@ function createUniqueDocumentKey(baseKey: string, stagedFiles: StagedIssueFile[]
  }
  
  function formatFileSize(file: File) {
@@ -38496,7 +38651,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
  }
  
  function isRecord(value: unknown): value is Record<string, unknown> {
-@@ -450,6 +461,7 @@ export function NewIssueDialog() {
+@@ -450,6 +462,7 @@ export function NewIssueDialog() {
  }
  
  function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) {
@@ -38504,7 +38659,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
    const { visible: workspaceIsolationControlsVisible } = useWorkspaceIsolationControls();
    const { newIssueOpen, newIssueDefaults: sharedDefaults, closeNewIssue, openNewIssue } = useDialog();
    const newIssueDefaults = useMemo(() => ignoreDefaults ? {} as typeof sharedDefaults : sharedDefaults, [ignoreDefaults, sharedDefaults]);
-@@ -596,18 +608,18 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -596,18 +609,18 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
    const privateParentProject = privacyParent?.project?.visibility === "private" ? privacyParent.project : null;
    const inheritedPrivateProject = privateParentProject ?? (!isPrivate && currentProject?.visibility === "private" ? currentProject : null);
    const inheritedPrivacyReason = privacyParent?.visibility === "private"
@@ -38527,7 +38682,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
    );
    const assigneeAdapterType = selectedAssigneeAgent?.adapterType ?? null;
    const mentionOptions = useMemo<MentionOption[]>(() => {
-@@ -617,7 +629,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -617,7 +630,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
        members: companyMembers?.users,
        issues: mentionIssues,
      });
@@ -38536,7 +38691,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
  
    const assertCurrentOwner = () => {
      if (!active.current || draftOwner === undefined || readOwner() !== draftOwner) throw new PendingSendAccountChangedError();
-@@ -665,18 +677,18 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -665,18 +678,18 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
        const prefix = (companies.find((company) => company.id === companyId)?.issuePrefix ?? "").trim();
        const issueRef = issue.identifier ?? issue.id;
        const openIssueAction = prefix
@@ -38559,7 +38714,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
            tone: "success",
            action: openIssueAction,
          });
-@@ -723,7 +735,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -723,7 +736,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
      const hasOtherDraft = differentLaunch || (!sameDraft && (titleRef.current.trim() || descriptionRef.current.trim()
        || savedDraft?.title.trim() || savedDraft?.description.trim()));
      if (pending.payload.data.companyId !== effectiveCompanyId || hasOtherDraft) {
@@ -38568,7 +38723,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
        return;
      }
      if (pending.payload.draft) {
-@@ -750,7 +762,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -750,7 +763,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
      sourceId: "new-issue-dialog",
      storageKey: PENDING_CREATE_KEY,
      isPayload: isPendingCreate,
@@ -38577,7 +38732,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
      send: async (payload, idempotencyKey) => {
        await submittedFileWrites.current.get(idempotencyKey);
        let stagedFiles = stagedFilesByKey.current.get(idempotencyKey);
-@@ -802,7 +814,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -802,7 +815,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
          restoreLaunch(pending.payload);
          if (awaitingFilesKey) writePendingSend(awaitingFilesKey, pending);
        }
@@ -38586,7 +38741,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
      },
    });
    // A create restored after reload without its files cannot be sent; say so
-@@ -1263,17 +1275,17 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1263,17 +1276,17 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
      };
      if (request.recovering) {
        const original = request.payload;
@@ -38609,7 +38764,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
        }
        const normalize = (_key: string, value: unknown) => value && typeof value === "object" && !Array.isArray(value)
          ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))) : value;
-@@ -1281,7 +1293,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1281,7 +1294,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
          !["allowDuplicate", "navigateOnCreate"].includes(key) && JSON.stringify(value, normalize) !== JSON.stringify((createData as Record<string, unknown>)[key], normalize));
        if (fieldsChanged || (typeof originalFingerprint.companyId === "string" &&
            JSON.stringify(originalFingerprint, normalize) !== JSON.stringify(JSON.parse(fingerprint), normalize))) {
@@ -38618,7 +38773,20 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
        }
        createPayload = original!;
      }
-@@ -1395,7 +1407,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1360,10 +1373,10 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+       ...(agents ?? []).filter(isAgentTaskTarget).sort((a, b) => a.name.localeCompare(b.name)).map((agent) => ({
+         id: assigneeValueFromSelection({ assigneeAgentId: agent.id }),
+         label: agent.name,
+-        searchText: `${agent.name} ${agent.role} ${agent.title ?? ""}`,
++        searchText: `${agent.name} ${agent.role} ${agentRoleLabel(agent.role)} ${agent.title ?? ""}`,
+       })),
+     ],
+-    [agents, companyMembers?.users, currentUserId],
++    [agents, companyMembers?.users, currentUserId, i18n.resolvedLanguage],
+   );
+   // Resolve once after the directory loads, without resetting text typed while
+   // the queries were in flight or replacing an explicit/restored assignee.
+@@ -1395,7 +1408,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
          label: project.name,
          searchText: project.description ?? "",
        })),
@@ -38627,7 +38795,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
    );
    const stagedDocuments = stagedFiles.filter((file) => file.kind === "document");
    const isStagedImage = (item: StagedIssueFile) => isImageAttachment({ name: item.file.name, url: "", contentType: item.file.type });
-@@ -1452,7 +1464,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1452,7 +1465,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
            }
          : {}),
      };
@@ -38636,7 +38804,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
    const entityPickerViewportStyle = useMemo<MobileEntityPickerViewportStyle>(() => {
      if (!visualViewportLayout) return {};
      return {
-@@ -1526,7 +1538,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1526,7 +1539,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
            }
          }}
        >
@@ -38645,7 +38813,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
          <div
            ref={dialogBodyRef}
            className="min-h-0 overflow-y-auto overscroll-contain"
-@@ -1537,7 +1549,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1537,7 +1550,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                workMode={workMode}
                onWorkModeChange={setWorkMode}
                disabled={Boolean(visiblePending) || !effectiveCompanyId}
@@ -38654,7 +38822,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                mobile={isMobile}
                mentions={mentionOptions}
                companyId={effectiveCompanyId}
-@@ -1574,7 +1586,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1574,7 +1587,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                      }
                    },
                  },
@@ -38663,7 +38831,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                  canSubmitWithoutBody: Boolean(title.trim()),
                  onSelectFiles: stageFiles,
                  images: stagedFiles.filter(isStagedImage).map(item => ({ id: item.id, name: item.file.name, file: item.file })),
-@@ -1586,12 +1598,12 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1586,12 +1599,12 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                      <div className="mb-3 flex flex-col gap-2 text-xs">
                        {otherCreates.map(item => (
                          <div key={item.idempotencyKey}>
@@ -38678,7 +38846,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                          </div>
                        ))}
                        {visiblePending && durableCreate.status !== "sending" ? (
-@@ -1622,12 +1634,12 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1622,12 +1635,12 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                              if (awaitingFilesKey && key) clearPendingSend(awaitingFilesKey, key);
                              if (key) discardCreate(key, createRequestRef.current?.payload);
                              createRequestRef.current = null; visibleRequestKey.current = null; setRecoveredCreate(null); setRestoredLaunch(null); setResendError(null);
@@ -38693,7 +38861,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                            value={title}
                            // The waiting request is what gets created; later edits would be lost.
                            disabled={submittingRecoveredCreate || Boolean(visiblePending)}
-@@ -1644,7 +1656,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1644,7 +1657,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                            <div className="max-w-full rounded-md border border-border bg-muted/30 px-2.5 py-1.5 text-xs text-muted-foreground">
                              <div className="flex items-center gap-1.5">
                                <ListTree className="h-3.5 w-3.5 shrink-0" />
@@ -38702,7 +38870,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                                <span className="font-medium text-foreground">{parentIssueLabel}</span>
                              </div>
                              {newIssueDefaults.parentTitle ? (
-@@ -1659,21 +1671,21 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1659,21 +1672,21 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                    <>
                      {parentPrivacyUnresolved ? (
                        <div role={parentPrivacyError ? "alert" : "status"} className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
@@ -38729,7 +38897,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                              <div className="space-y-2">
                                {stagedDocuments.map((file) => (
                                  <div
-@@ -1703,7 +1715,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1703,7 +1716,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                                      className="shrink-0 text-muted-foreground"
                                      onClick={() => removeStagedFile(file.id)}
                                      disabled={submittingRecoveredCreate}
@@ -38738,7 +38906,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                                    >
                                      <X className="h-3.5 w-3.5" />
                                    </Button>
-@@ -1715,7 +1727,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1715,7 +1728,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
  
                          {stagedAttachments.length > 0 ? (
                            <div className="space-y-2">
@@ -38747,7 +38915,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                              <div className="space-y-2">
                                {stagedAttachments.map((file) => (
                                  <div
-@@ -1737,7 +1749,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1737,7 +1750,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                                      className="shrink-0 text-muted-foreground"
                                      onClick={() => removeStagedFile(file.id)}
                                      disabled={submittingRecoveredCreate}
@@ -38756,7 +38924,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                                    >
                                      <X className="h-3.5 w-3.5" />
                                    </Button>
-@@ -1755,10 +1767,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1755,10 +1768,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                        >
                          <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
                          <span className="leading-snug">
@@ -38768,7 +38936,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                          </span>
                        </div>
                      ) : null}
-@@ -1766,12 +1775,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1766,12 +1776,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                      {selectedAssigneeAgent?.status === "paused" ? (
                        <div data-testid="new-issue-paused-assignee-note" className="mx-4 mb-2">
                          <InlineBanner tone="warning" icon={PauseCircle} compact>
@@ -38782,7 +38950,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                          </InlineBanner>
                        </div>
                      ) : null}
-@@ -1783,8 +1787,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1783,8 +1788,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                        >
                          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
                          <span className="leading-snug">
@@ -38792,7 +38960,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                          </span>
                        </div>
                      ) : null}
-@@ -1802,30 +1805,30 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1802,30 +1806,30 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                        value={projectId}
                        options={projectOptions}
                        recentOptionIds={recentProjectIds}
@@ -38830,7 +38998,7 @@ index 0009ce301ff5dbd0054d9f8ca494c9adf5c3d898..2187d783ca39d856c7508cc30cb3a40f
                              <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden />
                            </>
                          )
-@@ -1837,7 +1840,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
+@@ -1837,7 +1841,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean })
                            <>
                              <Folder className="size-4 shrink-0" style={{ color: project?.color ?? "var(--project-seed)" }} aria-hidden />
                              <span className="min-w-0 flex-1 truncate">{option.label}</span>
@@ -59274,7 +59442,7 @@ index f56cb875ca3f03667770042113e48bd4ec664a6a..b702db4f3a38a32b387b9d685956f0f1
 +  return t(keys[unit], { size });
  }
 diff --git a/ui/src/components/chat/AgentChannelsPanel.tsx b/ui/src/components/chat/AgentChannelsPanel.tsx
-index 998ec3bf51d82261867536d4f92f0e03d7ecf4f0..090f26eddf33efc437d301b75b3cebee76c8aedc 100644
+index 998ec3bf51d82261867536d4f92f0e03d7ecf4f0..c897e301f22089e981034d04417d4602c6de500f 100644
 --- a/ui/src/components/chat/AgentChannelsPanel.tsx
 +++ b/ui/src/components/chat/AgentChannelsPanel.tsx
 @@ -1,3 +1,5 @@
@@ -59327,7 +59495,8 @@ index 998ec3bf51d82261867536d4f92f0e03d7ecf4f0..090f26eddf33efc437d301b75b3cebee
 -          <p className="text-sm font-medium">No channels connected</p>
 +          <p className="text-sm font-medium">{t("sep12Connections.noChannels")}</p>
            <p className="mt-1 text-sm text-muted-foreground">
-             Connect an agent identity from Connectors.
+-            Connect an agent identity from Connectors.
++            {t("chatAndTasks.connectIdentity")}
            </p>
            <Button asChild className="mt-3" variant="outline" size="sm">
 -            <Link to="/apps">Open Connectors</Link>
@@ -59720,7 +59889,7 @@ index def486f6bc3d71d01222483547c0d60e3d28ce33..b899864764d988b0ded8f93afc693c26
      mockChatEndpointsApi.publishBoardMessage.mockResolvedValue({
        id: "publication-1",
 diff --git a/ui/src/components/chat/ExternallyConnectedTaskBanner.tsx b/ui/src/components/chat/ExternallyConnectedTaskBanner.tsx
-index b1a98a999ebe7defd2e9e77ebd6373a67018d6a7..7805a20ef96ec8dd2f3f3fe29ce6069f6cb26cd8 100644
+index b1a98a999ebe7defd2e9e77ebd6373a67018d6a7..bb4837d09ba209c5f89d78ab20f29deec3c176dc 100644
 --- a/ui/src/components/chat/ExternallyConnectedTaskBanner.tsx
 +++ b/ui/src/components/chat/ExternallyConnectedTaskBanner.tsx
 @@ -1,3 +1,8 @@
@@ -59732,7 +59901,7 @@ index b1a98a999ebe7defd2e9e77ebd6373a67018d6a7..7805a20ef96ec8dd2f3f3fe29ce6069f
  import { TaskVoiceLauncher } from "@/components/voice/TaskVoiceLauncher";
  import { useCallback, useEffect, useRef, useState } from "react";
  import { useQuery, useQueryClient } from "@tanstack/react-query";
-@@ -63,8 +68,8 @@ type PublicationFeedback = {
+@@ -63,63 +68,63 @@ type PublicationFeedback = {
  
  const publicationFeedback: Record<ChatPublicationState, PublicationFeedback> = {
    awaiting_consent: {
@@ -59743,7 +59912,10 @@ index b1a98a999ebe7defd2e9e77ebd6373a67018d6a7..7805a20ef96ec8dd2f3f3fe29ce6069f
      tone: "info",
    },
    published: {
-@@ -73,53 +78,53 @@ const publicationFeedback: Record<ChatPublicationState, PublicationFeedback> = {
+-    title: "Sent to channel",
+-    body: "The update was published to the connected conversation.",
++    get title() { return t("chatUi.externallyConnectedTaskBanner.sentToChannel"); },
++    get body() { return t("chatAndTasks.sentToConversation"); },
      tone: "success",
    },
    pending: {
@@ -59993,7 +60165,7 @@ index b1a98a999ebe7defd2e9e77ebd6373a67018d6a7..7805a20ef96ec8dd2f3f3fe29ce6069f
              </Button>
            )}
            <Button
-@@ -586,9 +590,7 @@ function ConnectedTaskComposer({
+@@ -586,12 +590,10 @@ function ConnectedTaskComposer({
              variant="outline"
              className="flex-1 md:flex-initial"
              onClick={() => setComposing((value) => !value)}
@@ -60003,7 +60175,20 @@ index b1a98a999ebe7defd2e9e77ebd6373a67018d6a7..7805a20ef96ec8dd2f3f3fe29ce6069f
 +          >{t("chatUi.externallyConnectedTaskBanner.sendToChannel")}</Button>
          </div>
          <Button asChild size="icon-sm" variant="ghost" className="shrink-0 text-muted-foreground hover:text-foreground">
-           <Link to={`/apps/chat/${binding.endpointId}/conversations`} aria-label="Connection settings" title="Connection settings">
+-          <Link to={`/apps/chat/${binding.endpointId}/conversations`} aria-label="Connection settings" title="Connection settings">
++          <Link to={`/apps/chat/${binding.endpointId}/conversations`} aria-label={t("sep28Apps.copy1")} title={t("sep28Apps.copy1")}>
+             <Settings className="size-4" aria-hidden="true" />
+           </Link>
+         </Button>
+@@ -602,7 +604,7 @@ function ConnectedTaskComposer({
+             className="text-xs font-medium"
+             htmlFor="external-board-update"
+           >
+-            Task update
++            {t("chatAndTasks.taskUpdate")}
+           </label>
+           <Textarea
+             id="external-board-update"
 @@ -620,19 +622,17 @@ function ConnectedTaskComposer({
                idempotencyKey.current = null;
                publish.reset();
@@ -83259,17 +83444,18 @@ index 9f47e17b2bf0ffdfe29a99032d9b9833705f9146..033585824d5c516da206da433400f66e
      >
        {images.map(image => (
 diff --git a/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx b/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx
-index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd448cd91f 100644
+index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..d5072f365841346b83889a2ad9655f15c9be0c01 100644
 --- a/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx
 +++ b/ui/src/components/task-chat/ComposerRunSettingsPicker.tsx
-@@ -1,3 +1,6 @@
+@@ -1,3 +1,7 @@
 +import { t as translateUi } from "@/i18n";
++import { agentRoleLabel } from "@/lib/entity-labels";
 +import { t } from "@/i18n";
 +import { useTranslation } from "@/i18n";
  import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
  import { useQuery } from "@tanstack/react-query";
  import { ArrowLeft, Check, ChevronDown, Plus, RotateCcw, Search, X, Zap } from "lucide-react";
-@@ -52,16 +55,16 @@ const HARNESS_LABELS: Record<string, string> = {
+@@ -52,16 +56,16 @@ const HARNESS_LABELS: Record<string, string> = {
    claude_local: "Claude Code", codex_local: "Codex", opencode_local: "OpenCode",
    pi_local: "Pi", kimi_local: "Kimi Code", gemini_local: "Gemini CLI",
    cursor: "Cursor", cursor_cloud: "Cursor Cloud", grok_local: "Grok CLI",
@@ -83290,7 +83476,7 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd
    const harness = HARNESS_LABELS[agentHarnessType(agent.adapterType, agent.adapterConfig)] ?? agent.adapterType;
    const provider = composerCatalogProvider(agent);
    const binding = aiRuntimeConnectionBindingSchema.safeParse(agent?.runtimeConfig?.aiConnection).data;
-@@ -70,14 +73,15 @@ function harnessLabel(agent: Agent | undefined): string {
+@@ -70,14 +74,15 @@ function harnessLabel(agent: Agent | undefined): string {
  }
  
  function unavailableModelReason(agent: Agent | undefined): string {
@@ -83311,7 +83497,7 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd
    const ref = useRef<HTMLDivElement>(null);
    const [height, setHeight] = useState<number | null>(null);
    useLayoutEffect(() => {
-@@ -97,6 +101,7 @@ export function ComposerRunSettingsPicker({
+@@ -97,6 +102,7 @@ export function ComposerRunSettingsPicker({
    settings, rememberTaskSettings = false, onSettingsChange, onAssigneeChange, allowAssigneeChange = true, disabled = false, mobile: mobileProp, triggerRef, modelOptionsOverride, renderAssigneeIdentity,
    initialOpen = false, initialView = "settings", initialModelSearch = "", initialAssigneeSearch = "",
  }: Props) {
@@ -83319,7 +83505,7 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd
    const [open, setOpen] = useState(initialOpen);
    const [requestedView, setView] = useState<"settings" | "agents" | "models">(initialView);
    const [modelSearch, setModelSearch] = useState(initialModelSearch);
-@@ -173,7 +178,7 @@ export function ComposerRunSettingsPicker({
+@@ -173,7 +179,7 @@ export function ComposerRunSettingsPicker({
    const choices = composerEfforts(agent, model, knownEffortModels);
    const effort = selected.effort && choices.includes(selected.effort) ? selected.effort : null;
    const effortIndex = effort ? choices.indexOf(effort) + 1 : 0;
@@ -83328,7 +83514,16 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd
    const fastAvailable = composerFastAvailable(agent, model);
    const preferredEffort = hasTaskOverrides ? undefined : remembered ? remembered.effort : getLastComposerEffort(companyId);
    const restoredEffort = preferredEffort && choices.includes(preferredEffort) ? preferredEffort : null;
-@@ -273,21 +278,21 @@ export function ComposerRunSettingsPicker({
+@@ -219,7 +225,7 @@ export function ComposerRunSettingsPicker({
+   const assigneeQuery = assigneeSearch.trim().toLowerCase();
+   const filteredAssignees = !assigneeQuery ? assigneeOptions : assigneeOptions.filter((item) => {
+     const optionAgent = agents.get(item.id.startsWith("agent:") ? item.id.slice(6) : "");
+-    return `${item.label} ${item.searchText ?? ""} ${optionAgent?.role ?? ""} ${harnessLabel(optionAgent)}`
++    return `${item.label} ${item.searchText ?? ""} ${optionAgent?.role ?? ""} ${optionAgent ? agentRoleLabel(optionAgent.role) : ""} ${harnessLabel(optionAgent)}`
+       .toLowerCase().includes(assigneeQuery);
+   });
+   const query = modelSearch.trim();
+@@ -273,21 +279,21 @@ export function ComposerRunSettingsPicker({
      rememberComposerEffort(companyId, null);
      saveSelection(DEFAULT_COMPOSER_RUN_SETTINGS, configuredModel);
    };
@@ -83355,7 +83550,7 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd
        {!modelSupported ? <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden /> : null}
      </button></Trigger> : null}
      {modelSupported ? <>
-@@ -297,26 +302,26 @@ export function ComposerRunSettingsPicker({
+@@ -297,26 +303,26 @@ export function ComposerRunSettingsPicker({
  
    const body = view === "settings" ? <div className="min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-3" data-testid="composer-run-settings-view">
      <div className="flex items-center gap-2">
@@ -83391,7 +83586,7 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd
            onChange={(event) => {
              const nextEffort = Number(event.target.value) === 0 ? null : choices[Number(event.target.value) - 1]!;
              rememberComposerEffort(companyId, nextEffort);
-@@ -326,30 +331,30 @@ export function ComposerRunSettingsPicker({
+@@ -326,30 +332,30 @@ export function ComposerRunSettingsPicker({
        </div> : null}
      </> : agent ? <div className="mt-3 rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground" data-testid="model-unavailable">{unavailableModelReason(agent)}</div> : null}
    </div> : view === "agents" ? <div className="composer-run-settings-list-view p-2">
@@ -83405,8 +83600,9 @@ index 20a4c3dc8d483ce999d0ebb072237ce16d4e7185..6ea9541f462154f766cb5a5ef25964cd
 -    <div className="mt-2 min-h-0 max-h-60 overflow-y-auto overscroll-contain touch-pan-y" role="listbox" aria-label="Assignees">{filteredAssignees.map((item, index) => {
 +    <div className="mt-2 min-h-0 max-h-60 overflow-y-auto overscroll-contain touch-pan-y" role="listbox" aria-label={translateUi("oct5Core.s0145")}>{filteredAssignees.map((item, index) => {
        const optionAgent = agents.get(item.id.startsWith("agent:") ? item.id.slice(6) : "");
-       return <button key={item.id} type="button" role="option" aria-selected={item.id === assigneeValue} onMouseEnter={() => setHighlightedAssignee(index)} onClick={() => chooseAssignee(item.id)} className={cn("flex w-full items-center gap-2 rounded-md px-2 py-2 text-left focus-visible:outline-none", highlightedAssignee === index ? "bg-accent" : "hover:bg-accent")}>{renderAssigneeIdentity?.(item.id, item.label, "option")}<span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.label}</span>{optionAgent ? <span className="block truncate text-xs text-muted-foreground">{optionAgent.role}</span> : null}</span>{optionAgent ? <span className="truncate text-xs text-muted-foreground">{harnessLabel(optionAgent)}</span> : null}{item.id === assigneeValue ? <Check className="composer-run-settings-accent size-4" /> : null}</button>;
+-      return <button key={item.id} type="button" role="option" aria-selected={item.id === assigneeValue} onMouseEnter={() => setHighlightedAssignee(index)} onClick={() => chooseAssignee(item.id)} className={cn("flex w-full items-center gap-2 rounded-md px-2 py-2 text-left focus-visible:outline-none", highlightedAssignee === index ? "bg-accent" : "hover:bg-accent")}>{renderAssigneeIdentity?.(item.id, item.label, "option")}<span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.label}</span>{optionAgent ? <span className="block truncate text-xs text-muted-foreground">{optionAgent.role}</span> : null}</span>{optionAgent ? <span className="truncate text-xs text-muted-foreground">{harnessLabel(optionAgent)}</span> : null}{item.id === assigneeValue ? <Check className="composer-run-settings-accent size-4" /> : null}</button>;
 -    })}{!filteredAssignees.length ? <p className="px-2 py-2 text-xs text-muted-foreground">No matches.</p> : null}</div>
++      return <button key={item.id} type="button" role="option" aria-selected={item.id === assigneeValue} onMouseEnter={() => setHighlightedAssignee(index)} onClick={() => chooseAssignee(item.id)} className={cn("flex w-full items-center gap-2 rounded-md px-2 py-2 text-left focus-visible:outline-none", highlightedAssignee === index ? "bg-accent" : "hover:bg-accent")}>{renderAssigneeIdentity?.(item.id, item.label, "option")}<span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.label}</span>{optionAgent ? <span className="block truncate text-xs text-muted-foreground">{agentRoleLabel(optionAgent.role)}</span> : null}</span>{optionAgent ? <span className="truncate text-xs text-muted-foreground">{harnessLabel(optionAgent)}</span> : null}{item.id === assigneeValue ? <Check className="composer-run-settings-accent size-4" /> : null}</button>;
 +    })}{!filteredAssignees.length ? <p className="px-2 py-2 text-xs text-muted-foreground">{translateUi("oct5Core.s0146")}</p> : null}</div>
    </div> : <div className="composer-run-settings-list-view p-2">
 -    <div className="flex items-center gap-2 px-1 py-1.5"><button type="button" aria-label="Back to selection" onClick={() => setView("settings")} className="grid size-7 place-items-center rounded-md hover:bg-accent"><ArrowLeft className="size-4" /></button><span className="min-w-0 flex-1"><span className="block text-xs font-semibold">Choose model</span><span className="block truncate text-xs text-muted-foreground">{harnessLabel(agent)}</span></span>{closeButton}</div>
@@ -89531,6 +89727,60 @@ index 783c251507c9ce48581ce5994798f49a7c9956ac..b7e74747154bb34694890432395b686b
                data-testid="task-chat-runner-activity-list"
              >
                {foldReadRuns(activities).map((row) =>
+diff --git a/ui/src/components/task-chat/TaskChatRunnerTimeline.tsx b/ui/src/components/task-chat/TaskChatRunnerTimeline.tsx
+index d50387fd4f3f2dcf2808458b30fbc94032a20056..cf8ae042f26506d5ea2c2db3763592663b629b1b 100644
+--- a/ui/src/components/task-chat/TaskChatRunnerTimeline.tsx
++++ b/ui/src/components/task-chat/TaskChatRunnerTimeline.tsx
+@@ -1,4 +1,5 @@
+ import { useId, type ReactNode } from "react";
++import { i18n, t, useTranslation } from "@/i18n";
+ import { Terminal } from "lucide-react";
+ import { ActivityDisclosureButton, CompletedActivityLabel, ExpandedActivity } from "./TaskChatRunnerActivityGroup";
+ import { useTaskChatExpansion } from "./expansion-state";
+@@ -22,6 +23,7 @@ function callName(item: Activity): string | undefined {
+ 
+ function commandLabel(count: number, name?: string | null) {
+   if (count === 1) return humanizeToolName(name);
++  if (i18n.resolvedLanguage === "ru") return t("localizationPhaseSummary.commands", { count });
+   const number = ["", "", "two", "three", "four", "five"][count];
+   return number ? `Ran ${number} commands` : "Ran commands";
+ }
+@@ -30,7 +32,7 @@ export function compactWorkLabel(marks: readonly import("@/api/activity").RunWor
+   const work = marks?.filter(mark => Date.parse(mark.at) >= start && Date.parse(mark.at) < end);
+   if (!work?.length) return undefined;
+   const tools = work.filter(mark => mark.kind === "tool");
+-  return tools.length ? commandLabel(tools.length, tools[0].name) : work.some(mark => mark.kind === "check") ? "Ran checks" : "Activity";
++  return tools.length ? commandLabel(tools.length, tools[0].name) : work.some(mark => mark.kind === "check") ? t("nov09Chat.ranChecks") : t("nav.activity");
+ }
+ 
+ /** Live and saved replies share one fold. Plans, files and requests keep their slots. */
+@@ -41,14 +43,15 @@ export function TaskChatRunnerTimeline({ turnId, rows, completed, history, rende
+   history?: TaskChatTurnItem["workHistory"];
+   renderChild: (row: TaskChatTurnChildItem) => ReactNode;
+ }) {
++  useTranslation();
+   const [expanded, setExpanded] = useTaskChatExpansion(`${turnId}:work`, false);
+   const controls = useId();
+   const phases = rows.filter(row => row.kind === "activity_phase");
+   const activities = phases.flatMap(phase => phase.items);
+   const names = activities.map(callName).filter((name): name is string => Boolean(name));
+   const checks = activities.some(item => item.kind === "protocol" && item.surface === "provider_activity" && item.family === "verification");
+-  const localLabel = names.length ? commandLabel(names.length, names[0]) : checks ? "Ran checks"
+-    : phases.some(phase => phase.interstitial || phase.items.length) || rows.some(row => row.kind === "subagent_group") ? "Activity" : null;
++  const localLabel = names.length ? commandLabel(names.length, names[0]) : checks ? t("nov09Chat.ranChecks")
++    : phases.some(phase => phase.interstitial || phase.items.length) || rows.some(row => row.kind === "subagent_group") ? t("nav.activity") : null;
+   const label = history?.label ?? localLabel;
+   const fold = completed && Boolean(label);
+   const single = names.length === 1 || (!names.length && activities.length === 1);
+@@ -69,7 +72,7 @@ export function TaskChatRunnerTimeline({ turnId, rows, completed, history, rende
+             data-timeline-row-id={row.id} data-thread-anchor={row.id}>
+             {fold && row.kind === "activity_phase" ? <>
+               {row.interstitial && <TaskChatMessageBody item={row.interstitial} testId="task-chat-phase-interstitial" />}
+-              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label="Activity history">
++              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label={t("sep12Chat.activity.history")}>
+                 {row.items.map(item => <ExpandedActivity key={item.id} item={item} active={false}
+                   showDetails={single && (Boolean(callName(item)) || activities.length === 1)} />)}
+               </ol>
 diff --git a/ui/src/components/task-chat/TaskChatRunnerTurn.tsx b/ui/src/components/task-chat/TaskChatRunnerTurn.tsx
 index 02dacaa5c03cb6d60a07e27e7febf0293bd8f702..287c8945652d6c61f9c8b4b072c54dd95866c0cb 100644
 --- a/ui/src/components/task-chat/TaskChatRunnerTurn.tsx
@@ -103405,10 +103655,10 @@ index 188ee2b117de953fa9177193d3b243db268f1751..324a905a2ff7d1a22754cf2fd72df08a
 -
 -export type SupportedLocale = keyof typeof localeMessages;
 diff --git a/ui/src/i18n/locales/en.json b/ui/src/i18n/locales/en.json
-index de0aba03a22585522d8a09e60bf575c50c7a41c6..3a13aa3bb2e61cb037f5ac3113d64f0800a408cf 100644
+index de0aba03a22585522d8a09e60bf575c50c7a41c6..98bc67c87950d513cd20921365475343921e211f 100644
 --- a/ui/src/i18n/locales/en.json
 +++ b/ui/src/i18n/locales/en.json
-@@ -1,9 +1,29882 @@
+@@ -1,9 +1,29888 @@
  {
 +  "stable916Tasks": {
 +    "stopUnverified": "The stop was requested, but stopping could not be verified. Refresh and try Stop again if work is still running.",
@@ -107599,6 +107849,12 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..3a13aa3bb2e61cb037f5ac3113d64f08
 +      "progress": "Recovery in progress · {{attempt}}/{{maxAttempts}}"
 +    }
 +  },
++  "chatAndTasks": {
++    "connectIdentity": "Connect an agent identity from Connectors.",
++    "taskUpdate": "Task update",
++    "sentToConversation": "The update was published to the connected conversation.",
++    "signInAi": "Sign in to AI account"
++  },
 +  "localizationSettings": {
 +    "generalUpdateFailed": "Failed to update general settings.",
 +    "generalLoadFailed": "Failed to load general settings.",
@@ -107607,8 +107863,8 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..3a13aa3bb2e61cb037f5ac3113d64f08
 +    "topicRetention": "backup retention",
 +    "topicSharing": "data sharing",
 +    "signOutFailed": "Failed to sign out.",
-+    "trustedMode": "Local trusted mode is optimized for a local operator. Browser requests run as local board context and no sign-in is required.",
-+    "publicMode": "Authenticated public mode requires sign-in for board access and is intended for public URLs.",
++    "trustedMode": "Local trusted mode is optimized for a local operator. Browser requests run as the local user and no sign-in is required.",
++    "publicMode": "Authenticated public mode requires sign-in for user access and is intended for public URLs.",
 +    "privateMode": "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments.",
 +    "ready": "Ready",
 +    "notReady": "Not ready",
@@ -133292,10 +133548,10 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..3a13aa3bb2e61cb037f5ac3113d64f08
    }
  }
 diff --git a/ui/src/i18n/locales/ru.json b/ui/src/i18n/locales/ru.json
-index f9c6e1f0793e12b8c350d3db1757e53787e96290..d51159a895827e60847d88cba3fd2f2483b9521f 100644
+index f9c6e1f0793e12b8c350d3db1757e53787e96290..9db72c2407ad3f0c1ea71d37810647cb0c8f3ad0 100644
 --- a/ui/src/i18n/locales/ru.json
 +++ b/ui/src/i18n/locales/ru.json
-@@ -1,9 +1,30530 @@
+@@ -1,9 +1,30536 @@
  {
 +  "stable916Tasks": {
 +    "stopUnverified": "Запрос на остановку отправлен, но подтвердить остановку не удалось. Обновите страницу и повторите остановку, если работа продолжается.",
@@ -137513,6 +137769,12 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..d51159a895827e60847d88cba3fd2f24
 +      "progress": "Восстановление выполняется · {{attempt}}/{{maxAttempts}}"
 +    }
 +  },
++  "chatAndTasks": {
++    "connectIdentity": "Подключите учётную запись агента в разделе «Подключения».",
++    "taskUpdate": "Сообщение о задаче",
++    "sentToConversation": "Сообщение опубликовано в подключённой беседе.",
++    "signInAi": "Войти в учётную запись ИИ"
++  },
 +  "localizationSettings": {
 +    "generalUpdateFailed": "Не удалось обновить общие настройки.",
 +    "generalLoadFailed": "Не удалось загрузить общие настройки.",
@@ -137521,8 +137783,8 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..d51159a895827e60847d88cba3fd2f24
 +    "topicRetention": "хранение резервных копий",
 +    "topicSharing": "передача данных",
 +    "signOutFailed": "Не удалось выйти.",
-+    "trustedMode": "Локальный доверенный режим предназначен для локального оператора. Запросы браузера выполняются с правами руководства на локальном экземпляре, вход в систему не требуется.",
-+    "publicMode": "Публичный режим с аутентификацией требует входа для доступа к панели управления и предназначен для общедоступных URL.",
++    "trustedMode": "Локальный доверенный режим предназначен для работы на своём устройстве. Браузер отправляет запросы от имени локального пользователя. Вход не требуется.",
++    "publicMode": "Публичный режим с аутентификацией предназначен для общедоступных адресов. Пользователям необходимо войти в систему.",
 +    "privateMode": "Приватный режим с аутентификацией требует входа и предназначен для развёртывания в локальной сети, VPN или другой частной сети.",
 +    "ready": "Готово",
 +    "notReady": "Не готово",
@@ -195661,7 +195923,7 @@ index 8ab614975df4d2a8965174073c17ea85b77ab503..d23ce5138dcd8a194ddd572d809fa668
            </div>
            <GoalTree goals={goals} goalLink={(goal) => `/goals/${goal.id}`} />
 diff --git a/ui/src/pages/Inbox.tsx b/ui/src/pages/Inbox.tsx
-index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352d4214acd 100644
+index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..21f2146083d4a3c3050007cae8d945b3a512255e 100644
 --- a/ui/src/pages/Inbox.tsx
 +++ b/ui/src/pages/Inbox.tsx
 @@ -1,3 +1,7 @@
@@ -195751,7 +196013,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
 -          confirm_owner_stop: "Confirm the previous server stopped",
 -          confirm_run_stopped: "Confirm the previous run stopped",
 -          unblock: "The agent needs your help",
-+          approval: t("oct26Finish.approvalRequired"), question: t("nov23Beta.respondPendingQuestion"), reconnect: "Sign in to AI account", provider_billing: t("nov24Beta.reviewProviderBilling"), assign_agent: t("oct26Finish.assignAgent"), choose_model: t("oct26Finish.chooseModel"),
++          approval: t("oct26Finish.approvalRequired"), question: t("nov23Beta.respondPendingQuestion"), reconnect: t("chatAndTasks.signInAi"), provider_billing: t("nov24Beta.reviewProviderBilling"), assign_agent: t("oct26Finish.assignAgent"), choose_model: t("oct26Finish.chooseModel"),
 +          resume: t("oct26Finish.workPaused"), budget: t("oct26Finish.budgetReached"),
 +          project_access: t("oct26Finish.projectAccessNeeded"),
 +          confirm_owner_stop: t("nov16.pages.confirmServerStopped"),
@@ -195973,7 +196235,18 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    const streamlinedUiEnabled = true;
    const { selectedCompanyId } = useCompany();
    const { setBreadcrumbs } = useBreadcrumbs();
-@@ -1218,24 +1231,24 @@ function StreamlinedInbox({
+@@ -918,7 +931,9 @@ function StreamlinedInbox({
+       : "mine";
+   const tab: InboxTab = tabOverride ?? pathTab;
+   const canArchiveFromTab = isMineInboxTab(tab);
+-  const isTasksUnread = surfaceLabel === "Tasks" && tab === "unread";
++  // The Tasks host supplies the tab. Standalone Inbox reads the path.
++  const isTaskSurface = tabOverride !== undefined;
++  const isTasksUnread = isTaskSurface && tab === "unread";
+   const issueLinkState = useMemo(
+     () =>
+       createIssueDetailLocationState(
+@@ -1218,24 +1233,24 @@ function StreamlinedInbox({
      for (const issueId of archivingIssueIds) issueIds.add(issueId);
      for (const issueId of unarchivingIssueIds) issueIds.delete(issueId);
      return issueIds;
@@ -196003,7 +196276,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    );
    const sourceSearchIds = useMemo(() => [...new Set([...mineIssuesRaw, ...touchedIssuesRaw].map((issue) => issue.id))].sort(), [mineIssuesRaw, touchedIssuesRaw]);
    const sourceSearchQuery = useQuery<Issue[]>({
-@@ -1284,7 +1297,7 @@ function StreamlinedInbox({
+@@ -1284,7 +1299,7 @@ function StreamlinedInbox({
        ...touchedIssuesRaw,
        ...remoteIssueSearchResults,
      ]),
@@ -196012,7 +196285,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    );
    const inboxIssueIdsForExternalObjectSummaries = useMemo(() => {
      const issueIds = new Set<string>();
-@@ -1333,7 +1346,7 @@ function StreamlinedInbox({
+@@ -1333,7 +1348,7 @@ function StreamlinedInbox({
      externalObjectSummaryByIssueId,
      externalObjectSummariesReady: externalObjectSummariesReady && !externalObjectSummariesLoading,
      labelCatalogById,
@@ -196021,7 +196294,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    const mineUpdatedNow = useIssueUpdatedFilterNow(mineIssues, issueFilters.updatedWithin);
    const touchedUpdatedNow = useIssueUpdatedFilterNow(touchedIssues, issueFilters.updatedWithin);
    const visibleMineIssues = useMemo(
-@@ -1346,7 +1359,7 @@ function StreamlinedInbox({
+@@ -1346,7 +1361,7 @@ function StreamlinedInbox({
    );
    const unreadTouchedIssues = useMemo(
      () => visibleTouchedIssues.filter((issue) => issue.isUnreadForMe),
@@ -196030,16 +196303,16 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    );
    const creatorOptions = useMemo<CreatorOption[]>(() => {
      const options = new Map<string, CreatorOption>();
-@@ -1355,7 +1368,7 @@ function StreamlinedInbox({
+@@ -1355,7 +1370,7 @@ function StreamlinedInbox({
      if (currentUserId) {
        options.set(`user:${currentUserId}`, {
          id: `user:${currentUserId}`,
 -        label: currentUserId === "local-board" ? "Local user" : "Me",
-+        label: currentUserId === "local-board" ? "Local user" : t("filter.me"),
++        label: currentUserId === "local-board" ? t("dec21Connectors.localUser") : t("filter.me"),
          kind: "user",
          searchText: currentUserId === "local-board" ? "board me human local-board" : `me user human ${currentUserId}`,
        });
-@@ -1407,21 +1420,21 @@ function StreamlinedInbox({
+@@ -1407,21 +1422,21 @@ function StreamlinedInbox({
        if (a.kind !== b.kind) return a.kind === "user" ? -1 : 1;
        return a.label.localeCompare(b.label);
      });
@@ -196064,7 +196337,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    const agentRecordById = useMemo(() => {
      const map = new Map<string, NonNullable<typeof agents>[number]>();
      for (const agent of agents ?? []) map.set(agent.id, agent);
-@@ -1432,14 +1445,14 @@ function StreamlinedInbox({
+@@ -1432,14 +1447,14 @@ function StreamlinedInbox({
      const map = new Map<string, Issue>();
      for (const issue of issues ?? []) map.set(issue.id, issue);
      return map;
@@ -196081,7 +196354,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    const projectWorkspaceById = useMemo(() => {
      const map = new Map<string, { name: string; projectId: string }>();
      for (const project of projects ?? []) {
-@@ -1448,7 +1461,7 @@ function StreamlinedInbox({
+@@ -1448,7 +1463,7 @@ function StreamlinedInbox({
        }
      }
      return map;
@@ -196090,7 +196363,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    const defaultProjectWorkspaceIdByProjectId = useMemo(() => {
      const map = new Map<string, string>();
      for (const project of projects ?? []) {
-@@ -1459,7 +1472,7 @@ function StreamlinedInbox({
+@@ -1459,7 +1474,7 @@ function StreamlinedInbox({
        if (defaultWorkspaceId) map.set(project.id, defaultWorkspaceId);
      }
      return map;
@@ -196099,7 +196372,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    const executionWorkspaceById = useMemo(() => {
      const map = new Map<string, {
        name: string;
-@@ -1479,7 +1492,7 @@ function StreamlinedInbox({
+@@ -1479,7 +1494,7 @@ function StreamlinedInbox({
        });
      }
      return map;
@@ -196108,7 +196381,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    const inboxWorkspaceGrouping = useMemo<InboxWorkspaceGroupingOptions>(
      () => ({
        agentById,
-@@ -1490,7 +1503,7 @@ function StreamlinedInbox({
+@@ -1490,7 +1505,7 @@ function StreamlinedInbox({
        userLabelById: companyUserLabelMap,
        currentUserId,
      }),
@@ -196117,7 +196390,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
        agentById,
        companyUserLabelMap,
        currentUserId,
-@@ -1500,19 +1513,19 @@ function StreamlinedInbox({
+@@ -1500,19 +1515,19 @@ function StreamlinedInbox({
        projectWorkspaceById,
      ],
    );
@@ -196142,7 +196415,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    );
    const showTaskTimestamp = visibleIssueColumnSet.has("updated") && availableIssueColumnSet.has("updated");
  
-@@ -1563,7 +1576,7 @@ function StreamlinedInbox({
+@@ -1563,7 +1578,7 @@ function StreamlinedInbox({
      if (tab === "all" && !showFailedRunsCategory) return [];
      if (tab === "mine") return failedRuns.filter((run) => isHeartbeatRunVisibleInMine(run, currentUserId));
      return failedRuns;
@@ -196151,7 +196424,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
  
    const joinRequestsForTab = useMemo(() => {
      if (tab === "all" && !showJoinRequestsCategory) return [];
-@@ -1573,7 +1586,7 @@ function StreamlinedInbox({
+@@ -1573,7 +1588,7 @@ function StreamlinedInbox({
        );
      }
      return joinRequests;
@@ -196160,7 +196433,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
  
    const workItemsToRender = useMemo(
      () =>
-@@ -1583,7 +1596,7 @@ function StreamlinedInbox({
+@@ -1583,7 +1598,7 @@ function StreamlinedInbox({
          failedRuns: failedRunsForTab,
          joinRequests: joinRequestsForTab,
        }),
@@ -196169,7 +196442,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    );
  
    const matchingWorkItems = useFilteredInboxWorkItems(
-@@ -1632,7 +1645,7 @@ function StreamlinedInbox({
+@@ -1632,7 +1647,7 @@ function StreamlinedInbox({
        }
        return false;
      });
@@ -196178,7 +196451,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
      matchingWorkItems,
      agentById,
      defaultProjectWorkspaceIdByProjectId,
-@@ -1658,7 +1671,7 @@ function StreamlinedInbox({
+@@ -1658,7 +1673,7 @@ function StreamlinedInbox({
            defaultProjectWorkspaceIdByProjectId,
          })
          : [],
@@ -196187,7 +196460,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
        defaultProjectWorkspaceIdByProjectId,
        executionWorkspaceById,
        isolatedWorkspacesEnabled,
-@@ -1683,7 +1696,7 @@ function StreamlinedInbox({
+@@ -1683,7 +1698,7 @@ function StreamlinedInbox({
          liveIssueIds,
          issueFilterContext,
        }),
@@ -196196,7 +196469,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
        archivedSearchIssues,
        currentUserId,
        filteredWorkItems,
-@@ -1699,7 +1712,7 @@ function StreamlinedInbox({
+@@ -1699,7 +1714,7 @@ function StreamlinedInbox({
        ...archivedSearchIssues.map((issue) => issue.id),
        ...issueSearchSupplementResults.map((issue) => issue.id),
      ]),
@@ -196205,7 +196478,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    );
  
    // --- Parent-child nesting for inbox issues ---
-@@ -1754,7 +1767,7 @@ function StreamlinedInbox({
+@@ -1754,7 +1769,7 @@ function StreamlinedInbox({
        inboxWorkspaceGrouping,
        { keyPrefix: "other-search:", searchSection: "other", nestingEnabled },
      ),
@@ -196214,7 +196487,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
      archivedSearchIssues,
      filteredWorkItems,
      groupBy,
-@@ -1793,7 +1806,7 @@ function StreamlinedInbox({
+@@ -1793,7 +1808,7 @@ function StreamlinedInbox({
          allApprovalFilter,
          issueFilters,
        ]),
@@ -196223,7 +196496,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
        allApprovalFilter,
        allCategoryFilter,
        groupBy,
-@@ -1828,7 +1841,7 @@ function StreamlinedInbox({
+@@ -1828,7 +1843,7 @@ function StreamlinedInbox({
      // orderCommitToken forces re-adoption at a commit boundary; inboxSortViewIdentity
      // forces it on a view change even when the fresh sections keep their identity.
      // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196232,7 +196505,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
  
    const inboxSortAttention = useInboxSortAttention({
      viewIdentity: inboxSortViewIdentity,
-@@ -1848,7 +1861,7 @@ function StreamlinedInbox({
+@@ -1848,7 +1863,7 @@ function StreamlinedInbox({
    }, [groupBy, inboxWorkspaceGrouping, openNewIssue]);
    const totalVisibleWorkItems = useMemo(
      () => groupedSections.reduce((count, group) => count + group.displayItems.length, 0),
@@ -196241,7 +196514,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    );
    const toggleInboxParentCollapse = useCallback((parentId: string) => {
      setCollapsedInboxParents((prev) => {
-@@ -1873,7 +1886,7 @@ function StreamlinedInbox({
+@@ -1873,7 +1888,7 @@ function StreamlinedInbox({
    // Build flat navigation list from visible rows so keyboard traversal respects collapsed groups.
    const flatNavItems = useMemo((): NavEntry[] => {
      return buildInboxKeyboardNavEntries(groupedSections, collapsedGroupKeys, collapsedInboxParents);
@@ -196250,7 +196523,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
    // Read the current nav list from event handlers without recreating them (and
    // without capturing a stale array), so hover can resolve the row's key.
    const flatNavItemsRef = useRef(flatNavItems);
-@@ -1908,21 +1921,21 @@ function StreamlinedInbox({
+@@ -1908,21 +1923,21 @@ function StreamlinedInbox({
        if (entry.type === "top") map.set(entry.itemKey, index);
      });
      return map;
@@ -196275,7 +196548,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
  
    const agentName = (id: string | null) => {
      if (!id) return null;
-@@ -1990,7 +2003,7 @@ function StreamlinedInbox({
+@@ -1990,7 +2005,7 @@ function StreamlinedInbox({
        navigate(`/approvals/${id}?resolved=approved`);
      },
      onError: (err) => {
@@ -196284,7 +196557,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
      },
    });
  
-@@ -2001,7 +2014,7 @@ function StreamlinedInbox({
+@@ -2001,7 +2016,7 @@ function StreamlinedInbox({
        queryClient.invalidateQueries({ queryKey: queryKeys.approvals.list(selectedCompanyId!) });
      },
      onError: (err) => {
@@ -196293,7 +196566,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
      },
    });
  
-@@ -2082,8 +2095,8 @@ function StreamlinedInbox({
+@@ -2082,8 +2097,8 @@ function StreamlinedInbox({
      },
      onError: (error) => {
        pushToast({
@@ -196304,7 +196577,34 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
          tone: "error",
        });
      },
-@@ -2770,32 +2783,32 @@ function StreamlinedInbox({
+@@ -2373,7 +2388,7 @@ function StreamlinedInbox({
+     selectedIndex,
+     canArchive: canArchiveFromTab,
+     canArchiveTask: canArchiveTaskFromTab,
+-    gmailArchiveShortcut: surfaceLabel === "Tasks",
++    gmailArchiveShortcut: isTaskSurface,
+     nonInboxSearchIssueIds,
+     archivingIssueIds,
+     undoableArchiveIssueIds,
+@@ -2388,7 +2403,7 @@ function StreamlinedInbox({
+     selectedIndex,
+     canArchive: canArchiveFromTab,
+     canArchiveTask: canArchiveTaskFromTab,
+-    gmailArchiveShortcut: surfaceLabel === "Tasks",
++    gmailArchiveShortcut: isTaskSurface,
+     nonInboxSearchIssueIds,
+     archivingIssueIds,
+     undoableArchiveIssueIds,
+@@ -2749,7 +2764,7 @@ function StreamlinedInbox({
+   );
+ 
+   if (!selectedCompanyId) {
+-    return <EmptyState placement={surfaceLabel === "Inbox" ? "upper" : "center"} icon={InboxIcon} message={`Select an organization to view ${surfaceLabel.toLowerCase()}.`} />;
++    return <EmptyState placement={isTaskSurface ? "center" : "upper"} icon={InboxIcon} message={isTaskSurface ? t("pages.issues.selectOrganization") : t("pages.inbox.selectCompany")} />;
+   }
+ 
+   const markAllReadIssues = (tab === "mine" ? visibleMineIssues : unreadTouchedIssues)
+@@ -2770,32 +2785,32 @@ function StreamlinedInbox({
        issueFilters.statuses.includes(status as IssueFilterState["statuses"][number]),
      );
    const issueFilterFeedback = issueFilters.liveOnly
@@ -196347,7 +196647,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                ]}
              />
            </Tabs>
-@@ -2805,7 +2818,7 @@ function StreamlinedInbox({
+@@ -2805,7 +2820,7 @@ function StreamlinedInbox({
              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
              <Input
                type="search"
@@ -196356,7 +196656,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                value={searchQuery}
                onChange={(e) => setSearchQuery(e.target.value)}
                onKeyDown={(e) => {
-@@ -2856,7 +2869,7 @@ function StreamlinedInbox({
+@@ -2856,7 +2871,7 @@ function StreamlinedInbox({
                      variant="outline"
                      size="icon"
                      className={cn("h-8 w-8 shrink-0", blockedGroupBy !== "none" && "bg-accent")}
@@ -196365,7 +196665,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                    >
                      <Layers className="h-3.5 w-3.5" />
                    </Button>
-@@ -2892,7 +2905,7 @@ function StreamlinedInbox({
+@@ -2892,7 +2907,7 @@ function StreamlinedInbox({
                    }));
                  }}
                  onResetColumns={() => setIssueColumns(DEFAULT_INBOX_ISSUE_COLUMNS)}
@@ -196374,7 +196674,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                  iconOnly
                />
                <Popover>
-@@ -2902,7 +2915,7 @@ function StreamlinedInbox({
+@@ -2902,7 +2917,7 @@ function StreamlinedInbox({
                      variant="outline"
                      size="icon"
                      className="h-8 w-8 shrink-0"
@@ -196383,7 +196683,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                    >
                      <ArrowUpDown className="h-3.5 w-3.5" />
                    </Button>
-@@ -2935,7 +2948,7 @@ function StreamlinedInbox({
+@@ -2935,7 +2950,7 @@ function StreamlinedInbox({
                  size="icon"
                  className={cn("inline-flex h-8 w-8 shrink-0", nestingEnabled && "bg-accent")}
                  onClick={toggleNesting}
@@ -196392,7 +196692,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                >
                  <ListTree className="h-3.5 w-3.5" />
                </Button>
-@@ -2975,7 +2988,7 @@ function StreamlinedInbox({
+@@ -2975,7 +2990,7 @@ function StreamlinedInbox({
                      variant="outline"
                      size="icon"
                      className={cn("h-8 w-8 shrink-0", groupBy !== "none" && "bg-accent")}
@@ -196401,7 +196701,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                    >
                      <Layers className="h-3.5 w-3.5" />
                    </Button>
-@@ -2983,11 +2996,11 @@ function StreamlinedInbox({
+@@ -2983,11 +2998,11 @@ function StreamlinedInbox({
                  <PopoverContent align="end" className="w-40 p-2">
                    <div className="space-y-0.5">
                      {([
@@ -196418,7 +196718,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                      ] as const).map(([value, label]) => (
                        <button
                          key={value}
-@@ -3017,7 +3030,7 @@ function StreamlinedInbox({
+@@ -3017,7 +3032,7 @@ function StreamlinedInbox({
                    }));
                  }}
                  onResetColumns={() => setIssueColumns(DEFAULT_INBOX_ISSUE_COLUMNS)}
@@ -196427,7 +196727,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                  iconOnly
                  rowPresentation={streamlinedUiEnabled ? "task" : "legacy"}
                />
-@@ -3031,19 +3044,19 @@ function StreamlinedInbox({
+@@ -3031,19 +3046,19 @@ function StreamlinedInbox({
                      onClick={() => setShowMarkAllReadConfirm(true)}
                      disabled={markAllReadMutation.isPending}
                    >
@@ -196451,7 +196751,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                          </Button>
                          <Button
                            onClick={() => {
-@@ -3051,7 +3064,7 @@ function StreamlinedInbox({
+@@ -3051,7 +3066,7 @@ function StreamlinedInbox({
                              markAllReadMutation.mutate(unreadIssueIds);
                            }}
                          >
@@ -196460,7 +196760,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                          </Button>
                        </DialogFooter>
                      </DialogContent>
-@@ -3071,8 +3084,8 @@ function StreamlinedInbox({
+@@ -3071,8 +3086,8 @@ function StreamlinedInbox({
  
        {listError && (
          <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
@@ -196471,7 +196771,12 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
          </div>
        )}
        {actionError && <p className="text-sm text-destructive">{actionError}</p>}
-@@ -3111,14 +3124,14 @@ function StreamlinedInbox({
+@@ -3107,18 +3122,18 @@ function StreamlinedInbox({
+       )}
+ 
+       {tab !== "blocked" && allLoaded && !listError && !optionalSourceError && visibleSections.length === 0 && (
+-        <EmptyState placement={surfaceLabel === "Inbox" ? "upper" : "center"}
++        <EmptyState placement={isTaskSurface ? "center" : "upper"}
            icon={searchQuery.trim() ? Search : InboxIcon}
            message={
              searchQuery.trim()
@@ -196491,7 +196796,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
            }
          />
        )}
-@@ -3201,7 +3214,7 @@ function StreamlinedInbox({
+@@ -3201,7 +3216,7 @@ function StreamlinedInbox({
                            type="button"
                            data-slot="icon-button"
                            className="inline-flex h-4 w-4 shrink-0 items-center justify-center"
@@ -196500,7 +196805,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                            onClick={(event) => {
                              event.preventDefault();
                              event.stopPropagation();
-@@ -3236,7 +3249,7 @@ function StreamlinedInbox({
+@@ -3236,7 +3251,7 @@ function StreamlinedInbox({
                                  type="button"
                                  data-slot="icon-button"
                                  className="inline-flex w-4 shrink-0 items-center justify-center"
@@ -196509,7 +196814,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                                  onClick={(event) => {
                                    event.preventDefault();
                                    event.stopPropagation();
-@@ -3263,7 +3276,7 @@ function StreamlinedInbox({
+@@ -3263,7 +3278,7 @@ function StreamlinedInbox({
                        ) : undefined}
                        titleSuffix={hasChildren && !isExpanded ? (
                          <span className="ml-1.5 text-xs text-muted-foreground">
@@ -196518,7 +196823,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                          </span>
                        ) : undefined}
                        mobileTitleMeta={streamlinedUiEnabled ? issueActivityTimestamp(issue) : undefined}
-@@ -3307,7 +3320,7 @@ function StreamlinedInbox({
+@@ -3307,7 +3322,7 @@ function StreamlinedInbox({
                              creatorAgent={issue.createdByAgentId ? agentRecordById.get(issue.createdByAgentId) : undefined}
                              assigneeUserName={
                                formatAssigneeUserLabel(issue.assigneeUserId, currentUserId, companyUserLabelMap)
@@ -196527,7 +196832,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                                ?? null
                              }
                              assigneeUserAvatarUrl={assigneeUserProfile?.image ?? null}
-@@ -3343,7 +3356,7 @@ function StreamlinedInbox({
+@@ -3343,7 +3358,7 @@ function StreamlinedInbox({
                        >
                          <div className="h-px flex-1 bg-border/80" />
                          <span className="shrink-0 text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
@@ -196536,7 +196841,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                          </span>
                          <div className="h-px flex-1 bg-border/80" />
                        </div>,
-@@ -3380,8 +3393,8 @@ function StreamlinedInbox({
+@@ -3380,8 +3395,8 @@ function StreamlinedInbox({
                                variant="ghost"
                                size="icon-xs"
                                className="-mr-2 text-muted-foreground"
@@ -196547,7 +196852,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                                onClick={(event) => {
                                  event.stopPropagation();
                                  openCreateIssueForGroup(group);
-@@ -3451,7 +3464,7 @@ function StreamlinedInbox({
+@@ -3451,7 +3466,7 @@ function StreamlinedInbox({
                              className="shrink-0 text-(length:--text-micro) font-medium uppercase tracking-wider text-muted-foreground/70"
                              data-date-group-label=""
                            >
@@ -196556,7 +196861,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                            </span>
                          </div>,
                        );
-@@ -3672,7 +3685,7 @@ function StreamlinedInbox({
+@@ -3672,7 +3687,7 @@ function StreamlinedInbox({
            {showSeparatorBefore("alerts") && <Separator />}
            <div>
              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
@@ -196565,7 +196870,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
              </h3>
              <div className="divide-y divide-border border border-border">
                {showAggregateAgentError && (
-@@ -3683,15 +3696,14 @@ function StreamlinedInbox({
+@@ -3683,15 +3698,14 @@ function StreamlinedInbox({
                    >
                      <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                      <span className="text-sm">
@@ -196583,7 +196888,7 @@ index 7f465cf3ef3a5b94c998210f8fdeefdaab1b463f..714d93128635fb529636d1ad47e49352
                    >
                      <X className="h-3.5 w-3.5" />
                    </button>
-@@ -3705,16 +3717,14 @@ function StreamlinedInbox({
+@@ -3705,16 +3719,14 @@ function StreamlinedInbox({
                    >
                      <AlertTriangle className="h-4 w-4 shrink-0 text-yellow-400" />
                      <span className="text-sm">
@@ -197635,7 +197940,7 @@ index 9cf5d218edc3581483a603cb91a36233fd64a548..c639e57f5551d7c5ef96c035b801b9c7
          </section>
        ) : null}
 diff --git a/ui/src/pages/InstanceGeneralSettings.tsx b/ui/src/pages/InstanceGeneralSettings.tsx
-index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff2876bb8d 100644
+index 0147bd3d5158b2945eb52159df2dbf523be4d47c..4ca7d6e34943e9cb55f1bbe27c6686950973f328 100644
 --- a/ui/src/pages/InstanceGeneralSettings.tsx
 +++ b/ui/src/pages/InstanceGeneralSettings.tsx
 @@ -1,4 +1,6 @@
@@ -197676,7 +197981,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
    }
  
    if (generalView.kind === "error") {
-@@ -89,9 +92,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -89,13 +92,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
    const showFeedbackDataSharing = !hiddenSettings.has("instance.general.feedbackDataSharingPreference");
    const showSignOut = !hiddenSettings.has("instance.general.signOut");
    const visibleTopics = [
@@ -197687,9 +197992,14 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
 +    ...(showBackupRetention ? [t("localizationSettings.topicRetention")] : []),
 +    ...(showFeedbackDataSharing ? [t("localizationSettings.topicSharing")] : []),
    ];
-   const topicSummary = visibleTopics.length > 2
-     ? `${visibleTopics.slice(0, -1).join(", ")}, and ${visibleTopics[visibleTopics.length - 1]}`
-@@ -106,11 +109,12 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+-  const topicSummary = visibleTopics.length > 2
+-    ? `${visibleTopics.slice(0, -1).join(", ")}, and ${visibleTopics[visibleTopics.length - 1]}`
+-    : visibleTopics.join(" and ");
++  const topicSummary = new Intl.ListFormat(i18n.resolvedLanguage ?? "en", { type: "conjunction" }).format(visibleTopics);
+   const visibleActionError = signOutMutation.error
+     ? describeError(signOutMutation.error).body
+     : actionError;
+@@ -106,11 +107,12 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
          <div className="space-y-2">
            <div className="flex items-center gap-2">
              <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
@@ -197705,7 +198015,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
            </p>
          </div>
        ) : null}
-@@ -125,7 +129,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -125,7 +127,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
        <section>
          <div className="space-y-3">
            <div className="flex items-center gap-2">
@@ -197714,11 +198024,16 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
              <ModeBadge
                deploymentMode={healthQuery.data?.deploymentMode}
                deploymentExposure={healthQuery.data?.deploymentExposure}
-@@ -136,20 +140,20 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
-               ? "Local trusted mode is optimized for a local operator. Browser requests run as the local user and no sign-in is required."
+@@ -133,23 +135,23 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+           </div>
+           <div className="text-sm text-muted-foreground">
+             {healthQuery.data?.deploymentMode === "local_trusted"
+-              ? "Local trusted mode is optimized for a local operator. Browser requests run as the local user and no sign-in is required."
++              ? t("localizationSettings.trustedMode")
                : healthQuery.data?.deploymentExposure === "public"
-                 ? "Authenticated public mode requires sign-in for user access and is intended for public URLs."
+-                ? "Authenticated public mode requires sign-in for user access and is intended for public URLs."
 -                : "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments."}
++                ? t("localizationSettings.publicMode")
 +                : t("localizationSettings.privateMode")}
            </div>
            <div className="grid gap-3 md:grid-cols-3">
@@ -197742,7 +198057,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
              />
            </div>
          </div>
-@@ -160,18 +164,16 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -160,18 +162,16 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
        <section>
          <div className="flex items-start justify-between gap-4">
            <div className="space-y-1.5">
@@ -197764,7 +198079,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
            />
          </div>
        </section>
-@@ -181,16 +183,14 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -181,16 +181,14 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
        <section>
          <div className="space-y-5">
            <div className="space-y-1.5">
@@ -197784,7 +198099,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
              <div className="flex flex-wrap gap-2">
                {DAILY_RETENTION_PRESETS.map((days) => {
                  const active = backupRetention.dailyDays === days;
-@@ -211,7 +211,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -211,7 +209,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                        })
                      }
                    >
@@ -197793,7 +198108,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
                    </button>
                  );
                })}
-@@ -219,11 +219,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -219,11 +217,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
            </div>
  
            <div className="space-y-1.5">
@@ -197807,7 +198122,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
                  return (
                    <button
                      key={weeks}
-@@ -249,11 +249,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -249,11 +247,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
            </div>
  
            <div className="space-y-1.5">
@@ -197821,7 +198136,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
                  return (
                    <button
                      key={months}
-@@ -285,10 +285,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -285,10 +283,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
        <section>
          <div className="space-y-4">
            <div className="space-y-1.5">
@@ -197834,7 +198149,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
              </p>
              {FEEDBACK_TERMS_URL ? (
                <a
-@@ -297,27 +296,26 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -297,27 +294,26 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                  rel="noreferrer"
                  className="inline-flex text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
                >
@@ -197868,7 +198183,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
                },
              ].map((option) => {
                const active = feedbackDataSharingPreference === option.value;
-@@ -349,11 +347,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -349,11 +345,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
              })}
            </div>
            <p className="text-xs text-muted-foreground">
@@ -197881,7 +198196,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
            </p>
          </div>
        </section>
-@@ -364,9 +358,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -364,9 +356,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
        <section>
          <div className="flex items-start justify-between gap-4">
            <div className="space-y-1.5">
@@ -197893,7 +198208,7 @@ index 0147bd3d5158b2945eb52159df2dbf523be4d47c..31d3c2e9080584b62d5c023c2dd678ff
              </p>
            </div>
            <Button
-@@ -379,7 +373,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
+@@ -379,7 +371,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
              }}
            >
              <LogOut className="size-4" />
@@ -201050,7 +201365,7 @@ index 01414f948bb9248bc62e7fb3ff898b6296817923..6e7f2de199740615e73296206e60d4dc
                  </div>
                </div>
 diff --git a/ui/src/pages/LegacyInbox.tsx b/ui/src/pages/LegacyInbox.tsx
-index 598d72859e77448192944c78ad25c390abf12985..4aaef94bf465bf61e6afc2a14d899a4d14a23127 100644
+index 598d72859e77448192944c78ad25c390abf12985..70e919a8687853ee8f092c46ba1540c5c58f5e1f 100644
 --- a/ui/src/pages/LegacyInbox.tsx
 +++ b/ui/src/pages/LegacyInbox.tsx
 @@ -1,3 +1,5 @@
@@ -201395,7 +201710,7 @@ index 598d72859e77448192944c78ad25c390abf12985..4aaef94bf465bf61e6afc2a14d899a4d
        options.set(`user:${currentUserId}`, {
          id: `user:${currentUserId}`,
 -        label: currentUserId === "local-board" ? "Local user" : "Me",
-+        label: currentUserId === "local-board" ? "Local user" : t("filter.me"),
++        label: currentUserId === "local-board" ? t("dec21Connectors.localUser") : t("filter.me"),
          kind: "user",
          searchText: currentUserId === "local-board" ? "board me human local-board" : `me user human ${currentUserId}`,
        });
@@ -214327,6 +214642,28 @@ index 301e677f4a2dbab5834ec9b77eb0d417fac9f298..e05693b73e15f31360b8046fea02e155
            </button>
            {showArchived
              ? archivedCards.map((card) => (
+diff --git a/ui/src/pages/TaskListPagination.test.tsx b/ui/src/pages/TaskListPagination.test.tsx
+index 5c90e0ec3ad00055430c537b71eb8d136f6cc55f..fe55a841fbf6f7aa63b697a477b5a2d670cb0506 100644
+--- a/ui/src/pages/TaskListPagination.test.tsx
++++ b/ui/src/pages/TaskListPagination.test.tsx
+@@ -243,6 +243,17 @@ it.each([
+   }
+ });
+ 
++it.each(["Задачи", "Tasks"])("hides archived items in the hosted unread view regardless of its label (%s)", async surfaceLabel => {
++  route.streamlined = true;
++  route.pathname = "/issues/unread";
++  seedInboxQueries(true);
++  api.compact.mockResolvedValue([]);
++  await render(<Inbox tab="unread" surfaceLabel={surfaceLabel} />);
++  await vi.waitFor(() => expect(api.compact.mock.calls.some(([, filters]) =>
++    filters.unreadForUserId === "me" && filters.inboxArchivedByUserId === "me"
++  )).toBe(true));
++});
++
+ it.each(["Inbox", "Tasks", "All tasks"] as const)("archives a task without a toast in %s", async surface => {
+   route.streamlined = true;
+   route.pathname = "/inbox/mine";
 diff --git a/ui/src/pages/TeamCatalog.tsx b/ui/src/pages/TeamCatalog.tsx
 index ffd9ac65798b8b2c17b8dd6119e09cb7c2678e77..2c9c1d5355d12790be0c42bab5bc058775e6fa28 100644
 --- a/ui/src/pages/TeamCatalog.tsx
@@ -217632,7 +217969,7 @@ index 9869dcea6de785e8c7421b29420acef7b8bf5751..c3050dfb295c6170d79419327c5582d4
  
    if (skill.sourceBadge === "catalog" || skill.sourceType === "catalog") {
 diff --git a/ui/src/pages/apps/AggregatorAppManager.tsx b/ui/src/pages/apps/AggregatorAppManager.tsx
-index 5e6a0ed90019ff88b8a9fbe46de509f34a6eaa5f..3717656c23ce79218f49cec65209b3486045ed01 100644
+index 5e6a0ed90019ff88b8a9fbe46de509f34a6eaa5f..84b7c6665166e89e1a2f2f60272229da54e49072 100644
 --- a/ui/src/pages/apps/AggregatorAppManager.tsx
 +++ b/ui/src/pages/apps/AggregatorAppManager.tsx
 @@ -1,3 +1,7 @@
@@ -217693,11 +218030,12 @@ index 5e6a0ed90019ff88b8a9fbe46de509f34a6eaa5f..3717656c23ce79218f49cec65209b348
 +        <p className={cn("text-sm font-medium", ANALYTICS_MASK_CLASS)}>{account.alias || t("oct6Beta.dynamic104", { v0: app.name })}</p>
 +        <p className="text-xs text-muted-foreground">{snapshot.freshness === "stale" || snapshot.errorAt || Date.now() - new Date(snapshot.checkedAt).getTime() > 5 * 60_000 || account.status === "UNVERIFIED" ? t("sep28Apps.copy220") : account.status === "ACTIVE" ? t("sep13Connections.status_connected") : account.status === "INITIATED" ? t("sep28Apps.waitingSignIn") : t("oct6Beta.copy201")}</p>
        </div>)}
-     </div> : <p className="text-sm text-muted-foreground">{query.data?.discovery.message ?? `No connected ${app.name} accounts.`}</p>}
+-    </div> : <p className="text-sm text-muted-foreground">{query.data?.discovery.message ?? `No connected ${app.name} accounts.`}</p>}
 -    <p className="text-xs text-muted-foreground">Via <Link to={`/apps/${connection.id}/permissions`} onClick={onClose} className={cn("underline underline-offset-2", ANALYTICS_MASK_CLASS)}>“{connection.name}”</Link></p>
 -    <DialogFooter className="sm:justify-between"><Button variant="ghost" onClick={onClose}>Close</Button><div className="flex flex-wrap items-center gap-2">
 -      <Button variant="ghost" disabled={!settled || refresh.isPending || query.data?.discovery.availability !== "available"} onClick={() => refresh.mutate()}>Refresh</Button>
 -      {managementUrl ? <Button asChild><a href={managementUrl} target="_blank" rel="noopener noreferrer">Open in {name}<ExternalLink className="size-4" /></a></Button> : null}
++    </div> : <p className="text-sm text-muted-foreground">{aggregatorDiscoveryDisplayText(provider, query.data?.discovery.message) ?? t("oct6Beta.dynamic105", { v0: app.name })}</p>}
 +    <p className="text-xs text-muted-foreground">{tNov23("nov23Beta.ui4183")} <Link to={`/apps/${connection.id}/permissions`} onClick={onClose} className={cn("underline underline-offset-2", ANALYTICS_MASK_CLASS)}>“{connection.name}”</Link></p>
 +    <DialogFooter className="sm:justify-between"><Button variant="ghost" onClick={onClose}>{tNov23("common.close")}</Button><div className="flex flex-wrap items-center gap-2">
 +      <Button variant="ghost" disabled={!settled || refresh.isPending || query.data?.discovery.availability !== "available"} onClick={() => refresh.mutate()}>{tNov23("common.refresh")}</Button>
@@ -218771,7 +219109,7 @@ index 7d5d68198657a71ff5cb7343237e7dde139c440b..dc2060c958eb44c47bba2a1ca658060d
      </form>
    </DialogContent></Dialog>;
 diff --git a/ui/src/pages/apps/AssistantConnection.tsx b/ui/src/pages/apps/AssistantConnection.tsx
-index 64c0b010ce6062f27c43eda97cf8d9bebb64cbe6..6a6dfbecaf5a3f9591bd578cc219c8b39dfbc4e0 100644
+index 64c0b010ce6062f27c43eda97cf8d9bebb64cbe6..8c4f6481252245341fd152ea78e6b4406929a7f2 100644
 --- a/ui/src/pages/apps/AssistantConnection.tsx
 +++ b/ui/src/pages/apps/AssistantConnection.tsx
 @@ -1,3 +1,8 @@
@@ -218836,8 +219174,9 @@ index 64c0b010ce6062f27c43eda97cf8d9bebb64cbe6..6a6dfbecaf5a3f9591bd578cc219c8b3
    const failed = connections.view.kind === "error";
    return <PluginTile
      slug="assistant-connection"
-     name="Assistant Connection (MCP)"
+-    name="Assistant Connection (MCP)"
 -    description={failed ? "Couldn’t load your connection status. Open it to try again." : "Use your Paperclip organization from Codex, Claude, OpenCode, or another assistant."}
++    name={translateUi("oct6Beta.copy219")}
 +    description={failed ? translateUi("dec07Ui.couldnTLoadYourConnectionStatusOpen") : translateUi("oct6Beta.copy220")}
      brandKey="paperclip"
      icon={<Paperclip className="size-8 shrink-0 p-1 text-foreground" aria-hidden="true" />}
@@ -218888,7 +219227,7 @@ index 64c0b010ce6062f27c43eda97cf8d9bebb64cbe6..6a6dfbecaf5a3f9591bd578cc219c8b3
    } });
    useEffect(() => {
 -    setBreadcrumbs([{ label: "Plugins", href: "/apps" }, { label: "Assistant Connection (MCP)" }]);
-+    setBreadcrumbs([{ label: translateUi("localizationSettings.navPlugins"), href: "/apps" }, { label: "Assistant Connection (MCP)" }]);
++    setBreadcrumbs([{ label: translateUi("localizationSettings.navPlugins"), href: "/apps" }, { label: translateUi("oct6Beta.copy219") }]);
      return () => setBreadcrumbs([]);
 -  }, [setBreadcrumbs]);
 -  if (!selectedCompanyId || !selectedCompany) return <p className="text-sm text-muted-foreground">Select an organization to connect an assistant.</p>;
@@ -219428,7 +219767,7 @@ index 0000000000000000000000000000000000000000..f820c66ee9e499b070503acde24ac6aa
 +
 +});
 diff --git a/ui/src/pages/apps/Browse.tsx b/ui/src/pages/apps/Browse.tsx
-index 7f9fab16d05d1bafea32fe84a0df2e19912b3319..76d924f67359090becd703598ac2bb27d603f581 100644
+index 7f9fab16d05d1bafea32fe84a0df2e19912b3319..3dee298fc2a3dea8428749a8c01d13196ceaf1d4 100644
 --- a/ui/src/pages/apps/Browse.tsx
 +++ b/ui/src/pages/apps/Browse.tsx
 @@ -1,4 +1,9 @@
@@ -219478,7 +219817,7 @@ index 7f9fab16d05d1bafea32fe84a0df2e19912b3319..76d924f67359090becd703598ac2bb27
 -  { id: "config", title: "Paste a config", description: "Connect from an existing setup snippet.", href: "/apps/advanced/paste-config" },
 -  { id: "assistant", title: "Assistant connection", description: "Use Paperclip from Codex, Claude or OpenCode.", href: "/apps/assistant-connection" },
 +  { id: "mcp", get title() { return translateUi("localizationConnections.mCPServerURL101"); }, get description() { return translateUi("dec07Ui.aCustomOrSelfHostedMcpServer"); }, href: "/apps/byo" },
-+  { id: "config", title: "Paste a config", get description() { return translateUi("dec07Ui.connectFromAnExistingSetupSnippet"); }, href: "/apps/advanced/paste-config" },
++  { id: "config", get title() { return translateUi("pages.apps.connect.gallery.pasteConfig"); }, get description() { return translateUi("dec07Ui.connectFromAnExistingSetupSnippet"); }, href: "/apps/advanced/paste-config" },
 +  { id: "assistant", get title() { return translateUi("dec07Ui.assistantConnection"); }, get description() { return translateUi("dec07Ui.usePaperclipFromCodexClaudeOrOpencode"); }, href: "/apps/assistant-connection" },
  ];
  
