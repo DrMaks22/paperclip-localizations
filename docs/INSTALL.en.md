@@ -1,7 +1,7 @@
 # Installation
 
 
-> **Stable v2026.12.30.1** targets only Paperclip `v2026.1221.0` at `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Verify the exact commit and checksums first. See [checks and limitations](../verification/v2026.12.30.1.md).
+> **Stable v2026.12.31.1** targets only Paperclip `v2026.1221.0` at `f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`. Verify the exact commit and checksums first. See [checks and limitations](../verification/v2026.12.31.1.md).
 
 [Overview](../README.en.md) · [Русский](INSTALL.ru.md) · [Install with an agent](AGENT-INSTALL.md)
 
@@ -9,10 +9,10 @@ The patch applies to the source of one specific Paperclip revision. The selected
 
 ## Obtain and review the release
 
-First choose [stable or beta](RELEASES.md). Keep the localization package **outside** the original Paperclip repository. This example pins stable [v2026.12.30.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.30.1) for Paperclip `v2026.1221.0`. For Paperclip `v2026.1005.0`, use [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2). For `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the selected release's instructions. For beta, [download the separate archive](#download-the-beta-archive).
+First choose [stable or beta](RELEASES.md). Keep the localization package **outside** the original Paperclip repository. This example pins stable [v2026.12.31.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.12.31.1) for Paperclip `v2026.1221.0`. For Paperclip `v2026.1005.0`, use [v2026.10.7.2](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.10.7.2). For `v2026.831.1`, use [v2026.9.13.1](https://github.com/DrMaks22/paperclip-localizations/releases/tag/v2026.9.13.1). Follow the selected release's instructions. For beta, [download the separate archive](#download-the-beta-archive).
 
 ```bash
-git clone --branch v2026.12.30.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git &&
+git clone --branch v2026.12.31.1 --depth 1 https://github.com/DrMaks22/paperclip-localizations.git &&
 cd paperclip-localizations &&
 node --version &&
 shasum -a 256 -c SHA256SUMS
@@ -20,7 +20,7 @@ shasum -a 256 -c SHA256SUMS
 
 On Linux, you can use `sha256sum` instead of `shasum -a 256`. Check the release's provenance and read `manifest.json`, `apply.mjs`, and `paperclip-localizations.patch` before running the installer. Checksums help detect damaged files; they do not independently establish trust in the publisher.
 
-In `manifest.json`, verify `kitVersion` (`v2026.12.30.1`) and `baseCommit` (`f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`). Check that `releaseChannel` is `stable`, `upstreamRef` is `v2026.1221.0`, and `runtimeProfile` is `pinned-en-ru`.
+In `manifest.json`, verify `kitVersion` (`v2026.12.31.1`) and `baseCommit` (`f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7`). Check that `releaseChannel` is `stable`, `upstreamRef` is `v2026.1221.0`, and `runtimeProfile` is `pinned-en-ru`.
 
 ### Download the beta archive
 
@@ -50,7 +50,7 @@ The installer requires an exact commit match and a clean working tree. Unsupport
 
 The installer works offline and changes source files only. After applying the patch, check the build conditions below. Then install dependencies, run tests and type checking, and build the app according to the **pinned Paperclip revision's** instructions. Review the main screens using test data. Use a separate test environment for beta. Deployment to a running instance is a separate step.
 
-See the [stable report](../verification/v2026.12.30.1.md) and [beta report](../verification/v2026.12.23.1-beta.1.md) for build conditions and verification results. The beta base has an upstream workspace and lockfile mismatch. Its build verification used a temporary regenerated lockfile in an isolated checkout.
+See the [stable report](../verification/v2026.12.31.1.md) and [beta report](../verification/v2026.12.23.1-beta.1.md) for build conditions and verification results. The beta base has an upstream workspace and lockfile mismatch. Its build verification used a temporary regenerated lockfile in an isolated checkout.
 
 ## Select Russian
 
