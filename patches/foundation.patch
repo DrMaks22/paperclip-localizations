@@ -9745,10 +9745,10 @@ index 5c2b2e6bc3f1018fe050af19c91852bc8cd6061d..d6522c3210173a4a5cff8e0b0f632327
 +  return <AppErrorBoundaryInner locale={i18n.resolvedLanguage ?? i18n.language}>{children}</AppErrorBoundaryInner>;
 +}
 diff --git a/ui/src/components/ApprovalCard.tsx b/ui/src/components/ApprovalCard.tsx
-index 55c7a957cb6fac5077eb1cbe9c8e300bf71e17d3..cd07f5e3db4b15e69d67ce10dc57a2cf5bac3d10 100644
+index 55c7a957cb6fac5077eb1cbe9c8e300bf71e17d3..4acfaba8c7a9c706c0fe0fc86b9ad9e16912fc8a 100644
 --- a/ui/src/components/ApprovalCard.tsx
 +++ b/ui/src/components/ApprovalCard.tsx
-@@ -1,9 +1,9 @@
+@@ -1,15 +1,15 @@
 +import { useTranslation } from "@/i18n";
  import { AgentIdentity } from "@/components/AgentIdentity";
  import { CheckCircle2, XCircle, Clock } from "lucide-react";
@@ -9759,14 +9759,25 @@ index 55c7a957cb6fac5077eb1cbe9c8e300bf71e17d3..cd07f5e3db4b15e69d67ce10dc57a2cf
  import {
    approvalSubject,
    typeIcon,
-@@ -43,6 +43,7 @@ export function ApprovalCard({
+   defaultTypeIcon,
+   ApprovalPayloadRenderer,
+-  typeLabel,
++  approvalLabel,
+ } from "./ApprovalPayload";
+ import { timeAgo } from "../lib/timeAgo";
+ import type { Approval, Agent } from "@paperclipai/shared";
+@@ -43,9 +43,10 @@ export function ApprovalCard({
    isPending?: boolean;
    pendingAction?: "approve" | "reject" | null;
  }) {
 +  const { t } = useTranslation();
    const payload = approval.payload as Record<string, unknown> | null;
    const Icon = typeIcon[approval.type] ?? defaultTypeIcon;
-   const kindLabel = typeLabel[approval.type] ?? approval.type;
+-  const kindLabel = typeLabel[approval.type] ?? approval.type;
++  const kindLabel = approvalLabel(approval.type);
+   const subject = approvalSubject(payload);
+   const showResolutionButtons =
+     Boolean(onApprove && onReject) &&
 @@ -71,7 +72,7 @@ export function ApprovalCard({
                  </Badge>
                  {requesterAgent && (
@@ -9905,10 +9916,10 @@ index 577730def193eb3dce70b16e480389d5653b2978..54428914968235f69d6e1d74fc004c13
  }
  
 diff --git a/ui/src/components/ApprovalPayload.tsx b/ui/src/components/ApprovalPayload.tsx
-index 893292dd9a75ec7222fcc48f41e85a5bdde2ad73..2db48477d7186e6e38517c2f3dd5b665acadc943 100644
+index 893292dd9a75ec7222fcc48f41e85a5bdde2ad73..bc974f2bde93e6f0c630c7243f65b92e3ff6c6b9 100644
 --- a/ui/src/components/ApprovalPayload.tsx
 +++ b/ui/src/components/ApprovalPayload.tsx
-@@ -1,6 +1,8 @@
+@@ -1,14 +1,16 @@
 +import { t, useTranslation } from "@/i18n";
  import { UserPlus, Lightbulb, ShieldAlert, ShieldCheck } from "lucide-react";
  import { MarkdownBody } from "./MarkdownBody";
@@ -9917,6 +9928,18 @@ index 893292dd9a75ec7222fcc48f41e85a5bdde2ad73..2db48477d7186e6e38517c2f3dd5b665
  import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
  import { cn } from "@/lib/utils";
  
+ export const typeLabel: Record<string, string> = {
+-  hire_agent: "Hire Agent",
+-  approve_ceo_strategy: "CEO Strategy",
+-  budget_override_required: "Budget Override",
+-  request_board_approval: "Approval",
++  get hire_agent() { return t("localizationApprovals.hireAgent"); },
++  get approve_ceo_strategy() { return t("localizationApprovals.ceoStrategy"); },
++  get budget_override_required() { return t("localizationApprovals.budgetOverride"); },
++  get request_board_approval() { return t("pages.approvalDetail.title"); },
+ };
+ 
+ function firstNonEmptyString(...values: unknown[]): string | null {
 @@ -34,7 +36,7 @@ export function approvalLabel(type: string, payload?: Record<string, unknown> |
    const base = typeLabel[type] ?? type;
    const subject = approvalSubject(payload);
@@ -13183,7 +13206,7 @@ index c64605ea1693424623365161582ff3633c3fb9ad..f3398c11b8ac31c8a15e0c0429f618a2
          ) : null}
        </CardContent>
 diff --git a/ui/src/components/BuiltInAgentBadges.tsx b/ui/src/components/BuiltInAgentBadges.tsx
-index 60ef0c4fb9615920036f80ca72cd68852239c0ad..de1174593aba305dda94ae41b8027833f8277131 100644
+index 60ef0c4fb9615920036f80ca72cd68852239c0ad..1c913d1a9dc8576f24c7621b4e79067e68648971 100644
 --- a/ui/src/components/BuiltInAgentBadges.tsx
 +++ b/ui/src/components/BuiltInAgentBadges.tsx
 @@ -1,3 +1,4 @@
@@ -13199,11 +13222,13 @@ index 60ef0c4fb9615920036f80ca72cd68852239c0ad..de1174593aba305dda94ae41b8027833
    if (status !== "needs_setup" && status !== "pending_approval") return null;
    const isPendingApproval = status === "pending_approval";
    return (
-@@ -30,10 +32,10 @@ export function BuiltInLifecycleChip({
+@@ -29,11 +31,11 @@ export function BuiltInLifecycleChip({
+       )}
        title={
          isPendingApproval
-           ? "Waiting on hire approval before the feature can run"
+-          ? "Waiting on hire approval before the feature can run"
 -          : "Needs adapter/model setup before the feature can run"
++          ? t("localizationFinalChrome.approvalWait")
 +          : t("localizationFinalChrome.setupNeeded")
        }
      >
@@ -13272,7 +13297,7 @@ index 00727defc07fdf09bd492dcb277efd2a35427dac..09f3c5009524635ec7522173460c2525
          {/* Paused ≠ hidden: keep existing content readable, marked stale. */}
          <div className="opacity-70">{children}</div>
 diff --git a/ui/src/components/BuiltInBundlePanel.tsx b/ui/src/components/BuiltInBundlePanel.tsx
-index 228724de3392231be323c742d1a245415ee01e81..da9571c3018c53cbc33d904910a41b8173951d94 100644
+index 228724de3392231be323c742d1a245415ee01e81..92af7087d584c5f00c867bee4e6618ad9da1fd7f 100644
 --- a/ui/src/components/BuiltInBundlePanel.tsx
 +++ b/ui/src/components/BuiltInBundlePanel.tsx
 @@ -1,3 +1,4 @@
@@ -13417,8 +13442,12 @@ index 228724de3392231be323c742d1a245415ee01e81..da9571c3018c53cbc33d904910a41b81
    const { status, definition, resources } = state;
    const bundle = definition.bundle;
    if (!bundle) return null;
-@@ -265,7 +282,7 @@ export function BuiltInBundlePanel({
-     adapterDetail = "Waiting on hire approval before this coach can run.";
+@@ -262,10 +279,10 @@ export function BuiltInBundlePanel({
+   let adapterDetail: string | undefined;
+   if (status === "pending_approval") {
+     adapterChip = "pending_approval";
+-    adapterDetail = "Waiting on hire approval before this coach can run.";
++    adapterDetail = t("localizationAgentManagement.waitingOnBoardHireApprovalBeforeThisCoachCanRun166");
    } else if (!adapterReady) {
      adapterChip = "needs_setup";
 -    adapterDetail = "Pick an adapter this coach can run on.";
@@ -16521,10 +16550,10 @@ index f960ab5f301b4e1446cd1c8e1fc88c6fd59e8b84..626649cca8f79d9cc64fcfa0f3831d76
      <span className={cn("relative inline-flex", containerClassName)}>
 diff --git a/ui/src/components/CoreLocalization.test.tsx b/ui/src/components/CoreLocalization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..861b6bca87d9dd7ab114cfa83c283efd2e4c3043
+index 0000000000000000000000000000000000000000..9ac99bee623b808906f2f745c61037662614fd38
 --- /dev/null
 +++ b/ui/src/components/CoreLocalization.test.tsx
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,100 @@
 +// @vitest-environment jsdom
 +
 +import { act } from "react";
@@ -16614,9 +16643,14 @@ index 0000000000000000000000000000000000000000..861b6bca87d9dd7ab114cfa83c283efd
 +    expect(container.textContent).toContain("Начисленные расходы");
 +    expect(container.textContent).toContain(payload.guidance);
 +    expect(container.textContent).toContain(payload.scopeName);
-+    expect(approvalLabel("request_board_approval", { title: "Raw title" })).toBe("Одобрение руководства: Raw title");
++    expect(approvalLabel("request_board_approval", { title: "Raw title" })).toBe("Согласование: Raw title");
++    expect(approvalLabel("hire_agent")).toBe("Найм агента");
++    expect(approvalLabel("approve_ceo_strategy")).toBe("Стратегия генерального директора");
++    expect(approvalLabel("budget_override_required")).toBe("Переопределение лимита бюджета");
++    expect(approvalLabel("unlisted_type")).toBe("unlisted_type");
 +    expect(payload.metric).toBe("billed_cents");
 +    await act(async () => setLocale("en"));
++    expect(approvalLabel("request_board_approval", { title: "Raw title" })).toBe("Approval: Raw title");
 +    expect(container.textContent).toContain("Calendar month (UTC)");
 +  });
 +});
@@ -22148,7 +22182,7 @@ index 0000000000000000000000000000000000000000..6c25f6e8639abcff1006c85831b22483
 +});
 diff --git a/ui/src/components/FinalChromeLocalization.test.tsx b/ui/src/components/FinalChromeLocalization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..8e0ea1940e89a9c9b29c0c3e848d0b0d4bc25d15
+index 0000000000000000000000000000000000000000..986e7fcd3bbf1d94a79e9290f2579314cd578762
 --- /dev/null
 +++ b/ui/src/components/FinalChromeLocalization.test.tsx
 @@ -0,0 +1,170 @@
@@ -22214,10 +22248,10 @@ index 0000000000000000000000000000000000000000..8e0ea1940e89a9c9b29c0c3e848d0b0d
 +    </>);
 +    const badges = Array.from(container.querySelectorAll<HTMLElement>("[title]"));
 +    expect(badges.map((badge) => badge.textContent)).toEqual(["Pending approval", "Approval", "Needs setup", "Setup"]);
-+    expect(badges[0].title).toBe("Waiting on board hire approval before the feature can run");
++    expect(badges[0].title).toBe("Waiting on hire approval before the feature can run");
 +    await russian();
 +    expect(badges.map((badge) => badge.textContent)).toEqual(["Ожидает одобрения", "Одобрение", "Нужна настройка", "Настройка"]);
-+    expect(badges[0].title).toContain("одобрения найма руководством");
++    expect(badges[0].title).toBe("Чтобы функция заработала, нужно одобрить найм агента.");
 +    expect(badges[2].title).toContain("настроить адаптер и модель");
 +    expect(container.querySelectorAll("[title]")).toHaveLength(4);
 +  });
@@ -23734,7 +23768,7 @@ index 9890d639b5eb9bfb6ee6e3014f662afbb798f0ad..2f9411a786d4a559444f1ba5739a179a
      <div
 diff --git a/ui/src/components/InteractionAudienceLocalization.test.tsx b/ui/src/components/InteractionAudienceLocalization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ccaa8401cc6f468b7bb4f721ba715b2a4681dd0d
+index 0000000000000000000000000000000000000000..b9cefd2871ed7b675048c9eccc4cf7400844678f
 --- /dev/null
 +++ b/ui/src/components/InteractionAudienceLocalization.test.tsx
 @@ -0,0 +1,259 @@
@@ -23817,7 +23851,7 @@ index 0000000000000000000000000000000000000000..ccaa8401cc6f468b7bb4f721ba715b2a
 +    for (const language of ["ru", "en", "ru"]) {
 +      await locale(language);
 +      expect(host.querySelector('[data-testid="interaction-audience"]')).toBe(element);
-+      expect(element.textContent).toContain(language === "ru" ? "Ответить может только человек" : "Only the board can respond");
++      expect(element.textContent).toContain(language === "ru" ? "Ответить могут только пользователи" : "Only users can respond");
 +      expect(element.getAttribute("title")).toContain(language === "ru" ? "вместо «Любой участник» действует «Только человек»" : "from Anyone to Human only");
 +      expect(element.getAttribute("data-audience-policy")).toBe("human_only");
 +      expect(element.getAttribute("data-audience-open")).toBe("false");
@@ -23850,8 +23884,8 @@ index 0000000000000000000000000000000000000000..ccaa8401cc6f468b7bb4f721ba715b2a
 +      await locale(language);
 +      expect(self.summary).toBe(language === "ru" ? "Ответить можете только вы." : "Only you can respond.");
 +      expect(namedYou.summary).toBe(language === "ru"
-+        ? "Ответить может только агент-адресат (You) или человек."
-+        : "Only You or a person on the board can respond.");
++        ? "Ответить может только агент-адресат (You) или пользователь организации."
++        : "Only You or a user in the organization can respond.");
 +      expect(namedCyrillic.summary).toContain(language === "ru" ? "Автор карточки (Иван)" : "except Иван");
 +    }
 +  });
@@ -23931,8 +23965,8 @@ index 0000000000000000000000000000000000000000..ccaa8401cc6f468b7bb4f721ba715b2a
 +      expect(envelope.resolutionCause).toBe(cause);
 +      expect(envelope.message).toBe(original.message);
 +      expect(envelope.displayMessage).toBe(language === "ru"
-+        ? "На эту карточку в обсуждении задачи может ответить только человек. Ответить может только человек."
-+        : "This issue-thread interaction is human-only. Only the board can respond.");
++        ? "На эту карточку в обсуждении задачи может ответить только человек. Ответить могут только пользователи."
++        : "This issue-thread interaction is human-only. Only users can respond.");
 +      const display = describeInteractionResolutionFailureDisplay(cause, audience);
 +      expect(display.kind).toBe(original.kind);
 +      expect(display.code).toBe(original.code);
@@ -23960,7 +23994,7 @@ index 0000000000000000000000000000000000000000..ccaa8401cc6f468b7bb4f721ba715b2a
 +    for (const language of ["ru", "en", "ru"]) {
 +      await locale(language);
 +      expect(host.querySelector('[data-testid="interaction-action-error"]')).toBe(error);
-+      expect(error.textContent).toContain(language === "ru" ? "Ответить может только человек." : "Only the board can respond.");
++      expect(error.textContent).toContain(language === "ru" ? "Ответить могут только пользователи." : "Only users can respond.");
 +      expect(host.contains(accept)).toBe(true);
 +      expect(accept.disabled).toBe(false);
 +      expect(submit).toHaveBeenCalledTimes(1);
@@ -43135,7 +43169,7 @@ index 7a9c85f5951c18c4fa63a7e7a417694d40c06778..d198f0d2267498a4fae09644191405f8
  }
 -
 diff --git a/ui/src/components/ResourceStatusChip.tsx b/ui/src/components/ResourceStatusChip.tsx
-index 148dbe959769f31a4ed63b61121c89f47dec5796..44156035f643d7f24cac53a3ec9041fb2f23ee35 100644
+index 148dbe959769f31a4ed63b61121c89f47dec5796..1552e6db238232403d31e5d398cc71b02761bac8 100644
 --- a/ui/src/components/ResourceStatusChip.tsx
 +++ b/ui/src/components/ResourceStatusChip.tsx
 @@ -1,3 +1,4 @@
@@ -43143,7 +43177,7 @@ index 148dbe959769f31a4ed63b61121c89f47dec5796..44156035f643d7f24cac53a3ec9041fb
  import { Badge } from "@/components/ui/badge";
  import { cn } from "@/lib/utils";
  import { brandChipBadge, type BrandChipColor } from "@/lib/status-colors";
-@@ -33,29 +34,29 @@ interface VariantSpec {
+@@ -33,40 +34,40 @@ interface VariantSpec {
  }
  
  const VARIANTS: Record<ResourceStatusVariant, VariantSpec> = {
@@ -43184,7 +43218,11 @@ index 148dbe959769f31a4ed63b61121c89f47dec5796..44156035f643d7f24cac53a3ec9041fb
    pending_approval: {
      color: "amber",
      glyph: "⚠",
-@@ -65,8 +66,8 @@ const VARIANTS: Record<ResourceStatusVariant, VariantSpec> = {
+-    label: "Pending approval",
+-    title: "Waiting on hire approval before it can run",
++    get label() { return t("localizationAgentManagement.resourceStatus16"); },
++    get title() { return t("localizationAgentManagement.resourceStatus17"); },
+   },
    proposal_pending: {
      color: "blue",
      glyph: "↑",
@@ -46188,7 +46226,7 @@ index 285d36f0c29e54835fd9613df4d054a14953a26d..ecc45eb8cf81d75840a1994b6cffebc2
            ) : null}
          </div>
 diff --git a/ui/src/components/RuntimeTestCard.tsx b/ui/src/components/RuntimeTestCard.tsx
-index 847b5a317a18187324f5200636cb9909b52d29a5..7aaae99a6f1c0b4d2146a8e57445c879ca0c6fac 100644
+index 847b5a317a18187324f5200636cb9909b52d29a5..d4ccf1006d6ef3777ca5222dc8a40c360a6dd929 100644
 --- a/ui/src/components/RuntimeTestCard.tsx
 +++ b/ui/src/components/RuntimeTestCard.tsx
 @@ -1,3 +1,4 @@
@@ -46260,7 +46298,33 @@ index 847b5a317a18187324f5200636cb9909b52d29a5..7aaae99a6f1c0b4d2146a8e57445c879
  } as const;
  
  function RuntimeTestDetails({
-@@ -137,16 +139,17 @@ export function RuntimeTestCard({
+@@ -57,6 +59,7 @@ function RuntimeTestDetails({
+   checks: AdapterEnvironmentTestResult["checks"];
+   defaultOpen: boolean;
+ }) {
++  const { t } = useTranslation();
+   const [open, setOpen] = useState(defaultOpen);
+   return (
+     <details
+@@ -76,7 +79,7 @@ function RuntimeTestDetails({
+           aria-hidden="true"
+           className="size-3 transition-transform group-open:rotate-90"
+         />
+-        Test details
++        {t("agentSetup.testDetails")}
+       </summary>
+       <ul className="space-y-3 px-4 pb-4">
+         {checks.map((check) => (
+@@ -101,7 +104,7 @@ function RuntimeTestDetails({
+               />
+             )}
+             <div className="min-w-0 space-y-1">
+-              <p className="break-words text-foreground">{check.message}</p>
++              <p className="break-words text-foreground">{adapterEnvironmentCheckMessageDisplay(check)}</p>
+               {check.detail && (
+                 <p className="break-all text-muted-foreground">
+                   {check.detail}
+@@ -137,16 +140,17 @@ export function RuntimeTestCard({
    metadataOnly?: boolean;
    tone?: "card" | "tile";
  }) {
@@ -46281,7 +46345,7 @@ index 847b5a317a18187324f5200636cb9909b52d29a5..7aaae99a6f1c0b4d2146a8e57445c879
        : content.description;
    const Icon =
      state === "running"
-@@ -160,7 +163,7 @@ export function RuntimeTestCard({
+@@ -160,7 +164,7 @@ export function RuntimeTestCard({
              : Play;
    return (
      <section
@@ -51927,7 +51991,7 @@ index 0000000000000000000000000000000000000000..e49f362beabc518661e2a544de0adf2d
 +  });
 +});
 diff --git a/ui/src/components/TaskTreeControls.tsx b/ui/src/components/TaskTreeControls.tsx
-index dfd0d1aaf1fe5f2865c365e60eff2bc291a4baae..f8f9c1f88a0233531c66dd4e0cfea32bd394a660 100644
+index dfd0d1aaf1fe5f2865c365e60eff2bc291a4baae..0222fe4403c47eb8283346726822dd22db113cdf 100644
 --- a/ui/src/components/TaskTreeControls.tsx
 +++ b/ui/src/components/TaskTreeControls.tsx
 @@ -1,3 +1,4 @@
@@ -52010,7 +52074,7 @@ index dfd0d1aaf1fe5f2865c365e60eff2bc291a4baae..f8f9c1f88a0233531c66dd4e0cfea32b
 -                  ? `${tasks} will be restored.`
 -                  : `The pause will be removed from ${tasks}.`}
 +                ? t("localizationTaskExecution.tasksWillCancel", { count: affectedCount })
-+                : t(mode === "restore" ? "localizationTaskExecution.tasksWillRestore" : "localizationTaskExecution.tasksWillResume", { count: affectedCount })}
++                : t(mode === "restore" ? "localizationTaskExecution.tasksWillRestore" : "nov23Stable.taskPauseRemoved", { count: affectedCount })}
            </DialogDescription>
          </DialogHeader>
          {error ? (
@@ -55101,10 +55165,10 @@ index f4bc17261e59624e2d28d58819395fb40b556c03..f5b74e1c0d8bf269be20ac991ebb453d
          </DialogContent>
 diff --git a/ui/src/components/agent-setup.localization.test.tsx b/ui/src/components/agent-setup.localization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..b59619fe23df0b60fc174bfb579880b8bce00b64
+index 0000000000000000000000000000000000000000..8b3df95ba5525cc37011629c232734404c4ff069
 --- /dev/null
 +++ b/ui/src/components/agent-setup.localization.test.tsx
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,101 @@
 +// @vitest-environment jsdom
 +import { act } from "react";
 +import { createRoot, type Root } from "react-dom/client";
@@ -55195,6 +55259,7 @@ index 0000000000000000000000000000000000000000..b59619fe23df0b60fc174bfb579880b8
 +      expect(container.textContent).toContain(locale === "ru"
 +        ? "Провайдер подтвердил, что этот ключ API можно использовать для агента."
 +        : verifiedMessage);
++      expect(details.querySelector("summary")?.textContent).toContain(locale === "ru" ? "Подробности проверки" : "Test details");
 +      expect(container.textContent).toContain(check.detail);
 +      expect(container.textContent).toContain(check.hint);
 +      expect(container.textContent).toContain("Provider error: permission denied");
@@ -56400,7 +56465,7 @@ index 77f2f76b5a7ffb0a5f8e20ac1c79ee5b82b37bc4..85551b1803214ddaebb5a0ff516c9ba8
          </>
 diff --git a/ui/src/components/ai-connections/AiConnectionPoolConnector.localization.test.tsx b/ui/src/components/ai-connections/AiConnectionPoolConnector.localization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..6a65c023158555232e3034dcd0979fc3f9af8a37
+index 0000000000000000000000000000000000000000..4bf3888cbdf3080411414a0d25e69cb7944a6ae0
 --- /dev/null
 +++ b/ui/src/components/ai-connections/AiConnectionPoolConnector.localization.test.tsx
 @@ -0,0 +1,68 @@
@@ -56462,7 +56527,7 @@ index 0000000000000000000000000000000000000000..6a65c023158555232e3034dcd0979fc3
 +    expect(dialog.querySelector('[role="checkbox"][aria-label="Customer account B"]')).toBe(checkbox);
 +    expect(checkbox.getAttribute("aria-checked")).toBe("true");
 +    expect(dialog.textContent).toContain(locale === "ru" ? "Готово" : "Done");
-+    expect(dialog.textContent).toContain(locale === "ru" ? "Общий" : "Shared");
++    expect(dialog.textContent).toContain(locale === "ru" ? "Общее" : "Shared");
 +    expect(mocks.accounts).toHaveBeenCalledOnce(); expect(mocks.pools).toHaveBeenCalledOnce();
 +    expect(mocks.inspect).toHaveBeenCalledOnce(); expect(mocks.save).not.toHaveBeenCalled(); expect(mocks.remove).not.toHaveBeenCalled();
 +    expect(JSON.stringify({ accounts, pool })).toBe(original);
@@ -58894,17 +58959,36 @@ index 3ae7b9b80afdbd513d3e6ae124fa6aae128db127..0e952275053a5b5332fbacf6bc2cc4ce
      <div className="artifact-sheet relative shrink-0 overflow-clip" data-artifact-sheet="icon">
        <Paper />
 diff --git a/ui/src/components/artifacts/v1/ArtifactTile.tsx b/ui/src/components/artifacts/v1/ArtifactTile.tsx
-index a746be20850e5b55a24d25a8387f37d245e95ff8..b6f995493c8b0e88d48055ce8eccbb6084b4f9e2 100644
+index a746be20850e5b55a24d25a8387f37d245e95ff8..92cdaefe92d854975f0f315f493afec4adf07d30 100644
 --- a/ui/src/components/artifacts/v1/ArtifactTile.tsx
 +++ b/ui/src/components/artifacts/v1/ArtifactTile.tsx
 @@ -1,3 +1,4 @@
-+import { t } from "@/i18n";
++import { useTranslation } from "@/i18n";
  import { createContext, useContext, type ReactNode } from "react";
  import type { To } from "react-router-dom";
  import { Link } from "@/lib/router";
-@@ -131,7 +132,7 @@ export function ArtifactSingleTile({ subject, to, onClick, now }: { subject: Art
+@@ -117,9 +118,11 @@ export interface StackTileProps {
+ /** A task with several artifacts: its newest one on top of a stack, the task's title underneath. */
+ export function ArtifactStackTile({ identifier, title, count, updatedAt, front, to, onClick, now }: StackTileProps) {
+   const compact = useContext(LayoutContext) === "compact";
++  const { t } = useTranslation();
+   const when = updatedLabel(updatedAt, now);
++  const total = countLabel(count);
+   return (
+-    <ArtifactTile label={`Open ${identifier} ${title}, ${countLabel(count)}`} to={to} onClick={onClick} testId="artifact-v1-stack-tile" caption={<ArtifactCaption title={title} identifier={identifier} facts={[countLabel(count), compact ? when : `Updated ${when}`]} />}>
++    <ArtifactTile label={t("oct26Artifacts.openStack", { identifier, title, countLabel: total })} to={to} onClick={onClick} testId="artifact-v1-stack-tile" caption={<ArtifactCaption title={title} identifier={identifier} facts={[total, compact ? when : t("oct26Artifacts.updated", { date: when })]} />}>
+       <ArtifactStack front={front} />
+     </ArtifactTile>
+   );
+@@ -128,10 +131,12 @@ export function ArtifactStackTile({ identifier, title, count, updatedAt, front,
+ /** One artifact on its own: its file name (or title) underneath. */
+ export function ArtifactSingleTile({ subject, to, onClick, now }: { subject: ArtifactSubject; to?: To; onClick?: () => void; now?: Date }) {
+   const compact = useContext(LayoutContext) === "compact";
++  const { t } = useTranslation();
    const name = displayNameOf(subject);
-   const facts = subject.updatedAt ? [compact ? updatedLabel(subject.updatedAt, now) : `Updated ${updatedLabel(subject.updatedAt, now)}`] : [];
+-  const facts = subject.updatedAt ? [compact ? updatedLabel(subject.updatedAt, now) : `Updated ${updatedLabel(subject.updatedAt, now)}`] : [];
++  const when = subject.updatedAt ? updatedLabel(subject.updatedAt, now) : null;
++  const facts = when ? [compact ? when : t("oct26Artifacts.updated", { date: when })] : [];
    return (
 -    <ArtifactTile label={`Open ${name}`} to={to} onClick={onClick} testId="artifact-v1-single-tile" caption={<ArtifactCaption title={name} fileName identifier={subject.taskIdentifier} facts={facts} />}>
 +    <ArtifactTile label={t("oct26Artifacts.open", { name })} to={to} onClick={onClick} testId="artifact-v1-single-tile" caption={<ArtifactCaption title={name} fileName identifier={subject.taskIdentifier} facts={facts} />}>
@@ -58913,18 +58997,19 @@ index a746be20850e5b55a24d25a8387f37d245e95ff8..b6f995493c8b0e88d48055ce8eccbb60
    );
 diff --git a/ui/src/components/artifacts/v1/ArtifactV1Localization.test.tsx b/ui/src/components/artifacts/v1/ArtifactV1Localization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..b8a8bc619b950db38895956d7f1b2eec0382527c
+index 0000000000000000000000000000000000000000..31be225ac41ea497f08f491466835ea2f07bcacc
 --- /dev/null
 +++ b/ui/src/components/artifacts/v1/ArtifactV1Localization.test.tsx
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,110 @@
 +// @vitest-environment jsdom
 +import { act } from "react";
 +import { createRoot, type Root } from "react-dom/client";
++import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 +import { MemoryRouter } from "react-router-dom";
 +import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 +import { i18n } from "@/i18n";
 +import { ArtifactRow } from "./ArtifactRow";
-+import { ArtifactStackTile } from "./ArtifactTile";
++import { ArtifactSingleTile, ArtifactStackTile } from "./ArtifactTile";
 +import { IconSheet } from "./ArtifactSheet";
 +import { workProductStateBadge } from "./WorkProductState";
 +import { labelOf, type ArtifactSubject } from "./kinds";
@@ -58935,14 +59020,17 @@ index 0000000000000000000000000000000000000000..b8a8bc619b950db38895956d7f1b2eec
 +(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 +const NOW = new Date("2026-09-28T18:00:00");
 +let root: Root;
++let client: QueryClient;
 +let container: HTMLDivElement;
 +beforeEach(() => {
 +  container = document.createElement("div");
 +  document.body.appendChild(container);
++  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 +  root = createRoot(container);
 +});
 +afterEach(async () => {
 +  await act(async () => root.unmount());
++  client.clear();
 +  container.remove();
 +  await i18n.changeLanguage("en");
 +});
@@ -58950,19 +59038,37 @@ index 0000000000000000000000000000000000000000..b8a8bc619b950db38895956d7f1b2eec
 +describe("Artifacts V1 mounted localization", () => {
 +  it.each([[1, "1 артефакт"], [2, "2 артефакта"], [5, "5 артефактов"], [21, "21 артефакт"], [22, "22 артефакта"], [25, "25 артефактов"]])("switches stack counts for %i while keeping the task and destination", async (count, expected) => {
 +    const title = "Raw task {{title}}";
-+    await act(async () => root.render(<MemoryRouter><ul><ArtifactStackTile identifier="PAP-42" title={title} count={count}
++    await act(async () => root.render(<QueryClientProvider client={client}><MemoryRouter><ul><ArtifactStackTile identifier="PAP-42" title={title} count={count}
 +      updatedAt="2026-09-27T10:00:00" now={NOW} front={{ kind: "file", title: "Raw file" }} to="/artifacts?groupIssueId=raw-id" />
-+    </ul></MemoryRouter>));
-+    const link = container.querySelector<HTMLAnchorElement>('[data-testid="artifact-v1-stack-tile"]')!;
++    </ul></MemoryRouter></QueryClientProvider>));
++    const tile = container.querySelector('[data-testid="artifact-v1-stack-tile"]')!;
++    const link = tile.querySelector<HTMLAnchorElement>('[data-testid="artifact-v1-stack-tile-open"]')!;
 +    expect(link.getAttribute("aria-label")).toBe(`Open PAP-42 ${title}, ${count} ${count === 1 ? "Artifact" : "Artifacts"}`);
 +    await act(async () => { await i18n.changeLanguage("ru"); });
 +    expect(link.getAttribute("aria-label")).toBe(`Открыть PAP-42 ${title}, ${expected}`);
-+    expect(link.textContent).toContain("Изменено: Вчера");
-+    expect(link.textContent).toContain(title);
++    expect(tile.textContent).toContain("Изменено: Вчера");
++    expect(tile.textContent).toContain(title);
 +    expect(link.getAttribute("href")).toBe("/artifacts?groupIssueId=raw-id");
 +    await act(async () => { await i18n.changeLanguage("en"); });
-+    expect(link.textContent).toContain("Updated Yesterday");
++    expect(tile.textContent).toContain("Updated Yesterday");
 +    expect(link.getAttribute("href")).toBe("/artifacts?groupIssueId=raw-id");
++  });
++
++  it("translates an individual tile without changing the file name or link", async () => {
++    const title = "Report {{raw}}.txt";
++    const subject: ArtifactSubject = { kind: "file", title, updatedAt: "2026-09-27T10:00:00" };
++    await act(async () => root.render(<QueryClientProvider client={client}><MemoryRouter><ul>
++      <ArtifactSingleTile subject={subject} to="/artifacts/file" now={NOW} />
++    </ul></MemoryRouter></QueryClientProvider>));
++    const tile = container.querySelector('[data-testid="artifact-v1-single-tile"]')!;
++    const link = tile.querySelector("a")!;
++    for (const lang of ["ru", "en"]) {
++      await act(async () => { await i18n.changeLanguage(lang); });
++      expect(link.getAttribute("aria-label")).toBe((lang === "ru" ? "Открыть " : "Open ") + title);
++      expect(tile.textContent).toContain(lang === "ru" ? "Изменено: Вчера" : "Updated Yesterday");
++      expect(link.getAttribute("href")).toBe("/artifacts/file");
++      expect(subject.title).toBe(title);
++    }
 +  });
 +
 +  it("updates generic kinds, byte units, and dates from a stable subject without translating extensions or user labels", async () => {
@@ -64117,7 +64223,7 @@ index 142627e97879c65a5fbe73e7b3b3802ea1e3259c..3149d5b5bf22384e940789bcbfe83b11
  
 diff --git a/ui/src/components/interrupt-handoff/HandoffLocalization.test.tsx b/ui/src/components/interrupt-handoff/HandoffLocalization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..057011af81aaf771c634a24734ecc54986e28319
+index 0000000000000000000000000000000000000000..1666c3157b39486b522498820af71562ee9e124a
 --- /dev/null
 +++ b/ui/src/components/interrupt-handoff/HandoffLocalization.test.tsx
 @@ -0,0 +1,100 @@
@@ -64172,8 +64278,8 @@ index 0000000000000000000000000000000000000000..057011af81aaf771c634a24734ecc549
 +    await mount(<><HandoffWakeRow to={{ agentId: "agent-raw", userId: null }} resolvers={resolvers} interruptedRunAttached /><HandoffWakeRow to={{ agentId: null, userId: "user-raw" }} resolvers={resolvers} /><RunStatusBadge status="cancelled" operatorInterrupted /><RunStatusBadge status="cancelled" /></>);
 +    await locale("ru");
 +    expect(host?.textContent).toContain("в очереди; агент — RAW_AGENT (связан с прерванным запуском)");
-+    expect(host?.textContent).toContain("не создан — задача передана пользователю панели управления");
-+    expect(host?.querySelector('[data-interrupted="true"]')?.textContent).toContain("прерван комментарием руководства");
++    expect(host?.textContent).toContain("не создан — задача передана пользователю");
++    expect(host?.querySelector('[data-interrupted="true"]')?.textContent).toContain("прерван комментарием пользователя");
 +    expect(host?.querySelector('[data-interrupted="false"]')?.textContent).toBe("отменён");
 +    expect(host?.querySelector('[data-interrupted="true"]')?.className).toContain("amber");
 +  });
@@ -64205,7 +64311,7 @@ index 0000000000000000000000000000000000000000..057011af81aaf771c634a24734ecc549
 +    expect(host?.textContent).toContain("Прервать текущий запуск?");
 +    expect(host?.textContent).toContain("Что затронет приостановка");
 +    expect(host?.querySelector('[data-bucket="live_runs"]')?.textContent).toContain("после возобновления снова встанут в очередь");
-+    expect(host?.querySelector('[data-bucket="human_owned"]')?.textContent).toContain("не отправит ему уведомление");
++    expect(host?.querySelector('[data-bucket="human_owned"]')?.textContent).toContain("пользователи не получат уведомлений");
 +    expect(onConfirm).not.toHaveBeenCalled();
 +    expect(onCancel).not.toHaveBeenCalled();
 +    expect(JSON.stringify({ copy, summary })).toBe(before);
@@ -64222,7 +64328,7 @@ index 0000000000000000000000000000000000000000..057011af81aaf771c634a24734ecc549
 +  });
 +});
 diff --git a/ui/src/components/interrupt-handoff/InterruptHandoffViews.tsx b/ui/src/components/interrupt-handoff/InterruptHandoffViews.tsx
-index 17e187541d77bd24a5feae11bd6469d37395e4a1..973da96b1a0a94a21ffd7c0d36a10b2b99ecfd0e 100644
+index 17e187541d77bd24a5feae11bd6469d37395e4a1..2aa89063c5c6723014db38d98916a3068a01f505 100644
 --- a/ui/src/components/interrupt-handoff/InterruptHandoffViews.tsx
 +++ b/ui/src/components/interrupt-handoff/InterruptHandoffViews.tsx
 @@ -1,3 +1,5 @@
@@ -64231,11 +64337,13 @@ index 17e187541d77bd24a5feae11bd6469d37395e4a1..973da96b1a0a94a21ffd7c0d36a10b2b
  import { AlertTriangle, Info, PauseCircle, User, X } from "lucide-react";
  import { cn } from "../../lib/utils";
  import { AgentAvatar, type AvatarAgent } from "../AgentAvatar";
-@@ -40,7 +42,33 @@ function agentIcon(agentId: string, resolvers: HandoffChipResolvers): string | n
+@@ -39,8 +41,34 @@ function agentIcon(agentId: string, resolvers: HandoffChipResolvers): string | n
+ 
  function userLabel(userId: string, resolvers: HandoffChipResolvers): string {
    const label = resolvers.resolveUserLabel?.(userId) ?? null;
-   const base = label ?? "User";
+-  const base = label ?? "User";
 -  return resolvers.currentUserId && resolvers.currentUserId === userId ? `${base} (you)` : base;
++  const base = label ?? t("localizationCommonChrome.user");
 +  return resolvers.currentUserId && resolvers.currentUserId === userId ? t("localizationActivityChrome.youLabel", { name: base }) : base;
 +}
 +
@@ -64252,7 +64360,7 @@ index 17e187541d77bd24a5feae11bd6469d37395e4a1..973da96b1a0a94a21ffd7c0d36a10b2b
 +  "interrupted now, re-queued when you resume": "localizationActivityChrome.pauseLiveDetail",
 +  "held — they won't start until you resume": "localizationActivityChrome.pauseQueuedDetail",
 +  "responsible agent; no run is live": "localizationActivityChrome.pauseAgentDetail",
-+  "owned by a board user; pausing won't notify them": "localizationActivityChrome.pauseHumanDetail",
++  "owned by a user; pausing won't notify them": "localizationActivityChrome.pauseHumanDetail",
 +  "no responsible; nothing was going to run": "localizationActivityChrome.pauseStaticDetail",
 +};
 +function handoffText(text: string): string {
@@ -103297,7 +103405,7 @@ index 188ee2b117de953fa9177193d3b243db268f1751..324a905a2ff7d1a22754cf2fd72df08a
 -
 -export type SupportedLocale = keyof typeof localeMessages;
 diff --git a/ui/src/i18n/locales/en.json b/ui/src/i18n/locales/en.json
-index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352e2f2ed3d 100644
+index de0aba03a22585522d8a09e60bf575c50c7a41c6..3a13aa3bb2e61cb037f5ac3113d64f0800a408cf 100644
 --- a/ui/src/i18n/locales/en.json
 +++ b/ui/src/i18n/locales/en.json
 @@ -1,9 +1,29882 @@
@@ -117391,7 +117499,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
 +    "youVeEditedThisYourChangesAreKeptUntilYouReset163": "You've edited this. Your changes are kept until you reset.",
 +    "paperclipShippedANewerDefault164": "Paperclip shipped a newer default.",
 +    "notMaterializedYetRecreateItFromTheShippedDefault165": "Not materialized yet — recreate it from the shipped default.",
-+    "waitingOnBoardHireApprovalBeforeThisCoachCanRun166": "Waiting on board hire approval before this coach can run.",
++    "waitingOnBoardHireApprovalBeforeThisCoachCanRun166": "Waiting on hire approval before this coach can run.",
 +    "pickAnAdapterThisCoachCanRunOn167": "Pick an adapter this coach can run on.",
 +    "weeklySchedule168": "Weekly schedule",
 +    "bundleStatus169": "Bundle status",
@@ -117473,7 +117581,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
 +    "resourceStatus14": "Weekly",
 +    "resourceStatus15": "Runs on the weekly schedule",
 +    "resourceStatus16": "Pending approval",
-+    "resourceStatus17": "Waiting on board hire approval before it can run",
++    "resourceStatus17": "Waiting on hire approval before it can run",
 +    "resourceStatus18": "Proposal pending",
 +    "resourceStatus19": "A proposed update is waiting for your review",
 +    "reflectionRoutineTitle": "Review recent agent trajectories for coaching proposals",
@@ -117975,7 +118083,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
 +    "pauseLiveDetail": "interrupted now, re-queued when you resume",
 +    "pauseQueuedDetail": "held — they won't start until you resume",
 +    "pauseAgentDetail": "responsible agent; no run is live",
-+    "pauseHumanDetail": "owned by a board user; pausing won't notify them",
++    "pauseHumanDetail": "owned by a user; pausing won't notify them",
 +    "pauseStaticDetail": "no responsible; nothing was going to run",
 +    "interruptBanner": "{{name}} is running — changing the responsible will interrupt this run.",
 +    "anAgent": "An agent",
@@ -117984,7 +118092,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
 +    "userPrefix": "User ",
 +    "noResponsiblePrefix": "No responsible — ",
 +    "wakeHeading": "Wake",
-+    "noWakeUser": "not created — this is a handoff to a board user",
++    "noWakeUser": "not created — this is a handoff to a user",
 +    "noWakeUnassigned": "not created — no agent selected. Mention @agent or pick a responsible to dispatch.",
 +    "queuedFor": "queued for {{name}}",
 +    "queuedForAttached": "queued for {{name}} (interrupted run attached)",
@@ -117997,7 +118105,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
 +    "runStatus_pending": "pending",
 +    "runStatus_cancelled": "cancelled",
 +    "interrupted": "interrupted",
-+    "interruptedByComment": "interrupted by board comment",
++    "interruptedByComment": "interrupted by a user comment",
 +    "interruptPreview": "Interrupt current run, hand off to <target/>",
 +    "wakePreview": "Wake <target/>",
 +    "userPreview": "Hand off to <target/> — no agent will be notified",
@@ -118289,7 +118397,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
 +    "openSidebar": "Open sidebar"
 +  },
 +  "localizationFinalChrome": {
-+    "approvalWait": "Waiting on board hire approval before the feature can run",
++    "approvalWait": "Waiting on hire approval before the feature can run",
 +    "setupNeeded": "Needs adapter/model setup before the feature can run",
 +    "approvalCompact": "Approval",
 +    "pendingApproval": "Pending approval",
@@ -118842,32 +118950,32 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
 +    "label_not_creator": "Anyone except creator",
 +    "label_human_only": "Human only",
 +    "labelAddressed": "Addressed",
-+    "effect_anyone": "Anyone in the organization can respond — the board or any agent, including the one that asked.",
++    "effect_anyone": "Any user or agent in the organization can respond, including the agent that asked.",
 +    "effect_not_creator": "Anyone in the organization except the agent that created the card, and its run. Use this when the answer has to come from someone else.",
-+    "effect_human_only": "Only a person on the board can respond. Agents are turned away.",
++    "effect_human_only": "Only users in the organization can respond.",
 +    "summaryUserSelf": "Only you can respond.",
 +    "shortUserSelf": "Only you can respond",
 +    "summaryUserNamed": "Only {{addressee}} can respond.",
 +    "shortUserNamed": "Only {{addressee}} can respond",
 +    "summaryUserGeneric": "Only the addressed user can respond.",
 +    "shortUserGeneric": "Only the addressed user can respond",
-+    "summaryHumanNamed": "Assigned to {{addressee}}. Only a person on the board can respond — agents cannot resolve this card.",
-+    "shortHumanNamed": "Assigned to {{addressee}} · board only",
-+    "summaryHumanGeneric": "Assigned to the addressed agent. Only a person on the board can respond — agents cannot resolve this card.",
-+    "shortHumanGeneric": "Assigned to the addressed agent · board only",
-+    "summaryHuman": "Only a person on the board can respond — agents cannot resolve this card.",
-+    "shortHuman": "Only the board can respond",
-+    "summaryAgentNamed": "Only {{addressee}} or a person on the board can respond.",
-+    "shortAgentNamed": "Only {{addressee}} or the board can respond",
-+    "summaryAgentGeneric": "Only the addressed agent or a person on the board can respond.",
-+    "shortAgentGeneric": "Only the addressed agent or the board can respond",
++    "summaryHumanNamed": "Assigned to {{addressee}}. Only users in the organization can respond.",
++    "shortHumanNamed": "Assigned to {{addressee}} · users only",
++    "summaryHumanGeneric": "Assigned to the addressed agent. Only users in the organization can respond.",
++    "shortHumanGeneric": "Assigned to the addressed agent · users only",
++    "summaryHuman": "Only users in the organization can respond.",
++    "shortHuman": "Only users can respond",
++    "summaryAgentNamed": "Only {{addressee}} or a user in the organization can respond.",
++    "shortAgentNamed": "Only {{addressee}} or a user can respond",
++    "summaryAgentGeneric": "Only the addressed agent or a user in the organization can respond.",
++    "shortAgentGeneric": "Only the addressed agent or a user can respond",
 +    "summaryCreatorSelf": "Anyone in the organization except you can respond.",
 +    "shortCreatorSelf": "Anyone except you can respond",
 +    "summaryCreatorNamed": "Anyone in the organization except {{creator}} can respond.",
 +    "shortCreatorNamed": "Anyone except {{creator}} can respond",
 +    "summaryCreatorGeneric": "Anyone in the organization except the agent that created it can respond.",
 +    "shortCreatorGeneric": "Anyone except the agent that created it can respond",
-+    "summaryAnyone": "Anyone in the organization can respond — the board or any agent, including the one that asked.",
++    "summaryAnyone": "Any user or agent in the organization can respond, including the agent that asked.",
 +    "shortAnyone": "Anyone can respond",
 +    "narrowGoverned": "This card runs a governed action, so it stays human-only whatever audience was requested.",
 +    "narrowCompanyCap": "Organization interaction governance narrowed this from {{requested}} to {{effective}}.",
@@ -133184,7 +133292,7 @@ index de0aba03a22585522d8a09e60bf575c50c7a41c6..d4a4f08431829a54281d10224baf8352
    }
  }
 diff --git a/ui/src/i18n/locales/ru.json b/ui/src/i18n/locales/ru.json
-index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372e34dbe6f 100644
+index f9c6e1f0793e12b8c350d3db1757e53787e96290..d51159a895827e60847d88cba3fd2f2483b9521f 100644
 --- a/ui/src/i18n/locales/ru.json
 +++ b/ui/src/i18n/locales/ru.json
 @@ -1,9 +1,30530 @@
@@ -147515,7 +147623,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372
 +    "youVeEditedThisYourChangesAreKeptUntilYouReset163": "Вы изменили этот ресурс. Изменения сохраняются до сброса.",
 +    "paperclipShippedANewerDefault164": "В Paperclip появилась новая версия по умолчанию.",
 +    "notMaterializedYetRecreateItFromTheShippedDefault165": "Ресурс ещё не создан — создайте его из поставляемой версии по умолчанию.",
-+    "waitingOnBoardHireApprovalBeforeThisCoachCanRun166": "Перед запуском наставника руководство должно одобрить его найм.",
++    "waitingOnBoardHireApprovalBeforeThisCoachCanRun166": "Чтобы запустить наставника, нужно одобрить его найм.",
 +    "pickAnAdapterThisCoachCanRunOn167": "Выберите адаптер, на котором сможет работать наставник.",
 +    "weeklySchedule168": "Еженедельное расписание",
 +    "bundleStatus169": "Состояние комплекта",
@@ -147597,7 +147705,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372
 +    "resourceStatus14": "Еженедельно",
 +    "resourceStatus15": "Выполняется по еженедельному расписанию",
 +    "resourceStatus16": "Ожидает одобрения",
-+    "resourceStatus17": "Перед запуском руководство должно одобрить найм",
++    "resourceStatus17": "Перед запуском нужно одобрить найм агента.",
 +    "resourceStatus18": "Предложение ожидает проверки",
 +    "resourceStatus19": "Предлагаемое обновление ожидает вашей проверки",
 +    "reflectionRoutineTitle": "Проанализировать недавние действия агентов и предложить улучшения",
@@ -148104,12 +148212,12 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372
 +    "pauseLiveRuns": "Активные запуски агентов",
 +    "queuedWakes": "Запуски в очереди",
 +    "agentOwned": "Назначены агентам",
-+    "humanOwned": "Назначены людям",
++    "humanOwned": "Назначены пользователям",
 +    "staticTasks": "Без запуска",
 +    "pauseLiveDetail": "сейчас прерываются; после возобновления снова встанут в очередь",
 +    "pauseQueuedDetail": "приостановлены — не начнутся до возобновления",
 +    "pauseAgentDetail": "есть ответственный агент; активного запуска нет",
-+    "pauseHumanDetail": "назначены пользователю панели управления; приостановка не отправит ему уведомление",
++    "pauseHumanDetail": "пользователи не получат уведомлений о приостановке",
 +    "pauseStaticDetail": "ответственный не назначен; запуск не планировался",
 +    "interruptBanner": "{{name}}: запуск выполняется. Смена ответственного прервёт этот запуск.",
 +    "anAgent": "Агент",
@@ -148118,7 +148226,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372
 +    "userPrefix": "Пользователь ",
 +    "noResponsiblePrefix": "Нет ответственного — ",
 +    "wakeHeading": "Запуск",
-+    "noWakeUser": "не создан — задача передана пользователю панели управления",
++    "noWakeUser": "не создан — задача передана пользователю",
 +    "noWakeUnassigned": "не создан — агент не выбран. Упомяните @agent или выберите ответственного, чтобы запустить работу.",
 +    "queuedFor": "в очереди; агент — {{name}}",
 +    "queuedForAttached": "в очереди; агент — {{name}} (связан с прерванным запуском)",
@@ -148131,7 +148239,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372
 +    "runStatus_pending": "ожидает",
 +    "runStatus_cancelled": "отменён",
 +    "interrupted": "прерван",
-+    "interruptedByComment": "прерван комментарием руководства",
++    "interruptedByComment": "прерван комментарием пользователя",
 +    "interruptPreview": "Прервать текущий запуск и передать задачу: <target/>",
 +    "wakePreview": "Запустить агента: <target/>",
 +    "userPreview": "Передать задачу: <target/> — агенты не получат уведомление",
@@ -148447,7 +148555,7 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372
 +    "openSidebar": "Открыть боковую панель"
 +  },
 +  "localizationFinalChrome": {
-+    "approvalWait": "Функция сможет работать после одобрения найма руководством",
++    "approvalWait": "Чтобы функция заработала, нужно одобрить найм агента.",
 +    "setupNeeded": "Для работы функции нужно настроить адаптер и модель",
 +    "approvalCompact": "Одобрение",
 +    "pendingApproval": "Ожидает одобрения",
@@ -149004,32 +149112,32 @@ index f9c6e1f0793e12b8c350d3db1757e53787e96290..46339f0300f19d4a0da14604ea38f372
 +    "label_not_creator": "Любой, кроме автора",
 +    "label_human_only": "Только человек",
 +    "labelAddressed": "Указан адресат",
-+    "effect_anyone": "Ответить может любой участник организации: пользователь или агент, в том числе тот, кто задал вопрос.",
++    "effect_anyone": "Ответить может любой пользователь или агент организации, в том числе агент, который задал вопрос.",
 +    "effect_not_creator": "Ответить может любой участник организации, кроме агента, создавшего карточку, и запуска, в котором она была создана. Выберите этот вариант, если ответ должен дать кто-то другой.",
-+    "effect_human_only": "Ответить может только человек. Ответы агентов не принимаются.",
++    "effect_human_only": "Ответить могут только пользователи организации.",
 +    "summaryUserSelf": "Ответить можете только вы.",
 +    "shortUserSelf": "Ответить можете только вы",
 +    "summaryUserNamed": "Ответить может только адресат ({{addressee}}).",
 +    "shortUserNamed": "Ответить может только адресат ({{addressee}})",
 +    "summaryUserGeneric": "Ответить может только пользователь, которому адресована карточка.",
 +    "shortUserGeneric": "Ответить может только пользователь, которому адресована карточка",
-+    "summaryHumanNamed": "Адресат — {{addressee}}. Ответить может только человек: агенты не могут принять решение по этой карточке.",
-+    "shortHumanNamed": "Адресат — {{addressee}} · отвечает только человек",
-+    "summaryHumanGeneric": "Карточка адресована агенту. Ответить может только человек: агенты не могут принять решение по этой карточке.",
-+    "shortHumanGeneric": "Адресат — агент · отвечает только человек",
-+    "summaryHuman": "Ответить может только человек: агенты не могут принять решение по этой карточке.",
-+    "shortHuman": "Ответить может только человек",
-+    "summaryAgentNamed": "Ответить может только агент-адресат ({{addressee}}) или человек.",
-+    "shortAgentNamed": "Ответить может только агент-адресат ({{addressee}}) или человек",
-+    "summaryAgentGeneric": "Ответить может только агент-адресат или человек.",
-+    "shortAgentGeneric": "Ответить может только агент-адресат или человек",
++    "summaryHumanNamed": "Адресат — {{addressee}}. Ответить могут только пользователи организации.",
++    "shortHumanNamed": "Адресат — {{addressee}} · только пользователи",
++    "summaryHumanGeneric": "Карточка адресована агенту. Ответить могут только пользователи организации.",
++    "shortHumanGeneric": "Адресат — агент · только пользователи",
++    "summaryHuman": "Ответить могут только пользователи организации.",
++    "shortHuman": "Ответить могут только пользователи",
++    "summaryAgentNamed": "Ответить может только агент-адресат ({{addressee}}) или пользователь организации.",
++    "shortAgentNamed": "Ответить может только агент-адресат ({{addressee}}) или пользователь",
++    "summaryAgentGeneric": "Ответить может только агент-адресат или пользователь организации.",
++    "shortAgentGeneric": "Ответить может только агент-адресат или пользователь",
 +    "summaryCreatorSelf": "Ответить может любой участник организации, кроме вас.",
 +    "shortCreatorSelf": "Ответить может любой участник, кроме вас",
 +    "summaryCreatorNamed": "Автор карточки ({{creator}}) ответить не может; остальные участники организации — могут.",
 +    "shortCreatorNamed": "Ответить может любой участник, кроме автора карточки ({{creator}})",
 +    "summaryCreatorGeneric": "Ответить может любой участник организации, кроме агента, создавшего карточку.",
 +    "shortCreatorGeneric": "Ответить может любой участник, кроме агента, создавшего карточку",
-+    "summaryAnyone": "Ответить может любой участник организации: пользователь или агент, в том числе тот, кто задал вопрос.",
++    "summaryAnyone": "Ответить может любой пользователь или агент организации, в том числе агент, который задал вопрос.",
 +    "shortAnyone": "Ответить может любой участник",
 +    "narrowGoverned": "Карточка связана с действием, для которого требуется отдельное разрешение, поэтому ответить может только человек независимо от выбранного круга отвечающих.",
 +    "narrowCompanyCap": "Правила организации сузили круг тех, кто может ответить: вместо «{{requested}}» действует «{{effective}}».",
@@ -182531,10 +182639,10 @@ index 3fa2836b361d2f47ff8984150a6f977940dc50c6..21fffb00cb6979d0c768849e8dba7795
    );
 diff --git a/ui/src/pages/ApprovalDetail.localization.test.tsx b/ui/src/pages/ApprovalDetail.localization.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..62b0fdeca3690e52b3033d6c47a5022f7d3f9ae3
+index 0000000000000000000000000000000000000000..fe168a18ebe10e98538090070e9fb9ebc33507e3
 --- /dev/null
 +++ b/ui/src/pages/ApprovalDetail.localization.test.tsx
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,110 @@
 +// @vitest-environment jsdom
 +
 +import { act, type ReactNode } from "react";
@@ -182616,6 +182724,7 @@ index 0000000000000000000000000000000000000000..62b0fdeca3690e52b3033d6c47a5022f
 +      id: "approval-qa", companyId: "company-qa", type: "budget_override_required", status: "pending", payload: { rawId: "RAW_ID" },
 +    });
 +    client.setQueryData(queryKeys.approvals.comments("approval-qa"), comments);
++    client.setQueryData(queryKeys.access.companyUserDirectory("company-qa"), { users: [] });
 +    client.setQueryData(queryKeys.approvals.issues("approval-qa"), []);
 +    client.setQueryData(queryKeys.agents.list("company-qa"), [{ id: "raw-agent-id", name: "Board" }]);
 +    await act(async () => root.render(<QueryClientProvider client={client}><ApprovalDetail /></QueryClientProvider>));
@@ -182628,7 +182737,7 @@ index 0000000000000000000000000000000000000000..62b0fdeca3690e52b3033d6c47a5022f
 +      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(textarea, draft);
 +      textarea.dispatchEvent(new Event("input", { bubbles: true }));
 +    });
-+    for (const [locale, human] of [["en", "Board"], ["ru", "Руководство"], ["en", "Board"]] as const) {
++    for (const [locale, human] of [["en", "User"], ["ru", "Пользователь"], ["en", "User"]] as const) {
 +      await act(async () => setLocale(locale));
 +      expect(humanHeader.textContent).toContain(human);
 +      expect(humanHeader.lastElementChild?.textContent).toBe(new Date(createdAt).toLocaleString(locale));
