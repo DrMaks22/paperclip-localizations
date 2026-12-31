@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "ready": true,
-  "kitVersion": "v2026.12.30.1",
+  "kitVersion": "v2026.12.31.1",
   "releaseChannel": "stable",
   "upstreamRef": "v2026.1221.0",
   "runtimeProfile": "pinned-en-ru",
   "baseCommit": "f5ed6c430eaae358e0312eaaebfc5c9ea036c9d7",
   "sourceCommit": "9cf846bbf6f174d0d394c4faf08c18d77f54bd38",
   "patchFile": "paperclip-localizations.patch",
-  "patchSha256": "bf83944e86f5c192145df7e1866af6c42f69b868dadaae43f2232e5cb8eac2ae",
+  "patchSha256": "f7d0d0f322e992dca8a8195a47f4d5703d50520aedd118c86bba54e70641afcd",
   "allowedPaths": [
     "scripts/locale-changes.d.mts",
     "scripts/locale-changes.mjs",
@@ -1591,7 +1591,7 @@
       "mode": "100644"
     },
     "ui/src/components/ApprovalCard.tsx": {
-      "sha256": "1a7d1929b2503e08feb415a8653061271266de9e926ad1e7ff7ad0f9308053b9",
+      "sha256": "be193a404db398bb2eea99d71e9ba137d82ea0f2ac4c0652dcfda4e7984fdc38",
       "mode": "100644"
     },
     "ui/src/components/ApprovalCardPanel.tsx": {
@@ -1599,7 +1599,7 @@
       "mode": "100644"
     },
     "ui/src/components/ApprovalPayload.tsx": {
-      "sha256": "0a515ce09c90d96d509fc529e1b89d10c578824b161f23808a6369ef8749a127",
+      "sha256": "def56b5fafa2bb68d28fada65597af7e82b8906aceddaff16143beddcf98103a",
       "mode": "100644"
     },
     "ui/src/components/AppsSidebar.production.tsx": {
@@ -1691,7 +1691,7 @@
       "mode": "100644"
     },
     "ui/src/components/BuiltInAgentBadges.tsx": {
-      "sha256": "3116df5238148a103a74eb2aa13c187f0903a15ea278bca79fcc117344ea3bdf",
+      "sha256": "51588738948ce5623d663afc004a4108239aae4ec4904d29b4366a89eeb5f743",
       "mode": "100644"
     },
     "ui/src/components/BuiltInAgentGate.tsx": {
@@ -1699,7 +1699,7 @@
       "mode": "100644"
     },
     "ui/src/components/BuiltInBundlePanel.tsx": {
-      "sha256": "559a08b234b90c98ddf434d0d89f03eff4a1262a0ef6749a23df6cf1b88ea896",
+      "sha256": "e300065741b230ad1569b3c54b52946e3e701bfbb1a907fa6b41330c54e89d55",
       "mode": "100644"
     },
     "ui/src/components/ChatComposer.tsx": {
@@ -1823,7 +1823,7 @@
       "mode": "100644"
     },
     "ui/src/components/CoreLocalization.test.tsx": {
-      "sha256": "a1c1b15a604ad0d5d4774835bce9cfead3a7a6349658befc342599c81b0d37b1",
+      "sha256": "8f9376a94dfdd6ad4742ed5a32304b13256701feb9e0951ee4a28808c9fec60a",
       "mode": "100644"
     },
     "ui/src/components/CostAmount.tsx": {
@@ -2007,7 +2007,7 @@
       "mode": "100644"
     },
     "ui/src/components/FinalChromeLocalization.test.tsx": {
-      "sha256": "e237800dad4ac008d18dddba913a05544d6561572267ec3a2e0def8a509b6741",
+      "sha256": "7548826c8409a9eca18263f5fd55a860da4ec170bef3a48d66c0749262a7fac9",
       "mode": "100644"
     },
     "ui/src/components/FinanceBillerCard.localization.test.tsx": {
@@ -2087,7 +2087,7 @@
       "mode": "100644"
     },
     "ui/src/components/InteractionAudienceLocalization.test.tsx": {
-      "sha256": "a76ae92f11b02b0772535a2a07fd243bec9d7c1d3242171dd512acc7af04f766",
+      "sha256": "d7374311a60173ff3c59a169a8d806bea19b80a688dac7de1de5aa001e7c8ae1",
       "mode": "100644"
     },
     "ui/src/components/InteractionGovernancePanel.tsx": {
@@ -2515,7 +2515,7 @@
       "mode": "100644"
     },
     "ui/src/components/ResourceStatusChip.tsx": {
-      "sha256": "89c4ed19d63c67e2c96ca96ca604bbc6d06c59fe617761dad7238bc4ed877459",
+      "sha256": "fe78d1f97ec9817a38d2b0d2260d4ca51e74791858f6e38fdb96f7ba23988b5b",
       "mode": "100644"
     },
     "ui/src/components/ResponsibilitiesGate.tsx": {
@@ -2591,7 +2591,7 @@
       "mode": "100644"
     },
     "ui/src/components/RuntimeTestCard.tsx": {
-      "sha256": "5f274bf005419dcd4851d8e2128c8efe138c6b342c89072316416e176154510e",
+      "sha256": "2d96c7a846b1fab1e7f0352ba9023a2e6d6e01cea07542ed4599e082da48b415",
       "mode": "100644"
     },
     "ui/src/components/ScheduleEditor.tsx": {
@@ -2827,7 +2827,7 @@
       "mode": "100644"
     },
     "ui/src/components/TaskTreeControls.tsx": {
-      "sha256": "3f20dc28518b28f4f8de7bd97b50025aa7e41cf902bfd3e67eb4bd9b4d5d054a",
+      "sha256": "22469f03eff3a61c599b24a85e8f5d5e2e6289d4f0b60fd0aecc0cb91aee5396",
       "mode": "100644"
     },
     "ui/src/components/TaskViewsMenu.tsx": {
@@ -2939,7 +2939,7 @@
       "mode": "100644"
     },
     "ui/src/components/agent-setup.localization.test.tsx": {
-      "sha256": "28966613f95bc44a6512a80c74bcdf6cf5d3645b32516128262b6b8d338d2bc5",
+      "sha256": "c6b309038058d0e0d7b7f9846bd4562c883ff8d686ea417a98b3eb4aaba8646f",
       "mode": "100644"
     },
     "ui/src/components/agents/AgentBulkRoster.tsx": {
@@ -3003,7 +3003,7 @@
       "mode": "100644"
     },
     "ui/src/components/ai-connections/AiConnectionPoolConnector.localization.test.tsx": {
-      "sha256": "cf60a5eda5c2d365ec51e8ee53d94cd15ca1f8466e550777c39a814748dce86e",
+      "sha256": "ba649e8e01e6c63991d68147660a50f8116fe11914ada294097e327fd2fef43a",
       "mode": "100644"
     },
     "ui/src/components/ai-connections/AiConnectionPoolConnector.tsx": {
@@ -3103,11 +3103,11 @@
       "mode": "100644"
     },
     "ui/src/components/artifacts/v1/ArtifactTile.tsx": {
-      "sha256": "3e885a53816f9f7e9633e47bcb2f612a1d35dc161217c050d4eb6523c35867fb",
+      "sha256": "aa3c9586aa7647d7ea8501a4324125bc76d3286ebb7cc9210fd4bd0b44430ecf",
       "mode": "100644"
     },
     "ui/src/components/artifacts/v1/ArtifactV1Localization.test.tsx": {
-      "sha256": "64ef3e6778162a5479c22e12a527ced3a31c07284e5dce436bfbee07dcb8624b",
+      "sha256": "cca683d6790e48b84d436ae41c05c85e2c218bc648c6df5d38d48394b35d9b29",
       "mode": "100644"
     },
     "ui/src/components/artifacts/v1/ArtifactsV1Filters.tsx": {
@@ -3295,11 +3295,11 @@
       "mode": "100644"
     },
     "ui/src/components/interrupt-handoff/HandoffLocalization.test.tsx": {
-      "sha256": "cc76cf802b361a7bae7a5036253f985ff25fe02a0bc096342598ae3060d06b44",
+      "sha256": "b8148935b99670567b44279d39fcff0fccda257d28e55047fcba824da162b71a",
       "mode": "100644"
     },
     "ui/src/components/interrupt-handoff/InterruptHandoffViews.tsx": {
-      "sha256": "a009779096e8f869b8bce0abe42aef1a37d9c4fdee4133d628d41bfc0f0b5abb",
+      "sha256": "b41d506683423c419af4762d46e6a956e17c13638904f8f77ceca67aa1de9535",
       "mode": "100644"
     },
     "ui/src/components/issue-output/IssueOutputSection.tsx": {
@@ -4559,11 +4559,11 @@
       "mode": "100644"
     },
     "ui/src/i18n/locales/en.json": {
-      "sha256": "dc2afb747f89c23513d6fc4d5bbfbde3f3d8335e453c487b991be026a12e75be",
+      "sha256": "e2501e66abe5b47d759b290990934b50c8cf4a59cbf8512465e998b3cf360677",
       "mode": "100644"
     },
     "ui/src/i18n/locales/ru.json": {
-      "sha256": "d17b27b9075056795b50ad7c4f4b3151d6893e06f54b30351debbab773dfe27b",
+      "sha256": "7ed41858f7b9ad458d45cdcd6b9e2f2d15a01a29a46cf4f7cb9e5670604e9e67",
       "mode": "100644"
     },
     "ui/src/i18n/nov02-core-display.test.ts": {
@@ -5275,7 +5275,7 @@
       "mode": "100644"
     },
     "ui/src/pages/ApprovalDetail.localization.test.tsx": {
-      "sha256": "456edf0fee30c1846c79ba5b09a5b8d865979e935172a8b0d850ae8861f54436",
+      "sha256": "81186d71aa7c16c14488dd522dbc8ecf05ff7b119353792fc497719dbee195a4",
       "mode": "100644"
     },
     "ui/src/pages/ApprovalDetail.tsx": {
@@ -6423,19 +6423,19 @@
       "mode": "100644"
     }
   },
-  "resultTree": "5af17898aa1673bc1f94e15f84a1d0a650921d1d",
-  "sourceLockSha256": "a9c1d028c14b49a6828e5769d1f8b7027560fbb897f24a95095adb28d1972bc9",
-  "foundationSha256": "bf83944e86f5c192145df7e1866af6c42f69b868dadaae43f2232e5cb8eac2ae",
+  "resultTree": "ee98da311044bbea81dc3b289d4373192954476e",
+  "sourceLockSha256": "1258188f5b0a8a2ba1f37667b5776abb7992dece5746f9e21c46ab1f43816298",
+  "foundationSha256": "f7d0d0f322e992dca8a8195a47f4d5703d50520aedd118c86bba54e70641afcd",
   "locales": [
     {
       "locale": "en",
       "strings": 28610,
-      "sha256": "dc2afb747f89c23513d6fc4d5bbfbde3f3d8335e453c487b991be026a12e75be"
+      "sha256": "e2501e66abe5b47d759b290990934b50c8cf4a59cbf8512465e998b3cf360677"
     },
     {
       "locale": "ru",
       "strings": 29258,
-      "sha256": "d17b27b9075056795b50ad7c4f4b3151d6893e06f54b30351debbab773dfe27b"
+      "sha256": "7ed41858f7b9ad458d45cdcd6b9e2f2d15a01a29a46cf4f7cb9e5670604e9e67"
     }
   ],
   "upstreamRepository": "https://github.com/paperclipai/paperclip",
